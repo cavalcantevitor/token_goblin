@@ -7,11 +7,18 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from collector.adapters.acp import collect_acp
 from collector.adapters.antigravity import collect_antigravity
 from collector.adapters.claude_code import collect_claude_code
 from collector.adapters.codex import collect_codex
+from collector.adapters.copilot import collect_copilot
+from collector.adapters.fx import collect_fx
+from collector.adapters.grok_build import collect_grok_build
 from collector.adapters.hermes import collect_hermes
+from collector.adapters.kiro import collect_kiro
+from collector.adapters.muse_code import collect_muse_code
 from collector.adapters.opencode import collect_opencode
+from collector.adapters.pi import collect_pi
 from collector.pricing import HOME, ZERO_PRICING, call_cost, ctx_bucket, load_pricing
 
 
@@ -85,6 +92,20 @@ def extract_all(
     cc_sess, cc_st = collect_claude_code(home, prices, add_call)
     sessions_list.extend(cc_sess)
     sources_status.append(cc_st)
+
+    for collector_fn in (
+        collect_pi,
+        collect_copilot,
+        collect_kiro,
+        collect_grok_build,
+        collect_muse_code,
+        collect_fx,
+        collect_acp,
+    ):
+        extra_sess, extra_st = collector_fn(home, prices, add_call)
+        sessions_list.extend(extra_sess)
+        if extra_st["sessions"] > 0 or extra_st["calls"] > 0 or extra_st["warnings"]:
+            sources_status.append(extra_st)
 
     records: list[dict[str, Any]] = []
     for (day, month, model, level, tool, billing), r in sorted(rows.items()):

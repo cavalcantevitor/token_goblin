@@ -1,11 +1,13 @@
 import {
   CATS,
   esc,
+  fmtDuration,
   ic,
   int,
   labelEndReason,
   labelNote,
   labelSource,
+  labelTask,
   levelHTML,
   levelLabel,
   nf,
@@ -324,7 +326,24 @@ export function openHermesSessionDetail(s: HermesSessionDetail, list?: HermesSes
 
   document.getElementById('dTitle')!.textContent = s.title;
   document.getElementById('dSub')!.innerHTML =
-    `<span>${esc(labelSource(s.source))}</span><span>${esc(s.date)}</span><span>${int(s.userTurns)} ${esc(t('common.turns'))}</span><span>${int(s.apiCalls)} ${esc(t('common.calls'))}</span><span>${esc(labelEndReason(s.endReason))}</span>`;
+    `<span>${esc(labelSource(s.source))}</span><span>${esc(s.date)}</span>${s.durationSec ? `<span>${esc(fmtDuration(s.durationSec))}</span>` : ''}<span>${int(s.userTurns)} ${esc(t('common.turns'))}</span><span>${int(s.apiCalls)} ${esc(t('common.calls'))}</span><span>${esc(labelEndReason(s.endReason))}</span>`;
+
+  const activitiesHtml =
+    s.usageByModelTask && s.usageByModelTask.length > 0
+      ? `<div class="d-sec">
+          <h4>${esc(t('modal.sessionActivities'))}</h4>
+          <div class="ds-table-wrap"><table class="ds-table">
+            <thead><tr><th>${esc(t('hermes.colActivity'))}</th><th>${esc(t('sessions.colModel'))}</th><th class="is-num">${esc(t('sessions.colCallsShort'))}</th><th class="is-num">${esc(t('sessions.colCost'))}</th></tr></thead>
+            <tbody>${[...s.usageByModelTask]
+              .sort((a, b) => b.cost - a.cost)
+              .map(
+                u =>
+                  `<tr><td>${u.task === 'chat' ? `<b>${esc(labelTask(u.task))}</b>` : esc(labelTask(u.task))}</td><td class="ds-mono">${esc(u.model)}</td><td class="is-num">${int(u.calls)}</td><td class="is-num" style="font-weight:600">${usd(u.cost, 2)}</td></tr>`,
+              )
+              .join('')}</tbody>
+          </table></div>
+        </div>`
+      : '';
 
   document.getElementById('dBody')!.innerHTML = `
     <div class="d-stat-grid d-stat-grid--4">
@@ -340,6 +359,7 @@ export function openHermesSessionDetail(s: HermesSessionDetail, list?: HermesSes
       </div>
       ${chartHTML}
     </div>
+    ${activitiesHtml}
     <div class="d-sec">
       <h4>${esc(t('modal.topInflatingTools'))}</h4>
       ${

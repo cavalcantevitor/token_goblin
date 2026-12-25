@@ -12662,590 +12662,3240 @@
   ],
   "hermes": {
     "totals": {
-      "totalCost": 16.4,
-      "chatCost": 14.0,
-      "backgroundCost": 2.4,
-      "userTurns": 268,
-      "apiCalls": 835,
-      "toolCalls": 612,
-      "compactions": 2
-    },
-    "systemPrompt": {
-      "estAvgTokens": 4150,
-      "estMaxTokens": 9800,
-      "versions": 14
+      "chatCost": 9.998292,
+      "backgroundCost": 3.429992,
+      "totalCost": 13.428285,
+      "sessions": 18,
+      "userTurns": 213,
+      "apiCalls": 814,
+      "toolCalls": 586,
+      "compactions": 3
     },
     "tasks": [
       {
         "task": "chat",
-        "calls": 835,
-        "cost": 14.0,
-        "share": 0.854
+        "calls": 814,
+        "models": [
+          "claude-sonnet-5-6",
+          "gemini-helium",
+          "gpt-6.2-sol"
+        ],
+        "cost": 9.998292,
+        "share": 0.7446
       },
       {
         "task": "background_review",
-        "calls": 164,
-        "cost": 2.24,
-        "share": 0.137
+        "calls": 137,
+        "models": [
+          "claude-sonnet-5-6",
+          "gemini-helium"
+        ],
+        "cost": 2.889998,
+        "share": 0.2152
       },
       {
         "task": "approval",
-        "calls": 42,
-        "cost": 0.09,
-        "share": 0.005
+        "calls": 24,
+        "models": [
+          "gemini-helium"
+        ],
+        "cost": 0.26,
+        "share": 0.0194
+      },
+      {
+        "task": "side_question",
+        "calls": 5,
+        "models": [
+          "gemini-helium",
+          "gpt-6.2-sol"
+        ],
+        "cost": 0.14,
+        "share": 0.0104
       },
       {
         "task": "title_generation",
-        "calls": 38,
-        "cost": 0.07,
-        "share": 0.004
+        "calls": 14,
+        "models": [
+          "gemini-helium"
+        ],
+        "cost": 0.139993,
+        "share": 0.0104
       }
     ],
+    "systemPrompt": {
+      "versions": 14,
+      "avgChars": 16711,
+      "minChars": 14000,
+      "maxChars": 19600,
+      "estAvgTokens": 4178,
+      "estMaxTokens": 4900
+    },
     "sources": [
       {
         "source": "local",
-        "sessions": 24,
-        "userTurns": 192,
-        "apiCalls": 540,
-        "toolCalls": 398,
-        "input": 3120000,
-        "cacheHit": 24800000,
-        "cost": 9.85
+        "sessions": 10,
+        "subagents": 0,
+        "userTurns": 161,
+        "apiCalls": 627,
+        "toolCalls": 449,
+        "compactions": 3,
+        "input": 1076420,
+        "cacheHit": 9669580,
+        "cacheWrite": 132145,
+        "reasoning": 115378,
+        "answer": 337172,
+        "cost": 7.577345
       },
       {
         "source": "telegram",
-        "sessions": 9,
-        "userTurns": 68,
-        "apiCalls": 265,
-        "toolCalls": 194,
-        "input": 1240000,
-        "cacheHit": 7600000,
-        "cost": 3.55
+        "sessions": 4,
+        "subagents": 0,
+        "userTurns": 48,
+        "apiCalls": 167,
+        "toolCalls": 122,
+        "compactions": 0,
+        "input": 335580,
+        "cacheHit": 2344420,
+        "cacheWrite": 25650,
+        "reasoning": 27761,
+        "answer": 86939,
+        "cost": 1.900802
       },
       {
         "source": "cron",
-        "sessions": 8,
-        "userTurns": 8,
-        "apiCalls": 30,
-        "toolCalls": 20,
-        "input": 620000,
-        "cacheHit": 195000,
-        "cost": 0.6
-      }
-    ],
-    "hourly": [
-      {
-        "hour": 0,
-        "cost": 0.22,
-        "sessions": 1
-      },
-      {
-        "hour": 8,
-        "cost": 0.14,
-        "sessions": 1
-      },
-      {
-        "hour": 9,
-        "cost": 0.45,
-        "sessions": 2
-      },
-      {
-        "hour": 10,
-        "cost": 0.88,
-        "sessions": 3
-      },
-      {
-        "hour": 11,
-        "cost": 1.12,
-        "sessions": 4
-      },
-      {
-        "hour": 12,
-        "cost": 0.42,
-        "sessions": 2
-      },
-      {
-        "hour": 13,
-        "cost": 1.65,
-        "sessions": 4
-      },
-      {
-        "hour": 14,
-        "cost": 2.34,
-        "sessions": 6
-      },
-      {
-        "hour": 15,
-        "cost": 2.08,
-        "sessions": 5
-      },
-      {
-        "hour": 16,
-        "cost": 1.72,
-        "sessions": 4
-      },
-      {
-        "hour": 17,
-        "cost": 1.24,
-        "sessions": 3
-      },
-      {
-        "hour": 18,
-        "cost": 0.76,
-        "sessions": 2
-      },
-      {
-        "hour": 19,
-        "cost": 0.31,
-        "sessions": 1
-      },
-      {
-        "hour": 21,
-        "cost": 0.48,
-        "sessions": 2
-      },
-      {
-        "hour": 22,
-        "cost": 0.19,
-        "sessions": 1
+        "sessions": 4,
+        "subagents": 0,
+        "userTurns": 4,
+        "apiCalls": 20,
+        "toolCalls": 15,
+        "compactions": 0,
+        "input": 222580,
+        "cacheHit": 82420,
+        "cacheWrite": 15675,
+        "reasoning": 3138,
+        "answer": 10062,
+        "cost": 0.520146
       }
     ],
     "sessions": [
       {
-        "id": "hdemo:1",
-        "title": "Release checklist & dependency audit",
-        "source": "local",
-        "date": "2026-12-18",
+        "id": "hs-02",
+        "title": "Refactor auth middleware & token refresh",
+        "date": "2026-12-16",
         "month": "2026-12",
-        "model": "gemini-helium",
-        "endReason": "cli_exit",
-        "userTurns": 22,
-        "apiCalls": 86,
-        "toolCalls": 64,
-        "amplification": 3.91,
-        "cacheHitRate": 0.89,
+        "hour": 15,
+        "durationSec": 1180,
+        "source": "local",
+        "endReason": "cli_close",
+        "model": "claude-sonnet-5-6",
+        "systemPromptTokens": 4900,
+        "userTurns": 14,
+        "apiCalls": 96,
+        "toolCalls": 68,
+        "amplification": 6.86,
+        "cacheHitRate": 0.91,
+        "costPerTurn": 0.096122,
+        "cost": 1.345704,
+        "input": 164160,
+        "cacheHit": 1659840,
+        "cacheWrite": 41040,
+        "reasoning": 20966,
+        "answer": 53914,
+        "toolPayloadChars": 242000,
         "compactions": 1,
-        "cost": 2.18,
-        "costPerTurn": 0.099,
-        "toolPayloadChars": 248000,
-        "turnTimeline": [
-          {
-            "turn": 1,
-            "estTokens": 6500
-          },
-          {
-            "turn": 2,
-            "estTokens": 11250
-          },
-          {
-            "turn": 3,
-            "estTokens": 16223
-          },
-          {
-            "turn": 4,
-            "estTokens": 21329
-          },
-          {
-            "turn": 5,
-            "estTokens": 26537
-          },
-          {
-            "turn": 6,
-            "estTokens": 31831
-          },
-          {
-            "turn": 7,
-            "estTokens": 37200
-          },
-          {
-            "turn": 8,
-            "estTokens": 42635
-          },
-          {
-            "turn": 9,
-            "estTokens": 48132
-          },
-          {
-            "turn": 10,
-            "estTokens": 53685
-          },
-          {
-            "turn": 11,
-            "estTokens": 59291
-          },
-          {
-            "turn": 12,
-            "estTokens": 64946
-          },
-          {
-            "turn": 13,
-            "estTokens": 70648
-          },
-          {
-            "turn": 14,
-            "estTokens": 76393
-          },
-          {
-            "turn": 15,
-            "estTokens": 82181
-          },
-          {
-            "turn": 16,
-            "estTokens": 88009
-          },
-          {
-            "turn": 17,
-            "estTokens": 93876
-          },
-          {
-            "turn": 18,
-            "estTokens": 99779
-          }
-        ],
         "topTools": [
           {
-            "tool": "read_file",
-            "calls": 21,
-            "errors": 1,
-            "errorRate": 0.048,
-            "chars": 96000,
-            "maxChars": 14200
-          },
-          {
             "tool": "terminal",
-            "calls": 18,
+            "calls": 32,
+            "chars": 132000,
+            "maxChars": 22400,
             "errors": 2,
-            "errorRate": 0.111,
-            "chars": 74000,
-            "maxChars": 18600
+            "errorRate": 0.0625
           },
           {
-            "tool": "web_extract",
-            "calls": 9,
+            "tool": "read_file",
+            "calls": 18,
+            "chars": 68000,
+            "maxChars": 10200,
             "errors": 0,
-            "errorRate": 0.0,
-            "chars": 51000,
-            "maxChars": 12400
+            "errorRate": 0.0
+          },
+          {
+            "tool": "patch_file",
+            "calls": 12,
+            "chars": 24000,
+            "maxChars": 4800,
+            "errors": 0,
+            "errorRate": 0.0
           },
           {
             "tool": "search_files",
-            "calls": 16,
+            "calls": 6,
+            "chars": 18000,
+            "maxChars": 4200,
             "errors": 0,
-            "errorRate": 0.0,
-            "chars": 27000,
-            "maxChars": 4800
-          }
-        ]
-      },
-      {
-        "id": "hdemo:2",
-        "title": "Browser test triage on staging",
-        "source": "telegram",
-        "date": "2026-12-15",
-        "month": "2026-12",
-        "model": "gemini-helium",
-        "endReason": "idle_timeout",
-        "userTurns": 11,
-        "apiCalls": 94,
-        "toolCalls": 78,
-        "amplification": 8.55,
-        "cacheHitRate": 0.86,
-        "compactions": 0,
-        "cost": 1.94,
-        "costPerTurn": 0.176,
-        "toolPayloadChars": 312000,
-        "turnTimeline": [
-          {
-            "turn": 1,
-            "estTokens": 8200
-          },
-          {
-            "turn": 2,
-            "estTokens": 16000
-          },
-          {
-            "turn": 3,
-            "estTokens": 23800
-          },
-          {
-            "turn": 4,
-            "estTokens": 31600
-          },
-          {
-            "turn": 5,
-            "estTokens": 39400
-          },
-          {
-            "turn": 6,
-            "estTokens": 47200
-          },
-          {
-            "turn": 7,
-            "estTokens": 55000
-          },
-          {
-            "turn": 8,
-            "estTokens": 62800
-          },
-          {
-            "turn": 9,
-            "estTokens": 70600
-          },
-          {
-            "turn": 10,
-            "estTokens": 78400
-          },
-          {
-            "turn": 11,
-            "estTokens": 86200
+            "errorRate": 0.0
           }
         ],
-        "topTools": [
-          {
-            "tool": "browser_exec",
-            "calls": 32,
-            "errors": 6,
-            "errorRate": 0.188,
-            "chars": 198000,
-            "maxChars": 42000
-          },
+        "tools": [
           {
             "tool": "terminal",
-            "calls": 24,
-            "errors": 3,
-            "errorRate": 0.125,
-            "chars": 68000,
-            "maxChars": 11200
+            "calls": 32,
+            "chars": 132000,
+            "maxChars": 22400,
+            "errors": 2,
+            "errorRate": 0.0625
           },
           {
             "tool": "read_file",
-            "calls": 22,
+            "calls": 18,
+            "chars": 68000,
+            "maxChars": 10200,
             "errors": 0,
-            "errorRate": 0.0,
-            "chars": 46000,
-            "maxChars": 8400
-          }
-        ]
-      },
-      {
-        "id": "hdemo:3",
-        "title": "Weekly changelog digest",
-        "source": "cron",
-        "date": "2026-12-14",
-        "month": "2026-12",
-        "model": "gemini-helium",
-        "endReason": "completed",
-        "userTurns": 1,
-        "apiCalls": 5,
-        "toolCalls": 4,
-        "amplification": 5.0,
-        "cacheHitRate": 0.24,
-        "compactions": 0,
-        "cost": 0.19,
-        "costPerTurn": 0.19,
-        "toolPayloadChars": 24000,
-        "turnTimeline": [
-          {
-            "turn": 1,
-            "estTokens": 11200
-          }
-        ],
-        "topTools": [
-          {
-            "tool": "web_search",
-            "calls": 2,
-            "errors": 0,
-            "errorRate": 0.0,
-            "chars": 14000,
-            "maxChars": 8200
+            "errorRate": 0.0
           },
           {
-            "tool": "send_message",
-            "calls": 2,
+            "tool": "patch_file",
+            "calls": 12,
+            "chars": 24000,
+            "maxChars": 4800,
             "errors": 0,
-            "errorRate": 0.0,
-            "chars": 10000,
-            "maxChars": 6100
+            "errorRate": 0.0
+          },
+          {
+            "tool": "search_files",
+            "calls": 6,
+            "chars": 18000,
+            "maxChars": 4200,
+            "errors": 0,
+            "errorRate": 0.0
           }
-        ]
-      },
-      {
-        "id": "hdemo:4",
-        "title": "Incident log correlation",
-        "source": "local",
-        "date": "2026-12-10",
-        "month": "2026-12",
-        "model": "gemini-helium",
-        "endReason": "cli_exit",
-        "userTurns": 16,
-        "apiCalls": 52,
-        "toolCalls": 39,
-        "amplification": 3.25,
-        "cacheHitRate": 0.91,
-        "compactions": 0,
-        "cost": 1.42,
-        "costPerTurn": 0.089,
-        "toolPayloadChars": 146000,
+        ],
+        "usageByModelTask": [
+          {
+            "model": "claude-sonnet-5-6",
+            "task": "chat",
+            "calls": 96,
+            "input": 164160,
+            "cacheHit": 1659840,
+            "cacheWrite": 41040,
+            "reasoning": 20966,
+            "answer": 53914,
+            "cost": 1.345704
+          },
+          {
+            "model": "claude-sonnet-5-6",
+            "task": "background_review",
+            "calls": 10,
+            "input": 73500,
+            "cacheHit": 840000,
+            "cacheWrite": 0,
+            "reasoning": 2835,
+            "answer": 16065,
+            "cost": 0.42
+          },
+          {
+            "model": "gemini-helium",
+            "task": "approval",
+            "calls": 4,
+            "input": 11667,
+            "cacheHit": 133333,
+            "cacheWrite": 0,
+            "reasoning": 450,
+            "answer": 2550,
+            "cost": 0.05
+          },
+          {
+            "model": "gemini-helium",
+            "task": "title_generation",
+            "calls": 1,
+            "input": 2333,
+            "cacheHit": 26667,
+            "cacheWrite": 0,
+            "reasoning": 90,
+            "answer": 510,
+            "cost": 0.01
+          }
+        ],
         "turnTimeline": [
           {
             "turn": 1,
-            "estTokens": 5400
+            "estTokens": 6100,
+            "toolChars": 12100
           },
           {
             "turn": 2,
-            "estTokens": 9200
+            "estTokens": 10440,
+            "toolChars": 13567
           },
           {
             "turn": 3,
-            "estTokens": 13000
-          },
-          {
-            "turn": 4,
-            "estTokens": 16800
+            "estTokens": 15730,
+            "toolChars": 15033
           },
           {
             "turn": 5,
-            "estTokens": 20600
+            "estTokens": 21451,
+            "toolChars": 16500
           },
           {
             "turn": 6,
-            "estTokens": 24400
+            "estTokens": 27471,
+            "toolChars": 17967
           },
           {
             "turn": 7,
-            "estTokens": 28200
+            "estTokens": 33723,
+            "toolChars": 19433
           },
           {
             "turn": 8,
-            "estTokens": 32000
+            "estTokens": 40167,
+            "toolChars": 20900
           },
           {
             "turn": 9,
-            "estTokens": 35800
+            "estTokens": 46774,
+            "toolChars": 22367
           },
           {
             "turn": 10,
-            "estTokens": 39600
-          },
-          {
-            "turn": 11,
-            "estTokens": 43400
+            "estTokens": 53525,
+            "toolChars": 23833
           },
           {
             "turn": 12,
-            "estTokens": 47200
+            "estTokens": 60404,
+            "toolChars": 25300
           },
           {
             "turn": 13,
-            "estTokens": 51000
+            "estTokens": 67399,
+            "toolChars": 26767
           },
           {
             "turn": 14,
-            "estTokens": 54800
-          },
-          {
-            "turn": 15,
-            "estTokens": 58600
-          },
-          {
-            "turn": 16,
-            "estTokens": 62400
+            "estTokens": 74500,
+            "toolChars": 28233
           }
-        ],
+        ]
+      },
+      {
+        "id": "hs-09",
+        "title": "Migrate Vite 6 single-file bundle config",
+        "date": "2026-11-26",
+        "month": "2026-11",
+        "hour": 14,
+        "durationSec": 1320,
+        "source": "local",
+        "endReason": "cli_close",
+        "model": "claude-sonnet-5-6",
+        "systemPromptTokens": 4400,
+        "userTurns": 19,
+        "apiCalls": 88,
+        "toolCalls": 64,
+        "amplification": 4.63,
+        "cacheHitRate": 0.92,
+        "costPerTurn": 0.062702,
+        "cost": 1.191344,
+        "input": 133760,
+        "cacheHit": 1538240,
+        "cacheWrite": 33440,
+        "reasoning": 19219,
+        "answer": 49421,
+        "toolPayloadChars": 227000,
+        "compactions": 1,
         "topTools": [
           {
             "tool": "terminal",
-            "calls": 19,
+            "calls": 28,
+            "chars": 118000,
+            "maxChars": 19600,
             "errors": 1,
-            "errorRate": 0.053,
-            "chars": 82000,
-            "maxChars": 15200
+            "errorRate": 0.0357
+          },
+          {
+            "tool": "read_file",
+            "calls": 20,
+            "chars": 71000,
+            "maxChars": 10800,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "patch_file",
+            "calls": 10,
+            "chars": 21000,
+            "maxChars": 4100,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "search_files",
+            "calls": 6,
+            "chars": 17000,
+            "maxChars": 3900,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "tools": [
+          {
+            "tool": "terminal",
+            "calls": 28,
+            "chars": 118000,
+            "maxChars": 19600,
+            "errors": 1,
+            "errorRate": 0.0357
+          },
+          {
+            "tool": "read_file",
+            "calls": 20,
+            "chars": 71000,
+            "maxChars": 10800,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "patch_file",
+            "calls": 10,
+            "chars": 21000,
+            "maxChars": 4100,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "search_files",
+            "calls": 6,
+            "chars": 17000,
+            "maxChars": 3900,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "usageByModelTask": [
+          {
+            "model": "claude-sonnet-5-6",
+            "task": "chat",
+            "calls": 88,
+            "input": 133760,
+            "cacheHit": 1538240,
+            "cacheWrite": 33440,
+            "reasoning": 19219,
+            "answer": 49421,
+            "cost": 1.191344
+          },
+          {
+            "model": "claude-sonnet-5-6",
+            "task": "background_review",
+            "calls": 12,
+            "input": 84000,
+            "cacheHit": 960000,
+            "cacheWrite": 0,
+            "reasoning": 3240,
+            "answer": 18360,
+            "cost": 0.48
+          },
+          {
+            "model": "gemini-helium",
+            "task": "approval",
+            "calls": 5,
+            "input": 14000,
+            "cacheHit": 160000,
+            "cacheWrite": 0,
+            "reasoning": 540,
+            "answer": 3060,
+            "cost": 0.06
+          },
+          {
+            "model": "gemini-helium",
+            "task": "title_generation",
+            "calls": 1,
+            "input": 2333,
+            "cacheHit": 26667,
+            "cacheWrite": 0,
+            "reasoning": 90,
+            "answer": 510,
+            "cost": 0.01
+          }
+        ],
+        "turnTimeline": [
+          {
+            "turn": 1,
+            "estTokens": 5600,
+            "toolChars": 11350
+          },
+          {
+            "turn": 3,
+            "estTokens": 9908,
+            "toolChars": 12726
+          },
+          {
+            "turn": 4,
+            "estTokens": 15160,
+            "toolChars": 14102
+          },
+          {
+            "turn": 6,
+            "estTokens": 20839,
+            "toolChars": 15477
+          },
+          {
+            "turn": 8,
+            "estTokens": 26815,
+            "toolChars": 16853
+          },
+          {
+            "turn": 9,
+            "estTokens": 33021,
+            "toolChars": 18229
+          },
+          {
+            "turn": 11,
+            "estTokens": 39418,
+            "toolChars": 19605
+          },
+          {
+            "turn": 12,
+            "estTokens": 45977,
+            "toolChars": 20980
+          },
+          {
+            "turn": 14,
+            "estTokens": 52678,
+            "toolChars": 22356
+          },
+          {
+            "turn": 16,
+            "estTokens": 59507,
+            "toolChars": 23732
+          },
+          {
+            "turn": 17,
+            "estTokens": 66451,
+            "toolChars": 25108
+          },
+          {
+            "turn": 19,
+            "estTokens": 73500,
+            "toolChars": 26483
+          }
+        ]
+      },
+      {
+        "id": "hs-01",
+        "title": "Release checklist & dependency audit",
+        "date": "2026-12-18",
+        "month": "2026-12",
+        "hour": 14,
+        "durationSec": 1440,
+        "source": "local",
+        "endReason": "cli_close",
+        "model": "claude-sonnet-5-6",
+        "systemPromptTokens": 4600,
+        "userTurns": 18,
+        "apiCalls": 86,
+        "toolCalls": 62,
+        "amplification": 4.78,
+        "cacheHitRate": 0.93,
+        "costPerTurn": 0.062389,
+        "cost": 1.123009,
+        "input": 114380,
+        "cacheHit": 1519620,
+        "cacheWrite": 28595,
+        "reasoning": 18782,
+        "answer": 48298,
+        "toolPayloadChars": 218000,
+        "compactions": 1,
+        "topTools": [
+          {
+            "tool": "terminal",
+            "calls": 24,
+            "chars": 98000,
+            "maxChars": 14200,
+            "errors": 1,
+            "errorRate": 0.0417
+          },
+          {
+            "tool": "read_file",
+            "calls": 20,
+            "chars": 74000,
+            "maxChars": 11800,
+            "errors": 0,
+            "errorRate": 0.0
           },
           {
             "tool": "search_files",
             "calls": 12,
+            "chars": 34000,
+            "maxChars": 6200,
             "errors": 0,
-            "errorRate": 0.0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "write_file",
+            "calls": 6,
+            "chars": 12000,
+            "maxChars": 3400,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "tools": [
+          {
+            "tool": "terminal",
+            "calls": 24,
+            "chars": 98000,
+            "maxChars": 14200,
+            "errors": 1,
+            "errorRate": 0.0417
+          },
+          {
+            "tool": "read_file",
+            "calls": 20,
+            "chars": 74000,
+            "maxChars": 11800,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "search_files",
+            "calls": 12,
+            "chars": 34000,
+            "maxChars": 6200,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "write_file",
+            "calls": 6,
+            "chars": 12000,
+            "maxChars": 3400,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "usageByModelTask": [
+          {
+            "model": "claude-sonnet-5-6",
+            "task": "chat",
+            "calls": 86,
+            "input": 114380,
+            "cacheHit": 1519620,
+            "cacheWrite": 28595,
+            "reasoning": 18782,
+            "answer": 48298,
+            "cost": 1.123009
+          },
+          {
+            "model": "gemini-helium",
+            "task": "background_review",
+            "calls": 14,
+            "input": 65333,
+            "cacheHit": 746667,
+            "cacheWrite": 0,
+            "reasoning": 2520,
+            "answer": 14280,
+            "cost": 0.28
+          },
+          {
+            "model": "gemini-helium",
+            "task": "title_generation",
+            "calls": 1,
+            "input": 2333,
+            "cacheHit": 26667,
+            "cacheWrite": 0,
+            "reasoning": 90,
+            "answer": 510,
+            "cost": 0.01
+          }
+        ],
+        "turnTimeline": [
+          {
+            "turn": 1,
+            "estTokens": 5800,
+            "toolChars": 10900
+          },
+          {
+            "turn": 3,
+            "estTokens": 9924,
+            "toolChars": 12221
+          },
+          {
+            "turn": 4,
+            "estTokens": 14952,
+            "toolChars": 13542
+          },
+          {
+            "turn": 6,
+            "estTokens": 20388,
+            "toolChars": 14864
+          },
+          {
+            "turn": 7,
+            "estTokens": 26109,
+            "toolChars": 16185
+          },
+          {
+            "turn": 9,
+            "estTokens": 32050,
+            "toolChars": 17506
+          },
+          {
+            "turn": 10,
+            "estTokens": 38173,
+            "toolChars": 18827
+          },
+          {
+            "turn": 12,
+            "estTokens": 44452,
+            "toolChars": 20148
+          },
+          {
+            "turn": 13,
+            "estTokens": 50868,
+            "toolChars": 21470
+          },
+          {
+            "turn": 15,
+            "estTokens": 57405,
+            "toolChars": 22791
+          },
+          {
+            "turn": 16,
+            "estTokens": 64052,
+            "toolChars": 24112
+          },
+          {
+            "turn": 18,
+            "estTokens": 70800,
+            "toolChars": 25433
+          }
+        ]
+      },
+      {
+        "id": "hs-14",
+        "title": "Audit pricing fallback table & cache rates",
+        "date": "2026-10-28",
+        "month": "2026-10",
+        "hour": 13,
+        "durationSec": 880,
+        "source": "local",
+        "endReason": "cli_close",
+        "model": "claude-sonnet-5-6",
+        "systemPromptTokens": 4100,
+        "userTurns": 16,
+        "apiCalls": 68,
+        "toolCalls": 48,
+        "amplification": 4.25,
+        "cacheHitRate": 0.91,
+        "costPerTurn": 0.059575,
+        "cost": 0.953207,
+        "input": 116280,
+        "cacheHit": 1175720,
+        "cacheWrite": 29070,
+        "reasoning": 14851,
+        "answer": 38189,
+        "toolPayloadChars": 161000,
+        "compactions": 0,
+        "topTools": [
+          {
+            "tool": "web_fetch",
+            "calls": 16,
+            "chars": 62000,
+            "maxChars": 12400,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "read_file",
+            "calls": 18,
+            "chars": 59000,
+            "maxChars": 9200,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "patch_file",
+            "calls": 8,
+            "chars": 18000,
+            "maxChars": 3800,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "terminal",
+            "calls": 6,
+            "chars": 22000,
+            "maxChars": 5400,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "tools": [
+          {
+            "tool": "web_fetch",
+            "calls": 16,
+            "chars": 62000,
+            "maxChars": 12400,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "read_file",
+            "calls": 18,
+            "chars": 59000,
+            "maxChars": 9200,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "patch_file",
+            "calls": 8,
+            "chars": 18000,
+            "maxChars": 3800,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "terminal",
+            "calls": 6,
+            "chars": 22000,
+            "maxChars": 5400,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "usageByModelTask": [
+          {
+            "model": "claude-sonnet-5-6",
+            "task": "chat",
+            "calls": 68,
+            "input": 116280,
+            "cacheHit": 1175720,
+            "cacheWrite": 29070,
+            "reasoning": 14851,
+            "answer": 38189,
+            "cost": 0.953207
+          },
+          {
+            "model": "gemini-helium",
+            "task": "background_review",
+            "calls": 11,
+            "input": 49000,
+            "cacheHit": 560000,
+            "cacheWrite": 0,
+            "reasoning": 1890,
+            "answer": 10710,
+            "cost": 0.21
+          },
+          {
+            "model": "gemini-helium",
+            "task": "title_generation",
+            "calls": 1,
+            "input": 2333,
+            "cacheHit": 26667,
+            "cacheWrite": 0,
+            "reasoning": 90,
+            "answer": 510,
+            "cost": 0.01
+          }
+        ],
+        "turnTimeline": [
+          {
+            "turn": 1,
+            "estTokens": 5300,
+            "toolChars": 8050
+          },
+          {
+            "turn": 2,
+            "estTokens": 8437,
+            "toolChars": 9026
+          },
+          {
+            "turn": 4,
+            "estTokens": 12262,
+            "toolChars": 10002
+          },
+          {
+            "turn": 5,
+            "estTokens": 16398,
+            "toolChars": 10977
+          },
+          {
+            "turn": 6,
+            "estTokens": 20750,
+            "toolChars": 11953
+          },
+          {
+            "turn": 8,
+            "estTokens": 25270,
+            "toolChars": 12929
+          },
+          {
+            "turn": 9,
+            "estTokens": 29929,
+            "toolChars": 13905
+          },
+          {
+            "turn": 11,
+            "estTokens": 34705,
+            "toolChars": 14880
+          },
+          {
+            "turn": 12,
+            "estTokens": 39586,
+            "toolChars": 15856
+          },
+          {
+            "turn": 13,
+            "estTokens": 44559,
+            "toolChars": 16832
+          },
+          {
+            "turn": 15,
+            "estTokens": 49616,
+            "toolChars": 17808
+          },
+          {
+            "turn": 16,
+            "estTokens": 54750,
+            "toolChars": 18783
+          }
+        ]
+      },
+      {
+        "id": "hs-03",
+        "title": "Investigate flaky CI browser tests",
+        "date": "2026-12-14",
+        "month": "2026-12",
+        "hour": 11,
+        "durationSec": 720,
+        "source": "telegram",
+        "endReason": "completed",
+        "model": "claude-sonnet-5-6",
+        "systemPromptTokens": 4300,
+        "userTurns": 12,
+        "apiCalls": 54,
+        "toolCalls": 38,
+        "amplification": 4.5,
+        "cacheHitRate": 0.9,
+        "costPerTurn": 0.065239,
+        "cost": 0.782865,
+        "input": 102600,
+        "cacheHit": 923400,
+        "cacheWrite": 25650,
+        "reasoning": 11794,
+        "answer": 30326,
+        "toolPayloadChars": 152000,
+        "compactions": 0,
+        "topTools": [
+          {
+            "tool": "terminal",
+            "calls": 18,
+            "chars": 82000,
+            "maxChars": 16800,
+            "errors": 1,
+            "errorRate": 0.0556
+          },
+          {
+            "tool": "read_file",
+            "calls": 12,
+            "chars": 42000,
+            "maxChars": 8100,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "web_fetch",
+            "calls": 8,
+            "chars": 28000,
+            "maxChars": 6400,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "tools": [
+          {
+            "tool": "terminal",
+            "calls": 18,
+            "chars": 82000,
+            "maxChars": 16800,
+            "errors": 1,
+            "errorRate": 0.0556
+          },
+          {
+            "tool": "read_file",
+            "calls": 12,
+            "chars": 42000,
+            "maxChars": 8100,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "web_fetch",
+            "calls": 8,
+            "chars": 28000,
+            "maxChars": 6400,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "usageByModelTask": [
+          {
+            "model": "claude-sonnet-5-6",
+            "task": "chat",
+            "calls": 54,
+            "input": 102600,
+            "cacheHit": 923400,
+            "cacheWrite": 25650,
+            "reasoning": 11794,
+            "answer": 30326,
+            "cost": 0.782865
+          },
+          {
+            "model": "gemini-helium",
+            "task": "background_review",
+            "calls": 8,
+            "input": 37333,
+            "cacheHit": 426667,
+            "cacheWrite": 0,
+            "reasoning": 1440,
+            "answer": 8160,
+            "cost": 0.16
+          },
+          {
+            "model": "gemini-helium",
+            "task": "title_generation",
+            "calls": 1,
+            "input": 2333,
+            "cacheHit": 26667,
+            "cacheWrite": 0,
+            "reasoning": 90,
+            "answer": 510,
+            "cost": 0.01
+          }
+        ],
+        "turnTimeline": [
+          {
+            "turn": 1,
+            "estTokens": 5500,
+            "toolChars": 7600
+          },
+          {
+            "turn": 2,
+            "estTokens": 8330,
+            "toolChars": 8521
+          },
+          {
+            "turn": 3,
+            "estTokens": 11779,
+            "toolChars": 9442
+          },
+          {
+            "turn": 4,
+            "estTokens": 15510,
+            "toolChars": 10364
+          },
+          {
+            "turn": 5,
+            "estTokens": 19435,
+            "toolChars": 11285
+          },
+          {
+            "turn": 6,
+            "estTokens": 23511,
+            "toolChars": 12206
+          },
+          {
+            "turn": 7,
+            "estTokens": 27713,
+            "toolChars": 13127
+          },
+          {
+            "turn": 8,
+            "estTokens": 32021,
+            "toolChars": 14048
+          },
+          {
+            "turn": 9,
+            "estTokens": 36423,
+            "toolChars": 14970
+          },
+          {
+            "turn": 10,
+            "estTokens": 40909,
+            "toolChars": 15891
+          },
+          {
+            "turn": 11,
+            "estTokens": 45470,
+            "toolChars": 16812
+          },
+          {
+            "turn": 12,
+            "estTokens": 50100,
+            "toolChars": 17733
+          }
+        ]
+      },
+      {
+        "id": "hs-06",
+        "title": "Design Yggdrasil portal popover layout",
+        "date": "2026-12-08",
+        "month": "2026-12",
+        "hour": 13,
+        "durationSec": 1060,
+        "source": "local",
+        "endReason": "cli_close",
+        "model": "gpt-6.2-sol",
+        "systemPromptTokens": 4200,
+        "userTurns": 16,
+        "apiCalls": 52,
+        "toolCalls": 36,
+        "amplification": 3.25,
+        "cacheHitRate": 0.87,
+        "costPerTurn": 0.040469,
+        "cost": 0.647504,
+        "input": 108160,
+        "cacheHit": 723840,
+        "cacheWrite": 0,
+        "reasoning": 7894,
+        "answer": 27986,
+        "toolPayloadChars": 117000,
+        "compactions": 0,
+        "topTools": [
+          {
+            "tool": "read_file",
+            "calls": 16,
+            "chars": 61000,
+            "maxChars": 9800,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "patch_file",
+            "calls": 11,
+            "chars": 22000,
+            "maxChars": 3900,
+            "errors": 1,
+            "errorRate": 0.0909
+          },
+          {
+            "tool": "terminal",
+            "calls": 9,
+            "chars": 34000,
+            "maxChars": 7200,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "tools": [
+          {
+            "tool": "read_file",
+            "calls": 16,
+            "chars": 61000,
+            "maxChars": 9800,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "patch_file",
+            "calls": 11,
+            "chars": 22000,
+            "maxChars": 3900,
+            "errors": 1,
+            "errorRate": 0.0909
+          },
+          {
+            "tool": "terminal",
+            "calls": 9,
+            "chars": 34000,
+            "maxChars": 7200,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "usageByModelTask": [
+          {
+            "model": "gpt-6.2-sol",
+            "task": "chat",
+            "calls": 52,
+            "input": 108160,
+            "cacheHit": 723840,
+            "cacheWrite": 0,
+            "reasoning": 7894,
+            "answer": 27986,
+            "cost": 0.647504
+          },
+          {
+            "model": "gemini-helium",
+            "task": "background_review",
+            "calls": 10,
+            "input": 42000,
+            "cacheHit": 480000,
+            "cacheWrite": 0,
+            "reasoning": 1620,
+            "answer": 9180,
+            "cost": 0.18
+          },
+          {
+            "model": "gemini-helium",
+            "task": "title_generation",
+            "calls": 1,
+            "input": 2333,
+            "cacheHit": 26667,
+            "cacheWrite": 0,
+            "reasoning": 90,
+            "answer": 510,
+            "cost": 0.01
+          }
+        ],
+        "turnTimeline": [
+          {
+            "turn": 1,
+            "estTokens": 5400,
+            "toolChars": 5850
+          },
+          {
+            "turn": 2,
+            "estTokens": 7839,
+            "toolChars": 6559
+          },
+          {
+            "turn": 4,
+            "estTokens": 10814,
+            "toolChars": 7268
+          },
+          {
+            "turn": 5,
+            "estTokens": 14029,
+            "toolChars": 7977
+          },
+          {
+            "turn": 6,
+            "estTokens": 17413,
+            "toolChars": 8686
+          },
+          {
+            "turn": 8,
+            "estTokens": 20928,
+            "toolChars": 9395
+          },
+          {
+            "turn": 9,
+            "estTokens": 24550,
+            "toolChars": 10105
+          },
+          {
+            "turn": 11,
+            "estTokens": 28264,
+            "toolChars": 10814
+          },
+          {
+            "turn": 12,
+            "estTokens": 32059,
+            "toolChars": 11523
+          },
+          {
+            "turn": 13,
+            "estTokens": 35926,
+            "toolChars": 12232
+          },
+          {
+            "turn": 15,
+            "estTokens": 39858,
+            "toolChars": 12941
+          },
+          {
+            "turn": 16,
+            "estTokens": 43850,
+            "toolChars": 13650
+          }
+        ]
+      },
+      {
+        "id": "hs-12",
+        "title": "Add PT-BR localization parity tests",
+        "date": "2026-11-12",
+        "month": "2026-11",
+        "hour": 15,
+        "durationSec": 920,
+        "source": "local",
+        "endReason": "cli_close",
+        "model": "gpt-6.2-sol",
+        "systemPromptTokens": 4000,
+        "userTurns": 15,
+        "apiCalls": 48,
+        "toolCalls": 34,
+        "amplification": 3.2,
+        "cacheHitRate": 0.86,
+        "costPerTurn": 0.040819,
+        "cost": 0.612288,
+        "input": 107520,
+        "cacheHit": 660480,
+        "cacheWrite": 0,
+        "reasoning": 7286,
+        "answer": 25834,
+        "toolPayloadChars": 109000,
+        "compactions": 0,
+        "topTools": [
+          {
+            "tool": "read_file",
+            "calls": 14,
+            "chars": 52000,
+            "maxChars": 8900,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "patch_file",
+            "calls": 12,
+            "chars": 26000,
+            "maxChars": 4900,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "terminal",
+            "calls": 8,
+            "chars": 31000,
+            "maxChars": 6800,
+            "errors": 1,
+            "errorRate": 0.125
+          }
+        ],
+        "tools": [
+          {
+            "tool": "read_file",
+            "calls": 14,
+            "chars": 52000,
+            "maxChars": 8900,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "patch_file",
+            "calls": 12,
+            "chars": 26000,
+            "maxChars": 4900,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "terminal",
+            "calls": 8,
+            "chars": 31000,
+            "maxChars": 6800,
+            "errors": 1,
+            "errorRate": 0.125
+          }
+        ],
+        "usageByModelTask": [
+          {
+            "model": "gpt-6.2-sol",
+            "task": "chat",
+            "calls": 48,
+            "input": 107520,
+            "cacheHit": 660480,
+            "cacheWrite": 0,
+            "reasoning": 7286,
+            "answer": 25834,
+            "cost": 0.612288
+          },
+          {
+            "model": "gemini-helium",
+            "task": "background_review",
+            "calls": 9,
+            "input": 37333,
+            "cacheHit": 426667,
+            "cacheWrite": 0,
+            "reasoning": 1440,
+            "answer": 8160,
+            "cost": 0.16
+          },
+          {
+            "model": "gemini-helium",
+            "task": "approval",
+            "calls": 4,
+            "input": 9333,
+            "cacheHit": 106667,
+            "cacheWrite": 0,
+            "reasoning": 360,
+            "answer": 2040,
+            "cost": 0.04
+          },
+          {
+            "model": "gemini-helium",
+            "task": "title_generation",
+            "calls": 1,
+            "input": 2333,
+            "cacheHit": 26667,
+            "cacheWrite": 0,
+            "reasoning": 90,
+            "answer": 510,
+            "cost": 0.01
+          }
+        ],
+        "turnTimeline": [
+          {
+            "turn": 1,
+            "estTokens": 5200,
+            "toolChars": 5450
+          },
+          {
+            "turn": 2,
+            "estTokens": 7471,
+            "toolChars": 6111
+          },
+          {
+            "turn": 4,
+            "estTokens": 10240,
+            "toolChars": 6771
+          },
+          {
+            "turn": 5,
+            "estTokens": 13235,
+            "toolChars": 7432
+          },
+          {
+            "turn": 6,
+            "estTokens": 16385,
+            "toolChars": 8092
+          },
+          {
+            "turn": 7,
+            "estTokens": 19658,
+            "toolChars": 8753
+          },
+          {
+            "turn": 9,
+            "estTokens": 23030,
+            "toolChars": 9414
+          },
+          {
+            "turn": 10,
+            "estTokens": 26488,
+            "toolChars": 10074
+          },
+          {
+            "turn": 11,
+            "estTokens": 30022,
+            "toolChars": 10735
+          },
+          {
+            "turn": 12,
+            "estTokens": 33622,
+            "toolChars": 11395
+          },
+          {
+            "turn": 14,
+            "estTokens": 37283,
+            "toolChars": 12056
+          },
+          {
+            "turn": 15,
+            "estTokens": 41000,
+            "toolChars": 12717
+          }
+        ]
+      },
+      {
+        "id": "hs-04",
+        "title": "SQLite WAL backup & pruning script",
+        "date": "2026-12-11",
+        "month": "2026-12",
+        "hour": 16,
+        "durationSec": 940,
+        "source": "local",
+        "endReason": "cli_close",
+        "model": "gemini-helium",
+        "systemPromptTokens": 4100,
+        "userTurns": 22,
+        "apiCalls": 68,
+        "toolCalls": 49,
+        "amplification": 3.09,
+        "cacheHitRate": 0.89,
+        "costPerTurn": 0.024401,
+        "cost": 0.536826,
+        "input": 104720,
+        "cacheHit": 847280,
+        "cacheWrite": 0,
+        "reasoning": 9275,
+        "answer": 32885,
+        "toolPayloadChars": 168000,
+        "compactions": 0,
+        "topTools": [
+          {
+            "tool": "terminal",
+            "calls": 22,
+            "chars": 86000,
+            "maxChars": 15200,
+            "errors": 2,
+            "errorRate": 0.0909
+          },
+          {
+            "tool": "read_file",
+            "calls": 15,
+            "chars": 52000,
+            "maxChars": 9100,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "write_file",
+            "calls": 8,
+            "chars": 19000,
+            "maxChars": 4200,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "search_files",
+            "calls": 4,
+            "chars": 11000,
+            "maxChars": 3600,
+            "errors": 1,
+            "errorRate": 0.25
+          }
+        ],
+        "tools": [
+          {
+            "tool": "terminal",
+            "calls": 22,
+            "chars": 86000,
+            "maxChars": 15200,
+            "errors": 2,
+            "errorRate": 0.0909
+          },
+          {
+            "tool": "read_file",
+            "calls": 15,
+            "chars": 52000,
+            "maxChars": 9100,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "write_file",
+            "calls": 8,
+            "chars": 19000,
+            "maxChars": 4200,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "search_files",
+            "calls": 4,
+            "chars": 11000,
+            "maxChars": 3600,
+            "errors": 1,
+            "errorRate": 0.25
+          }
+        ],
+        "usageByModelTask": [
+          {
+            "model": "gemini-helium",
+            "task": "chat",
+            "calls": 68,
+            "input": 104720,
+            "cacheHit": 847280,
+            "cacheWrite": 0,
+            "reasoning": 9275,
+            "answer": 32885,
+            "cost": 0.536826
+          },
+          {
+            "model": "gemini-helium",
+            "task": "background_review",
+            "calls": 16,
+            "input": 56000,
+            "cacheHit": 640000,
+            "cacheWrite": 0,
+            "reasoning": 2160,
+            "answer": 12240,
+            "cost": 0.24
+          },
+          {
+            "model": "gemini-helium",
+            "task": "approval",
+            "calls": 6,
+            "input": 14000,
+            "cacheHit": 160000,
+            "cacheWrite": 0,
+            "reasoning": 540,
+            "answer": 3060,
+            "cost": 0.06
+          },
+          {
+            "model": "gemini-helium",
+            "task": "title_generation",
+            "calls": 1,
+            "input": 2333,
+            "cacheHit": 26667,
+            "cacheWrite": 0,
+            "reasoning": 90,
+            "answer": 510,
+            "cost": 0.01
+          }
+        ],
+        "turnTimeline": [
+          {
+            "turn": 1,
+            "estTokens": 5300,
+            "toolChars": 8400
+          },
+          {
+            "turn": 3,
+            "estTokens": 8796,
+            "toolChars": 9418
+          },
+          {
+            "turn": 5,
+            "estTokens": 13058,
+            "toolChars": 10436
+          },
+          {
+            "turn": 7,
+            "estTokens": 17666,
+            "toolChars": 11455
+          },
+          {
+            "turn": 9,
+            "estTokens": 22515,
+            "toolChars": 12473
+          },
+          {
+            "turn": 11,
+            "estTokens": 27552,
+            "toolChars": 13491
+          },
+          {
+            "turn": 12,
+            "estTokens": 32743,
+            "toolChars": 14509
+          },
+          {
+            "turn": 14,
+            "estTokens": 38065,
+            "toolChars": 15527
+          },
+          {
+            "turn": 16,
+            "estTokens": 43504,
+            "toolChars": 16545
+          },
+          {
+            "turn": 18,
+            "estTokens": 49045,
+            "toolChars": 17564
+          },
+          {
+            "turn": 20,
+            "estTokens": 54680,
+            "toolChars": 18582
+          },
+          {
+            "turn": 22,
+            "estTokens": 60400,
+            "toolChars": 19600
+          }
+        ]
+      },
+      {
+        "id": "hs-16",
+        "title": "Build CSV exporter & zero-column toggle",
+        "date": "2026-10-14",
+        "month": "2026-10",
+        "hour": 16,
+        "durationSec": 760,
+        "source": "local",
+        "endReason": "cli_close",
+        "model": "gpt-6.2-sol",
+        "systemPromptTokens": 3700,
+        "userTurns": 13,
+        "apiCalls": 39,
+        "toolCalls": 28,
+        "amplification": 3.0,
+        "cacheHitRate": 0.85,
+        "costPerTurn": 0.03918,
+        "cost": 0.50934,
+        "input": 93600,
+        "cacheHit": 530400,
+        "cacheWrite": 0,
+        "reasoning": 5920,
+        "answer": 20990,
+        "toolPayloadChars": 86000,
+        "compactions": 0,
+        "topTools": [
+          {
+            "tool": "read_file",
+            "calls": 12,
             "chars": 41000,
-            "maxChars": 7600
+            "maxChars": 7400,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "patch_file",
+            "calls": 9,
+            "chars": 19000,
+            "maxChars": 3600,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "terminal",
+            "calls": 7,
+            "chars": 26000,
+            "maxChars": 5900,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "tools": [
+          {
+            "tool": "read_file",
+            "calls": 12,
+            "chars": 41000,
+            "maxChars": 7400,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "patch_file",
+            "calls": 9,
+            "chars": 19000,
+            "maxChars": 3600,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "terminal",
+            "calls": 7,
+            "chars": 26000,
+            "maxChars": 5900,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "usageByModelTask": [
+          {
+            "model": "gpt-6.2-sol",
+            "task": "chat",
+            "calls": 39,
+            "input": 93600,
+            "cacheHit": 530400,
+            "cacheWrite": 0,
+            "reasoning": 5920,
+            "answer": 20990,
+            "cost": 0.50934
+          },
+          {
+            "model": "gemini-helium",
+            "task": "background_review",
+            "calls": 7,
+            "input": 28000,
+            "cacheHit": 320000,
+            "cacheWrite": 0,
+            "reasoning": 1080,
+            "answer": 6120,
+            "cost": 0.12
+          },
+          {
+            "model": "gemini-helium",
+            "task": "title_generation",
+            "calls": 1,
+            "input": 2333,
+            "cacheHit": 26667,
+            "cacheWrite": 0,
+            "reasoning": 90,
+            "answer": 510,
+            "cost": 0.01
+          }
+        ],
+        "turnTimeline": [
+          {
+            "turn": 1,
+            "estTokens": 4900,
+            "toolChars": 4300
+          },
+          {
+            "turn": 2,
+            "estTokens": 6724,
+            "toolChars": 4821
+          },
+          {
+            "turn": 3,
+            "estTokens": 8948,
+            "toolChars": 5342
+          },
+          {
+            "turn": 4,
+            "estTokens": 11352,
+            "toolChars": 5864
+          },
+          {
+            "turn": 5,
+            "estTokens": 13883,
+            "toolChars": 6385
+          },
+          {
+            "turn": 6,
+            "estTokens": 16511,
+            "toolChars": 6906
+          },
+          {
+            "turn": 8,
+            "estTokens": 19219,
+            "toolChars": 7427
+          },
+          {
+            "turn": 9,
+            "estTokens": 21996,
+            "toolChars": 7948
+          },
+          {
+            "turn": 10,
+            "estTokens": 24834,
+            "toolChars": 8470
+          },
+          {
+            "turn": 11,
+            "estTokens": 27725,
+            "toolChars": 8991
+          },
+          {
+            "turn": 12,
+            "estTokens": 30665,
+            "toolChars": 9512
+          },
+          {
+            "turn": 13,
+            "estTokens": 33650,
+            "toolChars": 10033
+          }
+        ]
+      },
+      {
+        "id": "hs-08",
+        "title": "Triage GitHub issues & PR review queue",
+        "date": "2026-12-03",
+        "month": "2026-12",
+        "hour": 10,
+        "durationSec": 620,
+        "source": "telegram",
+        "endReason": "completed",
+        "model": "gpt-6.2-sol",
+        "systemPromptTokens": 3900,
+        "userTurns": 11,
+        "apiCalls": 36,
+        "toolCalls": 26,
+        "amplification": 3.27,
+        "cacheHitRate": 0.85,
+        "costPerTurn": 0.042742,
+        "cost": 0.47016,
+        "input": 86400,
+        "cacheHit": 489600,
+        "cacheWrite": 0,
+        "reasoning": 5465,
+        "answer": 19375,
+        "toolPayloadChars": 88000,
+        "compactions": 0,
+        "topTools": [
+          {
+            "tool": "web_fetch",
+            "calls": 12,
+            "chars": 48000,
+            "maxChars": 9400,
+            "errors": 1,
+            "errorRate": 0.0833
+          },
+          {
+            "tool": "search_files",
+            "calls": 8,
+            "chars": 22000,
+            "maxChars": 4800,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "read_file",
+            "calls": 6,
+            "chars": 18000,
+            "maxChars": 5100,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "tools": [
+          {
+            "tool": "web_fetch",
+            "calls": 12,
+            "chars": 48000,
+            "maxChars": 9400,
+            "errors": 1,
+            "errorRate": 0.0833
+          },
+          {
+            "tool": "search_files",
+            "calls": 8,
+            "chars": 22000,
+            "maxChars": 4800,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "read_file",
+            "calls": 6,
+            "chars": 18000,
+            "maxChars": 5100,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "usageByModelTask": [
+          {
+            "model": "gpt-6.2-sol",
+            "task": "chat",
+            "calls": 36,
+            "input": 86400,
+            "cacheHit": 489600,
+            "cacheWrite": 0,
+            "reasoning": 5465,
+            "answer": 19375,
+            "cost": 0.47016
+          },
+          {
+            "model": "gemini-helium",
+            "task": "background_review",
+            "calls": 6,
+            "input": 25667,
+            "cacheHit": 293333,
+            "cacheWrite": 0,
+            "reasoning": 990,
+            "answer": 5610,
+            "cost": 0.11
+          },
+          {
+            "model": "gpt-6.2-sol",
+            "task": "side_question",
+            "calls": 2,
+            "input": 15750,
+            "cacheHit": 180000,
+            "cacheWrite": 0,
+            "reasoning": 608,
+            "answer": 3442,
+            "cost": 0.09
+          },
+          {
+            "model": "gemini-helium",
+            "task": "title_generation",
+            "calls": 1,
+            "input": 2333,
+            "cacheHit": 26667,
+            "cacheWrite": 0,
+            "reasoning": 90,
+            "answer": 510,
+            "cost": 0.01
+          }
+        ],
+        "turnTimeline": [
+          {
+            "turn": 1,
+            "estTokens": 5100,
+            "toolChars": 4800
+          },
+          {
+            "turn": 2,
+            "estTokens": 7079,
+            "toolChars": 5440
+          },
+          {
+            "turn": 3,
+            "estTokens": 9491,
+            "toolChars": 6080
+          },
+          {
+            "turn": 4,
+            "estTokens": 12100,
+            "toolChars": 6720
+          },
+          {
+            "turn": 5,
+            "estTokens": 14844,
+            "toolChars": 7360
+          },
+          {
+            "turn": 6,
+            "estTokens": 17695,
+            "toolChars": 8000
+          },
+          {
+            "turn": 7,
+            "estTokens": 20633,
+            "toolChars": 8640
+          },
+          {
+            "turn": 8,
+            "estTokens": 23646,
+            "toolChars": 9280
+          },
+          {
+            "turn": 9,
+            "estTokens": 26724,
+            "toolChars": 9920
+          },
+          {
+            "turn": 10,
+            "estTokens": 29861,
+            "toolChars": 10560
+          },
+          {
+            "turn": 11,
+            "estTokens": 33050,
+            "toolChars": 11200
+          }
+        ]
+      },
+      {
+        "id": "hs-10",
+        "title": "Benchmark collector startup latency",
+        "date": "2026-11-22",
+        "month": "2026-11",
+        "hour": 17,
+        "durationSec": 810,
+        "source": "local",
+        "endReason": "cli_close",
+        "model": "gemini-helium",
+        "systemPromptTokens": 3800,
+        "userTurns": 18,
+        "apiCalls": 54,
+        "toolCalls": 41,
+        "amplification": 3.0,
+        "cacheHitRate": 0.88,
+        "costPerTurn": 0.024282,
+        "cost": 0.437076,
+        "input": 90720,
+        "cacheHit": 665280,
+        "cacheWrite": 0,
+        "reasoning": 7366,
+        "answer": 26114,
+        "toolPayloadChars": 139000,
+        "compactions": 0,
+        "topTools": [
+          {
+            "tool": "terminal",
+            "calls": 20,
+            "chars": 74000,
+            "maxChars": 14100,
+            "errors": 2,
+            "errorRate": 0.1
+          },
+          {
+            "tool": "read_file",
+            "calls": 14,
+            "chars": 46000,
+            "maxChars": 8200,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "search_files",
+            "calls": 7,
+            "chars": 19000,
+            "maxChars": 4400,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "tools": [
+          {
+            "tool": "terminal",
+            "calls": 20,
+            "chars": 74000,
+            "maxChars": 14100,
+            "errors": 2,
+            "errorRate": 0.1
+          },
+          {
+            "tool": "read_file",
+            "calls": 14,
+            "chars": 46000,
+            "maxChars": 8200,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "search_files",
+            "calls": 7,
+            "chars": 19000,
+            "maxChars": 4400,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "usageByModelTask": [
+          {
+            "model": "gemini-helium",
+            "task": "chat",
+            "calls": 54,
+            "input": 90720,
+            "cacheHit": 665280,
+            "cacheWrite": 0,
+            "reasoning": 7366,
+            "answer": 26114,
+            "cost": 0.437076
+          },
+          {
+            "model": "gemini-helium",
+            "task": "background_review",
+            "calls": 12,
+            "input": 44333,
+            "cacheHit": 506667,
+            "cacheWrite": 0,
+            "reasoning": 1710,
+            "answer": 9690,
+            "cost": 0.19
+          },
+          {
+            "model": "gemini-helium",
+            "task": "title_generation",
+            "calls": 1,
+            "input": 2333,
+            "cacheHit": 26667,
+            "cacheWrite": 0,
+            "reasoning": 90,
+            "answer": 510,
+            "cost": 0.01
+          }
+        ],
+        "turnTimeline": [
+          {
+            "turn": 1,
+            "estTokens": 5000,
+            "toolChars": 6950
+          },
+          {
+            "turn": 3,
+            "estTokens": 7871,
+            "toolChars": 7792
+          },
+          {
+            "turn": 4,
+            "estTokens": 11371,
+            "toolChars": 8635
+          },
+          {
+            "turn": 6,
+            "estTokens": 15156,
+            "toolChars": 9477
+          },
+          {
+            "turn": 7,
+            "estTokens": 19138,
+            "toolChars": 10320
+          },
+          {
+            "turn": 9,
+            "estTokens": 23274,
+            "toolChars": 11162
+          },
+          {
+            "turn": 10,
+            "estTokens": 27537,
+            "toolChars": 12005
+          },
+          {
+            "turn": 12,
+            "estTokens": 31908,
+            "toolChars": 12847
+          },
+          {
+            "turn": 13,
+            "estTokens": 36374,
+            "toolChars": 13689
+          },
+          {
+            "turn": 15,
+            "estTokens": 40925,
+            "toolChars": 14532
+          },
+          {
+            "turn": 16,
+            "estTokens": 45552,
+            "toolChars": 15374
+          },
+          {
+            "turn": 18,
+            "estTokens": 50250,
+            "toolChars": 16217
+          }
+        ]
+      },
+      {
+        "id": "hs-13",
+        "title": "Debug Telegram webhook retry loop",
+        "date": "2026-11-05",
+        "month": "2026-11",
+        "hour": 21,
+        "durationSec": 540,
+        "source": "telegram",
+        "endReason": "completed",
+        "model": "gemini-helium",
+        "systemPromptTokens": 3900,
+        "userTurns": 14,
+        "apiCalls": 46,
+        "toolCalls": 35,
+        "amplification": 3.29,
+        "cacheHitRate": 0.86,
+        "costPerTurn": 0.027906,
+        "cost": 0.390678,
+        "input": 90160,
+        "cacheHit": 553840,
+        "cacheWrite": 0,
+        "reasoning": 6274,
+        "answer": 22246,
+        "toolPayloadChars": 130000,
+        "compactions": 0,
+        "topTools": [
+          {
+            "tool": "terminal",
+            "calls": 16,
+            "chars": 68000,
+            "maxChars": 13200,
+            "errors": 2,
+            "errorRate": 0.125
+          },
+          {
+            "tool": "web_fetch",
+            "calls": 11,
+            "chars": 38000,
+            "maxChars": 7600,
+            "errors": 1,
+            "errorRate": 0.0909
           },
           {
             "tool": "read_file",
             "calls": 8,
+            "chars": 24000,
+            "maxChars": 5200,
             "errors": 0,
-            "errorRate": 0.0,
-            "chars": 23000,
-            "maxChars": 6200
+            "errorRate": 0.0
+          }
+        ],
+        "tools": [
+          {
+            "tool": "terminal",
+            "calls": 16,
+            "chars": 68000,
+            "maxChars": 13200,
+            "errors": 2,
+            "errorRate": 0.125
+          },
+          {
+            "tool": "web_fetch",
+            "calls": 11,
+            "chars": 38000,
+            "maxChars": 7600,
+            "errors": 1,
+            "errorRate": 0.0909
+          },
+          {
+            "tool": "read_file",
+            "calls": 8,
+            "chars": 24000,
+            "maxChars": 5200,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "usageByModelTask": [
+          {
+            "model": "gemini-helium",
+            "task": "chat",
+            "calls": 46,
+            "input": 90160,
+            "cacheHit": 553840,
+            "cacheWrite": 0,
+            "reasoning": 6274,
+            "answer": 22246,
+            "cost": 0.390678
+          },
+          {
+            "model": "gemini-helium",
+            "task": "background_review",
+            "calls": 10,
+            "input": 35000,
+            "cacheHit": 400000,
+            "cacheWrite": 0,
+            "reasoning": 1350,
+            "answer": 7650,
+            "cost": 0.15
+          },
+          {
+            "model": "gemini-helium",
+            "task": "approval",
+            "calls": 3,
+            "input": 7000,
+            "cacheHit": 80000,
+            "cacheWrite": 0,
+            "reasoning": 270,
+            "answer": 1530,
+            "cost": 0.03
+          },
+          {
+            "model": "gemini-helium",
+            "task": "title_generation",
+            "calls": 1,
+            "input": 2333,
+            "cacheHit": 26667,
+            "cacheWrite": 0,
+            "reasoning": 90,
+            "answer": 510,
+            "cost": 0.01
+          }
+        ],
+        "turnTimeline": [
+          {
+            "turn": 1,
+            "estTokens": 5100,
+            "toolChars": 6500
+          },
+          {
+            "turn": 2,
+            "estTokens": 7663,
+            "toolChars": 7288
+          },
+          {
+            "turn": 3,
+            "estTokens": 10788,
+            "toolChars": 8076
+          },
+          {
+            "turn": 5,
+            "estTokens": 14167,
+            "toolChars": 8864
+          },
+          {
+            "turn": 6,
+            "estTokens": 17723,
+            "toolChars": 9652
+          },
+          {
+            "turn": 7,
+            "estTokens": 21415,
+            "toolChars": 10439
+          },
+          {
+            "turn": 8,
+            "estTokens": 25221,
+            "toolChars": 11227
+          },
+          {
+            "turn": 9,
+            "estTokens": 29124,
+            "toolChars": 12015
+          },
+          {
+            "turn": 10,
+            "estTokens": 33111,
+            "toolChars": 12803
+          },
+          {
+            "turn": 12,
+            "estTokens": 37174,
+            "toolChars": 13591
+          },
+          {
+            "turn": 13,
+            "estTokens": 41306,
+            "toolChars": 14379
+          },
+          {
+            "turn": 14,
+            "estTokens": 45500,
+            "toolChars": 15167
+          }
+        ]
+      },
+      {
+        "id": "hs-17",
+        "title": "Quick SQL query helper & log parser",
+        "date": "2026-10-08",
+        "month": "2026-10",
+        "hour": 19,
+        "durationSec": 430,
+        "source": "telegram",
+        "endReason": "completed",
+        "model": "gemini-helium",
+        "systemPromptTokens": 3600,
+        "userTurns": 11,
+        "apiCalls": 31,
+        "toolCalls": 23,
+        "amplification": 2.82,
+        "cacheHitRate": 0.87,
+        "costPerTurn": 0.023373,
+        "cost": 0.257099,
+        "input": 56420,
+        "cacheHit": 377580,
+        "cacheWrite": 0,
+        "reasoning": 4228,
+        "answer": 14992,
+        "toolPayloadChars": 72800,
+        "compactions": 0,
+        "topTools": [
+          {
+            "tool": "terminal",
+            "calls": 12,
+            "chars": 42000,
+            "maxChars": 8800,
+            "errors": 1,
+            "errorRate": 0.0833
+          },
+          {
+            "tool": "read_file",
+            "calls": 7,
+            "chars": 21000,
+            "maxChars": 4600,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "search_files",
+            "calls": 4,
+            "chars": 9800,
+            "maxChars": 3100,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "tools": [
+          {
+            "tool": "terminal",
+            "calls": 12,
+            "chars": 42000,
+            "maxChars": 8800,
+            "errors": 1,
+            "errorRate": 0.0833
+          },
+          {
+            "tool": "read_file",
+            "calls": 7,
+            "chars": 21000,
+            "maxChars": 4600,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "search_files",
+            "calls": 4,
+            "chars": 9800,
+            "maxChars": 3100,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "usageByModelTask": [
+          {
+            "model": "gemini-helium",
+            "task": "chat",
+            "calls": 31,
+            "input": 56420,
+            "cacheHit": 377580,
+            "cacheWrite": 0,
+            "reasoning": 4228,
+            "answer": 14992,
+            "cost": 0.257099
+          },
+          {
+            "model": "gemini-helium",
+            "task": "side_question",
+            "calls": 3,
+            "input": 11667,
+            "cacheHit": 133333,
+            "cacheWrite": 0,
+            "reasoning": 450,
+            "answer": 2550,
+            "cost": 0.05
+          },
+          {
+            "model": "gemini-helium",
+            "task": "title_generation",
+            "calls": 1,
+            "input": 2333,
+            "cacheHit": 26667,
+            "cacheWrite": 0,
+            "reasoning": 90,
+            "answer": 510,
+            "cost": 0.01
+          }
+        ],
+        "turnTimeline": [
+          {
+            "turn": 1,
+            "estTokens": 4800,
+            "toolChars": 3971
+          },
+          {
+            "turn": 2,
+            "estTokens": 6510,
+            "toolChars": 4500
+          },
+          {
+            "turn": 3,
+            "estTokens": 8594,
+            "toolChars": 5030
+          },
+          {
+            "turn": 4,
+            "estTokens": 10848,
+            "toolChars": 5559
+          },
+          {
+            "turn": 5,
+            "estTokens": 13219,
+            "toolChars": 6089
+          },
+          {
+            "turn": 6,
+            "estTokens": 15683,
+            "toolChars": 6618
+          },
+          {
+            "turn": 7,
+            "estTokens": 18221,
+            "toolChars": 7148
+          },
+          {
+            "turn": 8,
+            "estTokens": 20824,
+            "toolChars": 7677
+          },
+          {
+            "turn": 9,
+            "estTokens": 23484,
+            "toolChars": 8207
+          },
+          {
+            "turn": 10,
+            "estTokens": 26194,
+            "toolChars": 8736
+          },
+          {
+            "turn": 11,
+            "estTokens": 28950,
+            "toolChars": 9265
+          }
+        ]
+      },
+      {
+        "id": "hs-18",
+        "title": "System prompt memory cleanup",
+        "date": "2026-10-03",
+        "month": "2026-10",
+        "hour": 12,
+        "durationSec": 520,
+        "source": "local",
+        "endReason": "cli_close",
+        "model": "gemini-helium",
+        "systemPromptTokens": 3500,
+        "userTurns": 10,
+        "apiCalls": 28,
+        "toolCalls": 19,
+        "amplification": 2.8,
+        "cacheHitRate": 0.89,
+        "costPerTurn": 0.022105,
+        "cost": 0.221046,
+        "input": 43120,
+        "cacheHit": 348880,
+        "cacheWrite": 0,
+        "reasoning": 3819,
+        "answer": 13541,
+        "toolPayloadChars": 59000,
+        "compactions": 0,
+        "topTools": [
+          {
+            "tool": "read_file",
+            "calls": 10,
+            "chars": 36000,
+            "maxChars": 7200,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "patch_file",
+            "calls": 6,
+            "chars": 12000,
+            "maxChars": 2900,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "terminal",
+            "calls": 3,
+            "chars": 11000,
+            "maxChars": 4200,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "tools": [
+          {
+            "tool": "read_file",
+            "calls": 10,
+            "chars": 36000,
+            "maxChars": 7200,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "patch_file",
+            "calls": 6,
+            "chars": 12000,
+            "maxChars": 2900,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "terminal",
+            "calls": 3,
+            "chars": 11000,
+            "maxChars": 4200,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "usageByModelTask": [
+          {
+            "model": "gemini-helium",
+            "task": "chat",
+            "calls": 28,
+            "input": 43120,
+            "cacheHit": 348880,
+            "cacheWrite": 0,
+            "reasoning": 3819,
+            "answer": 13541,
+            "cost": 0.221046
+          },
+          {
+            "model": "gemini-helium",
+            "task": "background_review",
+            "calls": 6,
+            "input": 21000,
+            "cacheHit": 240000,
+            "cacheWrite": 0,
+            "reasoning": 810,
+            "answer": 4590,
+            "cost": 0.09
+          },
+          {
+            "model": "gemini-helium",
+            "task": "title_generation",
+            "calls": 1,
+            "input": 2333,
+            "cacheHit": 26667,
+            "cacheWrite": 0,
+            "reasoning": 90,
+            "answer": 510,
+            "cost": 0.01
+          }
+        ],
+        "turnTimeline": [
+          {
+            "turn": 1,
+            "estTokens": 4700,
+            "toolChars": 3540
+          },
+          {
+            "turn": 2,
+            "estTokens": 6302,
+            "toolChars": 4064
+          },
+          {
+            "turn": 3,
+            "estTokens": 8256,
+            "toolChars": 4589
+          },
+          {
+            "turn": 4,
+            "estTokens": 10368,
+            "toolChars": 5113
+          },
+          {
+            "turn": 5,
+            "estTokens": 12590,
+            "toolChars": 5638
+          },
+          {
+            "turn": 6,
+            "estTokens": 14899,
+            "toolChars": 6162
+          },
+          {
+            "turn": 7,
+            "estTokens": 17278,
+            "toolChars": 6687
+          },
+          {
+            "turn": 8,
+            "estTokens": 19718,
+            "toolChars": 7211
+          },
+          {
+            "turn": 9,
+            "estTokens": 22210,
+            "toolChars": 7736
+          },
+          {
+            "turn": 10,
+            "estTokens": 24750,
+            "toolChars": 8260
+          }
+        ]
+      },
+      {
+        "id": "hs-11",
+        "title": "Scheduled docs link checker",
+        "date": "2026-11-18",
+        "month": "2026-11",
+        "hour": 22,
+        "durationSec": 130,
+        "source": "cron",
+        "endReason": "completed",
+        "model": "claude-sonnet-5-6",
+        "systemPromptTokens": 4700,
+        "userTurns": 1,
+        "apiCalls": 5,
+        "toolCalls": 4,
+        "amplification": 5.0,
+        "cacheHitRate": 0.34,
+        "costPerTurn": 0.206817,
+        "cost": 0.206817,
+        "input": 62700,
+        "cacheHit": 32300,
+        "cacheWrite": 15675,
+        "reasoning": 1092,
+        "answer": 2808,
+        "toolPayloadChars": 25800,
+        "compactions": 0,
+        "topTools": [
+          {
+            "tool": "web_fetch",
+            "calls": 3,
+            "chars": 21000,
+            "maxChars": 9600,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "terminal",
+            "calls": 1,
+            "chars": 4800,
+            "maxChars": 4800,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "tools": [
+          {
+            "tool": "web_fetch",
+            "calls": 3,
+            "chars": 21000,
+            "maxChars": 9600,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "terminal",
+            "calls": 1,
+            "chars": 4800,
+            "maxChars": 4800,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "usageByModelTask": [
+          {
+            "model": "claude-sonnet-5-6",
+            "task": "chat",
+            "calls": 5,
+            "input": 62700,
+            "cacheHit": 32300,
+            "cacheWrite": 15675,
+            "reasoning": 1092,
+            "answer": 2808,
+            "cost": 0.206817
+          },
+          {
+            "model": "gemini-helium",
+            "task": "background_review",
+            "calls": 2,
+            "input": 7000,
+            "cacheHit": 80000,
+            "cacheWrite": 0,
+            "reasoning": 270,
+            "answer": 1530,
+            "cost": 0.03
+          }
+        ],
+        "turnTimeline": [
+          {
+            "turn": 1,
+            "estTokens": 5900,
+            "toolChars": 7740
+          },
+          {
+            "turn": 1,
+            "estTokens": 11800,
+            "toolChars": 18060
+          }
+        ]
+      },
+      {
+        "id": "hs-05",
+        "title": "Nightly dependency security scan",
+        "date": "2026-12-10",
+        "month": "2026-12",
+        "hour": 23,
+        "durationSec": 145,
+        "source": "cron",
+        "endReason": "completed",
+        "model": "gemini-helium",
+        "systemPromptTokens": 4800,
+        "userTurns": 1,
+        "apiCalls": 6,
+        "toolCalls": 4,
+        "amplification": 6.0,
+        "cacheHitRate": 0.22,
+        "costPerTurn": 0.127566,
+        "cost": 0.127566,
+        "input": 65520,
+        "cacheHit": 18480,
+        "cacheWrite": 0,
+        "reasoning": 818,
+        "answer": 2902,
+        "toolPayloadChars": 32200,
+        "compactions": 0,
+        "topTools": [
+          {
+            "tool": "terminal",
+            "calls": 3,
+            "chars": 24000,
+            "maxChars": 11400,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "web_fetch",
+            "calls": 1,
+            "chars": 8200,
+            "maxChars": 8200,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "tools": [
+          {
+            "tool": "terminal",
+            "calls": 3,
+            "chars": 24000,
+            "maxChars": 11400,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "web_fetch",
+            "calls": 1,
+            "chars": 8200,
+            "maxChars": 8200,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "usageByModelTask": [
+          {
+            "model": "gemini-helium",
+            "task": "chat",
+            "calls": 6,
+            "input": 65520,
+            "cacheHit": 18480,
+            "cacheWrite": 0,
+            "reasoning": 818,
+            "answer": 2902,
+            "cost": 0.127566
+          },
+          {
+            "model": "gemini-helium",
+            "task": "background_review",
+            "calls": 2,
+            "input": 9333,
+            "cacheHit": 106667,
+            "cacheWrite": 0,
+            "reasoning": 360,
+            "answer": 2040,
+            "cost": 0.04
+          }
+        ],
+        "turnTimeline": [
+          {
+            "turn": 1,
+            "estTokens": 6000,
+            "toolChars": 9660
+          },
+          {
+            "turn": 1,
+            "estTokens": 13500,
+            "toolChars": 22540
+          }
+        ]
+      },
+      {
+        "id": "hs-07",
+        "title": "Telegram morning digest automation",
+        "date": "2026-12-06",
+        "month": "2026-12",
+        "hour": 8,
+        "durationSec": 110,
+        "source": "cron",
+        "endReason": "completed",
+        "model": "gemini-helium",
+        "systemPromptTokens": 4500,
+        "userTurns": 1,
+        "apiCalls": 5,
+        "toolCalls": 4,
+        "amplification": 5.0,
+        "cacheHitRate": 0.26,
+        "costPerTurn": 0.102315,
+        "cost": 0.102315,
+        "input": 51800,
+        "cacheHit": 18200,
+        "cacheWrite": 0,
+        "reasoning": 682,
+        "answer": 2418,
+        "toolPayloadChars": 23200,
+        "compactions": 0,
+        "topTools": [
+          {
+            "tool": "web_fetch",
+            "calls": 2,
+            "chars": 19000,
+            "maxChars": 11200,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "send_message",
+            "calls": 2,
+            "chars": 4200,
+            "maxChars": 2400,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "tools": [
+          {
+            "tool": "web_fetch",
+            "calls": 2,
+            "chars": 19000,
+            "maxChars": 11200,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "send_message",
+            "calls": 2,
+            "chars": 4200,
+            "maxChars": 2400,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "usageByModelTask": [
+          {
+            "model": "gemini-helium",
+            "task": "chat",
+            "calls": 5,
+            "input": 51800,
+            "cacheHit": 18200,
+            "cacheWrite": 0,
+            "reasoning": 682,
+            "answer": 2418,
+            "cost": 0.102315
+          },
+          {
+            "model": "gemini-helium",
+            "task": "approval",
+            "calls": 2,
+            "input": 4667,
+            "cacheHit": 53333,
+            "cacheWrite": 0,
+            "reasoning": 180,
+            "answer": 1020,
+            "cost": 0.02
+          }
+        ],
+        "turnTimeline": [
+          {
+            "turn": 1,
+            "estTokens": 5700,
+            "toolChars": 6960
+          },
+          {
+            "turn": 1,
+            "estTokens": 10950,
+            "toolChars": 16240
+          }
+        ]
+      },
+      {
+        "id": "hs-15",
+        "title": "Weekly changelog summary cron",
+        "date": "2026-10-20",
+        "month": "2026-10",
+        "hour": 9,
+        "durationSec": 105,
+        "source": "cron",
+        "endReason": "completed",
+        "model": "gemini-helium",
+        "systemPromptTokens": 4200,
+        "userTurns": 1,
+        "apiCalls": 4,
+        "toolCalls": 3,
+        "amplification": 4.0,
+        "cacheHitRate": 0.24,
+        "costPerTurn": 0.083448,
+        "cost": 0.083448,
+        "input": 42560,
+        "cacheHit": 13440,
+        "cacheWrite": 0,
+        "reasoning": 546,
+        "answer": 1934,
+        "toolPayloadChars": 18400,
+        "compactions": 0,
+        "topTools": [
+          {
+            "tool": "terminal",
+            "calls": 2,
+            "chars": 16000,
+            "maxChars": 9200,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "send_message",
+            "calls": 1,
+            "chars": 2400,
+            "maxChars": 2400,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "tools": [
+          {
+            "tool": "terminal",
+            "calls": 2,
+            "chars": 16000,
+            "maxChars": 9200,
+            "errors": 0,
+            "errorRate": 0.0
+          },
+          {
+            "tool": "send_message",
+            "calls": 1,
+            "chars": 2400,
+            "maxChars": 2400,
+            "errors": 0,
+            "errorRate": 0.0
+          }
+        ],
+        "usageByModelTask": [
+          {
+            "model": "gemini-helium",
+            "task": "chat",
+            "calls": 4,
+            "input": 42560,
+            "cacheHit": 13440,
+            "cacheWrite": 0,
+            "reasoning": 546,
+            "answer": 1934,
+            "cost": 0.083448
+          },
+          {
+            "model": "gemini-helium",
+            "task": "background_review",
+            "calls": 2,
+            "input": 7000,
+            "cacheHit": 80000,
+            "cacheWrite": 0,
+            "reasoning": 270,
+            "answer": 1530,
+            "cost": 0.03
+          }
+        ],
+        "turnTimeline": [
+          {
+            "turn": 1,
+            "estTokens": 5400,
+            "toolChars": 5520
+          },
+          {
+            "turn": 1,
+            "estTokens": 9450,
+            "toolChars": 12880
           }
         ]
       }
     ],
     "tools": [
       {
-        "tool": "browser_exec",
-        "calls": 118,
-        "errorCount": 19,
-        "errorRate": 0.161,
-        "totalChars": 712000,
-        "avgChars": 6034,
-        "maxChars": 42000,
-        "estTokens": 178000,
-        "estAvgTokens": 1508
+        "tool": "terminal",
+        "calls": 211,
+        "totalChars": 868800,
+        "avgChars": 4118,
+        "maxChars": 22400,
+        "estTokens": 217200,
+        "estAvgTokens": 1029,
+        "errorCount": 13,
+        "errorRate": 0.0616
       },
       {
         "tool": "read_file",
-        "calls": 164,
-        "errorCount": 3,
-        "errorRate": 0.018,
-        "totalChars": 548000,
-        "avgChars": 3341,
-        "maxChars": 18400,
-        "estTokens": 137000,
-        "estAvgTokens": 835
+        "calls": 190,
+        "totalChars": 665000,
+        "avgChars": 3500,
+        "maxChars": 11800,
+        "estTokens": 166250,
+        "estAvgTokens": 875,
+        "errorCount": 0,
+        "errorRate": 0.0
       },
       {
-        "tool": "terminal",
-        "calls": 142,
-        "errorCount": 11,
-        "errorRate": 0.077,
-        "totalChars": 462000,
-        "avgChars": 3254,
-        "maxChars": 21000,
-        "estTokens": 115500,
-        "estAvgTokens": 813
-      },
-      {
-        "tool": "web_extract",
-        "calls": 54,
+        "tool": "web_fetch",
+        "calls": 53,
+        "totalChars": 224200,
+        "avgChars": 4230,
+        "maxChars": 12400,
+        "estTokens": 56050,
+        "estAvgTokens": 1058,
         "errorCount": 2,
-        "errorRate": 0.037,
-        "totalChars": 312000,
-        "avgChars": 5778,
-        "maxChars": 19200,
-        "estTokens": 78000,
-        "estAvgTokens": 1444
+        "errorRate": 0.0377
+      },
+      {
+        "tool": "patch_file",
+        "calls": 68,
+        "totalChars": 142000,
+        "avgChars": 2088,
+        "maxChars": 4900,
+        "estTokens": 35500,
+        "estAvgTokens": 522,
+        "errorCount": 1,
+        "errorRate": 0.0147
       },
       {
         "tool": "search_files",
-        "calls": 88,
-        "errorCount": 0,
-        "errorRate": 0.0,
-        "totalChars": 194000,
-        "avgChars": 2205,
-        "maxChars": 8400,
-        "estTokens": 48500,
-        "estAvgTokens": 551
+        "calls": 47,
+        "totalChars": 130800,
+        "avgChars": 2783,
+        "maxChars": 6200,
+        "estTokens": 32700,
+        "estAvgTokens": 696,
+        "errorCount": 1,
+        "errorRate": 0.0213
       },
       {
-        "tool": "web_search",
-        "calls": 46,
-        "errorCount": 1,
-        "errorRate": 0.022,
-        "totalChars": 142000,
-        "avgChars": 3087,
-        "maxChars": 9600,
-        "estTokens": 35500,
-        "estAvgTokens": 772
+        "tool": "write_file",
+        "calls": 14,
+        "totalChars": 31000,
+        "avgChars": 2214,
+        "maxChars": 4200,
+        "estTokens": 7750,
+        "estAvgTokens": 554,
+        "errorCount": 0,
+        "errorRate": 0.0
+      },
+      {
+        "tool": "send_message",
+        "calls": 3,
+        "totalChars": 6600,
+        "avgChars": 2200,
+        "maxChars": 2400,
+        "estTokens": 1650,
+        "estAvgTokens": 550,
+        "errorCount": 0,
+        "errorRate": 0.0
+      }
+    ],
+    "hourly": [
+      {
+        "hour": 8,
+        "sessions": 1,
+        "cost": 0.1023
+      },
+      {
+        "hour": 9,
+        "sessions": 1,
+        "cost": 0.0834
+      },
+      {
+        "hour": 10,
+        "sessions": 1,
+        "cost": 0.4702
+      },
+      {
+        "hour": 11,
+        "sessions": 1,
+        "cost": 0.7829
+      },
+      {
+        "hour": 12,
+        "sessions": 1,
+        "cost": 0.221
+      },
+      {
+        "hour": 13,
+        "sessions": 2,
+        "cost": 1.6007
+      },
+      {
+        "hour": 14,
+        "sessions": 2,
+        "cost": 2.3144
+      },
+      {
+        "hour": 15,
+        "sessions": 2,
+        "cost": 1.958
+      },
+      {
+        "hour": 16,
+        "sessions": 2,
+        "cost": 1.0462
+      },
+      {
+        "hour": 17,
+        "sessions": 1,
+        "cost": 0.4371
+      },
+      {
+        "hour": 19,
+        "sessions": 1,
+        "cost": 0.2571
+      },
+      {
+        "hour": 21,
+        "sessions": 1,
+        "cost": 0.3907
+      },
+      {
+        "hour": 22,
+        "sessions": 1,
+        "cost": 0.2068
+      },
+      {
+        "hour": 23,
+        "sessions": 1,
+        "cost": 0.1276
       }
     ]
   },

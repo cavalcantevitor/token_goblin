@@ -1,4 +1,19 @@
-import { esc, fmtHour, ic, infoTipBtn, int, labelSource, labelTask, nf, pct, tok, usd, usd2 } from '../core/format';
+import {
+  esc,
+  fmtDuration,
+  fmtHour,
+  ic,
+  infoTipBtn,
+  int,
+  labelSource,
+  labelTask,
+  nf,
+  pct,
+  providerLogo,
+  tok,
+  usd,
+  usd2,
+} from '../core/format';
 import { t } from '../i18n';
 import { store } from '../state/store';
 import { attachScrubber } from '../ui/tooltip';
@@ -6,59 +21,104 @@ import { attachScrubber } from '../ui/tooltip';
 const HOUR_TICKS = new Set([0, 3, 6, 9, 12, 15, 18, 21, 23]);
 
 export function renderHermes(): void {
-  const H = store.payload.hermes;
-  if (!H) return;
+  const view = store.hermesView();
+  if (!view) return;
 
-  const filteredSessions = H.sessions.filter(
-    s => (store.state.hermesSource === 'all' || s.source === store.state.hermesSource) && s.amplification >= store.state.hermesMinAmp,
-  );
-  const filteredSources =
-    store.state.hermesSource === 'all' ? H.sources : H.sources.filter(s => s.source === store.state.hermesSource);
+  const { isFiltered, filteredSessions, totals, systemPrompt, chatCacheHitRate, cronCacheHitRate, models, tasks, sources, tools, hourly } = view;
 
-  const isFiltered = store.state.hermesSource !== 'all' || store.state.hermesMinAmp > 0;
-  const chatCost = isFiltered ? filteredSessions.reduce((s, x) => s + x.cost, 0) : H.totals.chatCost;
-  const bgCost = isFiltered ? 0 : H.totals.backgroundCost;
-  const totCost = isFiltered ? chatCost : H.totals.totalCost;
-  const totTurns = isFiltered ? filteredSessions.reduce((s, x) => s + x.userTurns, 0) : H.totals.userTurns;
-  const totCalls = isFiltered ? filteredSessions.reduce((s, x) => s + x.apiCalls, 0) : H.totals.apiCalls;
-  const totTools = isFiltered ? filteredSessions.reduce((s, x) => s + x.toolCalls, 0) : H.totals.toolCalls;
-  const avgAmp = totTurns ? totCalls / totTurns : 0;
-
-  const loc = H.sources.find(s => s.source === 'local');
-  const crn = H.sources.find(s => s.source === 'cron');
-  const locHr = loc && loc.input + loc.cacheHit ? loc.cacheHit / (loc.input + loc.cacheHit) : 0;
-  const crnHr = crn && crn.input + crn.cacheHit ? crn.cacheHit / (crn.input + crn.cacheHit) : 0;
-
+  const avgAmp = totals.userTurns ? totals.apiCalls / totals.userTurns : 0;
   const ampTip = infoTipBtn(t('hermes.ampTipTitle'), t('hermes.ampTipBody'), t('hermes.ampTipAria'));
   const spTip = infoTipBtn(t('hermes.spTipTitle'), t('hermes.spTipBody'), t('hermes.spTipAria'));
 
-  const chatShare = totCost > 0 ? chatCost / totCost : 1;
-  const bgShare = totCost > 0 ? bgCost / totCost : 0;
+  const chatShare = totals.totalCost > 0 ? totals.chatCost / totals.totalCost : 1;
+  const bgShare = totals.totalCost > 0 ? totals.backgroundCost / totals.totalCost : 0;
 
   document.getElementById('hermesKpis')!.innerHTML = `
     <div class="ds-card">
       <div class="kpi-head"><span class="kpi-label">${esc(isFiltered ? t('hermes.filteredSpend') : t('hermes.totalApiSpend'))}</span></div>
-      <div class="kpi-val">${usd(totCost, 2)}</div>
-      <div class="kpi-sub kpi-sub-row">${isFiltered ? `<span>${int(filteredSessions.length)} ${esc(t('common.sessions'))}</span>` : `<span>${esc(t('hermes.chat'))} ${usd(chatCost, 2)} (${pct(chatShare)})</span><span>${esc(t('hermes.background'))} ${usd(bgCost, 2)} (${pct(bgShare)})</span>`}</div>
+      <div class="kpi-val">${usd(totals.totalCost, 2)}</div>
+      <div class="kpi-sub kpi-sub-row"><span>${esc(t('hermes.chat'))} ${usd(totals.chatCost, 2)} (${pct(chatShare)})</span><span>${esc(t('hermes.background'))} ${usd(totals.backgroundCost, 2)} (${pct(bgShare)})</span></div>
     </div>
     <div class="ds-card">
       <div class="kpi-head"><span class="kpi-label">${esc(t('hermes.avgAmp'))} ${ampTip}</span></div>
       <div class="kpi-val">${nf(2).format(avgAmp)}×</div>
-      <div class="kpi-sub kpi-sub-row"><span>${int(totCalls)} ${esc(t('common.calls'))}</span><span>${int(totTurns)} ${esc(t('common.turns'))}</span><span>${int(totTools)} ${esc(t('common.tools'))}</span></div>
+      <div class="kpi-sub kpi-sub-row"><span>${int(totals.apiCalls)} ${esc(t('common.calls'))}</span><span>${int(totals.userTurns)} ${esc(t('common.turns'))}</span><span>${int(totals.toolCalls)} ${esc(t('common.tools'))}</span></div>
     </div>
     <div class="ds-card">
       <div class="kpi-head"><span class="kpi-label">${esc(t('hermes.sysPromptWeight'))} ${spTip}</span></div>
-      <div class="kpi-val">~${tok(H.systemPrompt.estAvgTokens)} <span style="font-size:13px;color:var(--text-muted)">tok</span></div>
-      <div class="kpi-sub kpi-sub-row"><span>${esc(t('hermes.peak', { val: tok(H.systemPrompt.estMaxTokens) }))}</span><span>${esc(t('hermes.versions', { count: int(H.systemPrompt.versions) }))}</span></div>
+      <div class="kpi-val">~${tok(systemPrompt.avgTokens)} <span style="font-size:13px;color:var(--text-muted)">tok</span></div>
+      <div class="kpi-sub kpi-sub-row"><span>${esc(t('hermes.peak', { val: tok(systemPrompt.maxTokens) }))}</span><span>${esc(t('hermes.versions', { count: int(systemPrompt.versions) }))}</span></div>
     </div>
     <div class="ds-card">
       <div class="kpi-head"><span class="kpi-label">${esc(t('hermes.cacheChatVsCron'))}</span></div>
-      <div class="kpi-val">${pct(locHr)} <span style="font-size:14px;color:var(--text-muted)">vs ${pct(crnHr)}</span></div>
-      <div class="kpi-sub kpi-sub-row"><span>${esc(t('hermes.compactions', { count: int(H.totals.compactions) }))}</span><span>${esc(t('hermes.perTurn', { val: usd2(totTurns ? chatCost / totTurns : 0) }))}</span></div>
+      <div class="kpi-val">${pct(chatCacheHitRate)} <span style="font-size:14px;color:var(--text-muted)">vs ${pct(cronCacheHitRate)}</span></div>
+      <div class="kpi-sub kpi-sub-row"><span>${esc(t('hermes.compactions', { count: int(totals.compactions) }))}</span><span>${esc(t('hermes.perTurn', { val: usd2(totals.userTurns ? totals.chatCost / totals.userTurns : 0) }))}</span></div>
     </div>`;
 
-  // Spend by activity
-  const tasks = H.tasks || [];
+  const emptyHermes = `<div class="empty-action"><span>${esc(t('hermes.emptyHermes'))}</span><button class="ds-btn ds-btn--secondary ds-btn--sm" type="button" data-clear-filters="1">${esc(t('common.resetFilters'))}</button></div>`;
+
+  const renderAmpCell = (amp: number) => {
+    if (!amp) return '<span style="color:var(--text-muted)">—</span>';
+    if (amp >= 8) return `<span class="ds-badge ds-badge--crit ds-mono">${nf(1).format(amp)}×</span>`;
+    if (amp >= 4) return `<span class="ds-badge ds-badge--warn ds-mono">${nf(1).format(amp)}×</span>`;
+    return `<span class="ds-mono">${nf(1).format(amp)}×</span>`;
+  };
+
+  const renderErrCell = (rate: number, calls: number) => {
+    if (!calls) return '<span style="color:var(--text-muted)">—</span>';
+    if (rate >= 0.15) return `<span class="ds-badge ds-badge--crit ds-mono">${pct(rate, 1)}</span>`;
+    if (rate >= 0.05) return `<span class="ds-badge ds-badge--warn ds-mono">${pct(rate, 1)}</span>`;
+    return `<span style="color:var(--text-muted)">${pct(rate, 1)}</span>`;
+  };
+
+  // Model behavior & cost
+  const isolatedModel = store.state.hermesModels.size === 1 ? [...store.state.hermesModels][0] : null;
+  document.getElementById('hermesModelsBody')!.innerHTML = models.length
+    ? models
+        .map(m => {
+          const chatPct = m.totalCost > 0 ? (m.chatCost / m.totalCost) * 100 : 100;
+          const bgPct = Math.max(0, 100 - chatPct);
+          const isIso = isolatedModel === m.model;
+          const splitTip = `${m.model}|${t('hermes.chat')} ${usd(m.chatCost, 2)} (${pct(chatPct / 100)}) — ${t('hermes.background')} ${usd(m.backgroundCost, 2)} (${pct(bgPct / 100)})`;
+          return `<tr class="clickable-row hmodel-row ${isIso ? 'is-active' : ''}" data-hermes-model="${esc(m.model)}">
+            <td><span class="model-cell">${providerLogo(m.provider)}<span>${esc(m.model)}</span></span></td>
+            <td class="is-num">${int(m.sessions)}</td>
+            <td class="is-num">${m.userTurns ? int(m.userTurns) : '—'}</td>
+            <td class="is-num">${renderAmpCell(m.amplification)}</td>
+            <td class="is-num">${m.userTurns ? nf(1).format(m.toolsPerTurn) : '—'}</td>
+            <td class="is-num">${renderErrCell(m.toolErrorRate, m.toolCalls)}</td>
+            <td class="is-num">${pct(m.cacheHitRate, 1)}</td>
+            <td class="is-num">${m.userTurns ? usd2(m.costPerTurn) : '—'}</td>
+            <td class="is-num">${m.costPer1m ? usd2(m.costPer1m) : '—'}</td>
+            <td class="hmodel-bar-cell" data-tip="${esc(splitTip)}"><div class="hmodel-split"><div class="hmodel-split-chat" style="width:${chatPct.toFixed(1)}%"></div><div class="hmodel-split-bg" style="width:${bgPct.toFixed(1)}%"></div></div></td>
+            <td class="is-num" style="font-weight:600">${usd(m.totalCost, 2)}</td>
+            <td class="col-cue"><span class="row-cue" aria-hidden="true">${ic('chev-right')}</span></td>
+          </tr>`;
+        })
+        .join('')
+    : `<tr><td colspan="12" class="empty-msg">${emptyHermes}</td></tr>`;
+
+  document.getElementById('hermesModelsMobCards')!.innerHTML = models.length
+    ? models
+        .map(m => {
+          const isIso = isolatedModel === m.model;
+          return `<button class="mob-card ${isIso ? 'is-active' : ''}" data-hermes-model="${esc(m.model)}" type="button">
+            <div class="mob-card-top">
+              <span class="mob-card-title model-cell">${providerLogo(m.provider)}<span>${esc(m.model)}</span></span>
+              <span class="mob-card-cost">${usd(m.totalCost, 2)}</span>
+            </div>
+            <div class="mob-card-meta">
+              <span class="ds-mono">${int(m.sessions)} ${esc(t('common.sessionsShort'))}</span>
+              ${renderAmpCell(m.amplification)}
+              <span class="ds-mono">cache ${pct(m.cacheHitRate, 1)}</span>
+              ${m.toolCalls ? `<span class="ds-mono">${esc(t('hermes.colToolErr'))} ${pct(m.toolErrorRate, 1)}</span>` : ''}
+            </div>
+          </button>`;
+        })
+        .join('')
+    : `<div class="empty-msg">${emptyHermes}</div>`;
+
+  // Spend by activity (with models per task)
   const taskTip = infoTipBtn(t('hermes.spendByActivity'), t('hermes.spendByActivityTipBody'), t('hermes.spendByActivityTipAria'));
   const taskBarSegs = tasks
     .map(task => {
@@ -69,31 +129,42 @@ export function renderHermes(): void {
     })
     .join('');
 
+  const renderModelChips = (mods: string[]) => {
+    if (!mods.length) return '<span style="color:var(--text-muted)">—</span>';
+    const shown = mods.slice(0, 2);
+    const extra = mods.length - shown.length;
+    return `<span class="task-models">${shown.map(m => `<span class="task-model-chip">${esc(m)}</span>`).join('')}${extra > 0 ? `<span class="task-model-chip">+${extra}</span>` : ''}</span>`;
+  };
+
   document.getElementById('hermesTasksCard')!.innerHTML = `
     <div class="ds-card-head" style="margin-bottom:12px">
       <div>
         <h2 class="ds-card-title">${esc(t('hermes.spendByActivity'))} ${taskTip}</h2>
       </div>
     </div>
-    <div class="stack" style="margin-bottom:14px">${taskBarSegs}</div>
-    <div class="ds-table-wrap">
-      <table class="ds-table">
-        <thead><tr><th>${esc(t('hermes.colActivity'))}</th><th class="is-num">${esc(t('sessions.colCallsShort'))}</th><th class="is-num">${esc(t('hermes.colBillPct'))}</th><th class="is-num">${esc(t('sessions.colCost'))}</th></tr></thead>
-        <tbody>${tasks
-          .map(
-            task => `<tr>
-              <td>${task.task === 'chat' ? `<b>${esc(labelTask(task.task))}</b>` : esc(labelTask(task.task))}</td>
-              <td class="is-num">${int(task.calls)}</td>
-              <td class="is-num">${pct(task.share, 1)}</td>
-              <td class="is-num" style="font-weight:600">${usd(task.cost, 2)}</td>
-            </tr>`,
-          )
-          .join('')}</tbody>
-      </table>
-    </div>`;
+    ${
+      tasks.length
+        ? `<div class="stack" style="margin-bottom:14px">${taskBarSegs}</div>
+          <div class="ds-table-wrap">
+            <table class="ds-table">
+              <thead><tr><th>${esc(t('hermes.colActivity'))}</th><th>${esc(t('hermes.colModels'))}</th><th class="is-num">${esc(t('sessions.colCallsShort'))}</th><th class="is-num">${esc(t('hermes.colBillPct'))}</th><th class="is-num">${esc(t('sessions.colCost'))}</th></tr></thead>
+              <tbody>${tasks
+                .map(
+                  task => `<tr>
+                    <td>${task.task === 'chat' ? `<b>${esc(labelTask(task.task))}</b>` : esc(labelTask(task.task))}</td>
+                    <td>${renderModelChips(task.models)}</td>
+                    <td class="is-num">${int(task.calls)}</td>
+                    <td class="is-num">${pct(task.share, 1)}</td>
+                    <td class="is-num" style="font-weight:600">${usd(task.cost, 2)}</td>
+                  </tr>`,
+                )
+                .join('')}</tbody>
+            </table>
+          </div>`
+        : `<div class="empty-msg">${emptyHermes}</div>`
+    }`;
 
   // Usage by hour — Real 24h Chronological Axis (00–23) + Quiet Zone + Live Scrubbing
-  const hourly = H.hourly || [];
   const byHour = Array.from({ length: 24 }, (_, hr) => {
     const found = hourly.find(x => x.hour === hr);
     return { hour: hr, cost: found?.cost || 0, sessions: found?.sessions || 0 };
@@ -103,7 +174,6 @@ export function renderHermes(): void {
   const totHrCost = byHour.reduce((s, h) => s + h.cost, 0) || 1;
   const peakHr = activeHours.length ? activeHours.reduce((best, h) => (h.cost > best.cost ? h : best), activeHours[0]) : null;
 
-  // Longest contiguous inactive stretch (00..23) for subtle quiet-zone band
   let qStart = -1;
   let qLen = 0;
   let curStart = -1;
@@ -126,7 +196,6 @@ export function renderHermes(): void {
     ? t('hermes.inactiveRange', { start: fmtHour(qStart), end: fmtHour(qStart + qLen - 1) })
     : t('hermes.axis24h');
 
-  // Best contiguous 6-hour window
   let bestWinStart = 13;
   let bestWinCost = 0;
   for (let start = 0; start < 24; start++) {
@@ -199,7 +268,6 @@ export function renderHermes(): void {
         : `<div class="empty-msg">${esc(t('hermes.noHourlyData'))}</div>`
     }`;
 
-  // Attach touch + mouse scrubbing across all 24 hours
   const bars24 = document.getElementById('hourlyBars24');
   const readout = document.getElementById('hourlyScrubReadout');
   if (bars24 && readout) {
@@ -225,47 +293,40 @@ export function renderHermes(): void {
     );
   }
 
-  // Execution by source
-  const emptyHermes = `<div class="empty-action"><span>${esc(t('hermes.emptyHermes'))}</span><button class="ds-btn ds-btn--secondary ds-btn--sm" type="button" data-clear-filters="1">${esc(t('common.resetFilters'))}</button></div>`;
-
-  document.getElementById('hermesSourceBody')!.innerHTML = filteredSources.length
-    ? filteredSources
-        .map(s => {
-          const hr = s.input + s.cacheHit ? s.cacheHit / (s.input + s.cacheHit) : 0;
-          const amp = s.userTurns ? s.apiCalls / s.userTurns : 0;
-          return `<tr>
-            <td><b>${esc(labelSource(s.source))}</b></td>
-            <td class="is-num">${int(s.sessions)}</td>
-            <td class="is-num">${int(s.userTurns)}</td>
-            <td class="is-num">${int(s.apiCalls)}</td>
-            <td class="is-num">${int(s.toolCalls)}</td>
-            <td class="is-num">${amp ? nf(1).format(amp) + '×' : '—'}</td>
-            <td class="is-num" style="font-weight:600">${pct(hr, 1)}</td>
-            <td class="is-num" style="font-weight:600">${usd(s.cost, 2)}</td>
-          </tr>`;
-        })
+  // Execution by source (with Avg duration)
+  document.getElementById('hermesSourceBody')!.innerHTML = sources.length
+    ? sources
+        .map(s => `<tr>
+          <td><b>${esc(labelSource(s.source))}</b></td>
+          <td class="is-num">${int(s.sessions)}</td>
+          <td class="is-num">${esc(fmtDuration(s.avgDurationSec))}</td>
+          <td class="is-num">${int(s.userTurns)}</td>
+          <td class="is-num">${int(s.apiCalls)}</td>
+          <td class="is-num">${int(s.toolCalls)}</td>
+          <td class="is-num">${renderAmpCell(s.amplification)}</td>
+          <td class="is-num" style="font-weight:600">${pct(s.cacheHitRate, 1)}</td>
+          <td class="is-num" style="font-weight:600">${usd(s.cost, 2)}</td>
+        </tr>`)
         .join('')
-    : `<tr><td colspan="8" class="empty-msg">${emptyHermes}</td></tr>`;
+    : `<tr><td colspan="9" class="empty-msg">${emptyHermes}</td></tr>`;
 
-  document.getElementById('hermesSourceMobCards')!.innerHTML = filteredSources.length
-    ? filteredSources
-        .map(s => {
-          const hr = s.input + s.cacheHit ? s.cacheHit / (s.input + s.cacheHit) : 0;
-          const amp = s.userTurns ? s.apiCalls / s.userTurns : 0;
-          return `<div class="mob-card" style="cursor:default">
+  document.getElementById('hermesSourceMobCards')!.innerHTML = sources.length
+    ? sources
+        .map(
+          s => `<div class="mob-card" style="cursor:default">
             <div class="mob-card-top"><span class="mob-card-title">${esc(labelSource(s.source))}</span><span class="mob-card-cost">${usd(s.cost, 2)}</span></div>
             <div class="mob-card-meta">
               <span class="ds-mono">${int(s.sessions)} ${esc(t('common.sessionsShort'))}</span>
-              <span class="ds-mono">${int(s.apiCalls)} ${esc(t('common.callsShort'))}</span>
-              <span class="ds-mono">${amp ? nf(1).format(amp) + '×' : '—'}</span>
-              <span class="ds-mono">cache ${pct(hr, 1)}</span>
+              ${s.avgDurationSec ? `<span class="ds-mono">${esc(fmtDuration(s.avgDurationSec))}</span>` : ''}
+              ${renderAmpCell(s.amplification)}
+              <span class="ds-mono">cache ${pct(s.cacheHitRate, 1)}</span>
             </div>
-          </div>`;
-        })
+          </div>`,
+        )
         .join('')
     : `<div class="empty-msg">${emptyHermes}</div>`;
 
-  // Amplification by session
+  // Amplification by session (with Model & Duration)
   const sortedSess = [...filteredSessions].sort((a, b) =>
     store.state.hermesSessSort === 'amp'
       ? b.amplification - a.amplification
@@ -289,54 +350,48 @@ export function renderHermes(): void {
   }
   const visibleSess = store.state.hermesShowAll ? sortedSess : sortedSess.slice(0, 10);
 
-  const renderAmpCell = (amp: number) => {
-    if (amp >= 8) return `<span class="ds-badge ds-badge--crit ds-mono">${nf(1).format(amp)}×</span>`;
-    if (amp >= 4) return `<span class="ds-badge ds-badge--warn ds-mono">${nf(1).format(amp)}×</span>`;
-    return `<span class="ds-mono">${nf(1).format(amp)}×</span>`;
-  };
-
   document.getElementById('hermesSessBody')!.innerHTML = visibleSess.length
     ? visibleSess
-        .map(s => {
-          return `<tr class="clickable-row" data-hermes-sess="${esc(s.id)}">
+        .map(
+          s => `<tr class="clickable-row" data-hermes-sess="${esc(s.id)}">
             <td class="ds-mono" style="color:var(--text-muted)">${esc(s.date)}</td>
             <td class="trunc" title="${esc(s.title)}"><b>${esc(s.title)}</b></td>
+            <td class="ds-mono" style="color:var(--text-secondary)">${esc(s.model)}</td>
             <td style="color:var(--text-secondary)">${esc(labelSource(s.source))}</td>
+            <td class="is-num">${esc(fmtDuration(s.durationSec || 0))}</td>
             <td class="is-num">${int(s.userTurns)}</td>
-            <td class="is-num">${int(s.apiCalls)}</td>
-            <td class="is-num">${int(s.toolCalls)}</td>
             <td class="is-num">${renderAmpCell(s.amplification)}</td>
             <td class="is-num">${pct(s.cacheHitRate)}</td>
             <td class="is-num">${usd2(s.costPerTurn)}</td>
             <td class="is-num" style="font-weight:600">${usd(s.cost, 2)}</td>
             <td class="col-cue"><span class="row-cue" aria-hidden="true">${ic('chev-right')}</span></td>
-          </tr>`;
-        })
+          </tr>`,
+        )
         .join('')
     : `<tr><td colspan="11" class="empty-msg">${emptyHermes}</td></tr>`;
 
   document.getElementById('hermesSessMobCards')!.innerHTML = visibleSess.length
     ? visibleSess
-        .map(s => {
-          return `<button class="mob-card" data-hermes-sess="${esc(s.id)}" type="button">
+        .map(
+          s => `<button class="mob-card" data-hermes-sess="${esc(s.id)}" type="button">
             <div class="mob-card-top">
               <span class="mob-card-title">${esc(s.title)}</span>
               <span class="mob-card-cost">${usd(s.cost, 2)}</span>
             </div>
             <div class="mob-card-meta">
+              <span class="ds-mono">${esc(s.model)}</span>
               <span>${esc(labelSource(s.source))}</span>
+              ${s.durationSec ? `<span class="ds-mono">${esc(fmtDuration(s.durationSec))}</span>` : ''}
               ${renderAmpCell(s.amplification)}
-              <span>${int(s.userTurns)} ${esc(t('common.turns'))}</span>
-              <span>${int(s.toolCalls)} ${esc(t('common.tools'))}</span>
               <span>${pct(s.cacheHitRate)} cache</span>
             </div>
-          </button>`;
-        })
+          </button>`,
+        )
         .join('')
     : `<div class="empty-msg">${emptyHermes}</div>`;
 
-  // Volume by tool
-  const allTools = [...H.tools].sort((a, b) =>
+  // Volume by tool (reactive to all Hermes filters!)
+  const allTools = [...tools].sort((a, b) =>
     store.state.hermesToolSort === 'avg'
       ? b.avgChars - a.avgChars
       : store.state.hermesToolSort === 'err'
@@ -352,27 +407,28 @@ export function renderHermes(): void {
   } else {
     toolsBtn.hidden = true;
   }
-  const tools = store.state.hermesToolsShowAll ? allTools : allTools.slice(0, 10);
-  const valOfTool = (x: (typeof tools)[number]) =>
+  const visTools = store.state.hermesToolsShowAll ? allTools : allTools.slice(0, 10);
+  const valOfTool = (x: (typeof visTools)[number]) =>
     store.state.hermesToolSort === 'avg' ? x.avgChars : store.state.hermesToolSort === 'err' ? x.errorRate : x.totalChars;
-  const maxT = Math.max(...tools.map(valOfTool), 1e-6);
+  const maxT = Math.max(...visTools.map(valOfTool), 1e-6);
 
-  document.getElementById('hermesToolBox')!.innerHTML =
-    tools
-      .map(x => {
-        const val = valOfTool(x);
-        const w = (val / maxT) * 100;
-        const errBadge =
-          x.errorCount > 0 && x.errorRate >= 0.05
-            ? `<span class="ds-badge ${x.errorRate >= 0.15 ? 'ds-badge--crit' : 'ds-badge--warn'} ds-mono" style="height:18px;font-size:10px;padding:0 5px">${esc(t('hermes.errBadge', { pct: pct(x.errorRate) }))}</span>`
-            : '';
-        const tipStr = `${x.tool}|${t('hermes.toolTip', { total: tok(x.estTokens), avg: tok(x.estAvgTokens), errors: int(x.errorCount), rate: pct(x.errorRate, 1) })}`;
-        return `<div class="rgrid" style="padding:7px 0;border-top:1px solid var(--border-subtle)" data-tip="${esc(tipStr)}">
-          <div class="rname"><span class="m ds-mono">${esc(x.tool)}</span><span class="meta"><span>${int(x.calls)} ${esc(t('common.callsShort'))}</span><span>${esc(t('hermes.peakChars', { val: tok(x.maxChars) }))}</span>${errBadge}</span></div>
-          <div class="rtrack"><div class="rfill" style="width:${w.toFixed(2)}%"><div class="s ${store.state.hermesToolSort === 'err' ? 'c-answer' : 'c-input'}" style="flex:1"></div></div></div>
-          <div class="rval"><div class="v">${store.state.hermesToolSort === 'err' ? pct(x.errorRate, 1) : '~' + tok(store.state.hermesToolSort === 'avg' ? x.estAvgTokens : x.estTokens) + ' tok'}</div><div class="d">${store.state.hermesToolSort === 'err' ? esc(t('hermes.errorsOf', { errors: int(x.errorCount), calls: int(x.calls) })) : tok(store.state.hermesToolSort === 'avg' ? x.avgChars : x.totalChars) + ' chars'}</div></div>
-        </div>`;
-      })
-      .join('') +
-    `<div class="card-foot"><span>${esc(t('hermes.showingTools', { shown: tools.length, total: allTools.length }))}</span><span>${esc(t('hermes.estTokensPerChar'))}</span></div>`;
+  document.getElementById('hermesToolBox')!.innerHTML = visTools.length
+    ? visTools
+        .map(x => {
+          const val = valOfTool(x);
+          const w = (val / maxT) * 100;
+          const errBadge =
+            x.errorCount > 0 && x.errorRate >= 0.05
+              ? `<span class="ds-badge ${x.errorRate >= 0.15 ? 'ds-badge--crit' : 'ds-badge--warn'} ds-mono" style="height:18px;font-size:10px;padding:0 5px">${esc(t('hermes.errBadge', { pct: pct(x.errorRate) }))}</span>`
+              : '';
+          const tipStr = `${x.tool}|${t('hermes.toolTip', { total: tok(x.estTokens), avg: tok(x.estAvgTokens), errors: int(x.errorCount), rate: pct(x.errorRate, 1) })}`;
+          return `<div class="rgrid" style="padding:7px 0;border-top:1px solid var(--border-subtle)" data-tip="${esc(tipStr)}">
+            <div class="rname"><span class="m ds-mono">${esc(x.tool)}</span><span class="meta"><span>${int(x.calls)} ${esc(t('common.callsShort'))}</span><span>${esc(t('hermes.peakChars', { val: tok(x.maxChars) }))}</span>${errBadge}</span></div>
+            <div class="rtrack"><div class="rfill" style="width:${w.toFixed(2)}%"><div class="s ${store.state.hermesToolSort === 'err' ? 'c-answer' : 'c-input'}" style="flex:1"></div></div></div>
+            <div class="rval"><div class="v">${store.state.hermesToolSort === 'err' ? pct(x.errorRate, 1) : '~' + tok(store.state.hermesToolSort === 'avg' ? x.estAvgTokens : x.estTokens) + ' tok'}</div><div class="d">${store.state.hermesToolSort === 'err' ? esc(t('hermes.errorsOf', { errors: int(x.errorCount), calls: int(x.calls) })) : tok(store.state.hermesToolSort === 'avg' ? x.avgChars : x.totalChars) + ' chars'}</div></div>
+          </div>`;
+        })
+        .join('') +
+      `<div class="card-foot"><span>${esc(t('hermes.showingTools', { shown: visTools.length, total: allTools.length }))}</span><span>${esc(t('hermes.estTokensPerChar'))}</span></div>`
+    : `<div class="empty-msg">${emptyHermes}</div>`;
 }

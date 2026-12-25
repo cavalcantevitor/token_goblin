@@ -21,6 +21,7 @@ import {
   isInsideActivePopover,
   populateFilterOptions,
   renderFilterMeta,
+  renderHermesModelsMenu,
   renderPeriodMenu,
   resetFiltersWithUndo,
   setBottomSheet,
@@ -232,7 +233,11 @@ async function bootstrap(): Promise<void> {
     store.state.tools = new Set(store.allTools);
     store.state.levels = new Set(LEVEL_FILTER_KEYS);
     store.state.billings = new Set(store.allBillings);
-    store.state.hermesSource = 'all';
+    store.state.hermesModels = new Set(store.hermesAllModels);
+    store.state.hermesPeriodPreset = 'all';
+    store.state.hermesPeriodMonths = new Set(store.hermesAllMonths);
+    store.state.hermesSources = new Set(store.hermesAllSources);
+    store.state.hermesTasks = new Set(store.hermesAllTasks);
     store.state.hermesMinAmp = 0;
     populateFilterOptions();
     updateFooterTimestamp();
@@ -510,26 +515,33 @@ async function bootstrap(): Promise<void> {
       renderTable();
       return;
     }
+    const hm = target.closest<HTMLElement>('[data-hermes-model]');
+    if (hm?.dataset.hermesModel) {
+      const m = hm.dataset.hermesModel;
+      if (store.state.hermesModels.size === 1 && store.state.hermesModels.has(m)) {
+        store.state.hermesModels = new Set(store.hermesAllModels);
+      } else {
+        store.state.hermesModels = new Set([m]);
+      }
+      renderHermesModelsMenu();
+      store.syncUrlHash();
+      renderCurrentTab();
+      return;
+    }
     const hs = target.closest<HTMLElement>('[data-hermes-sess]');
     if (hs?.dataset.hermesSess) {
-      const H = store.payload.hermes;
-      const list = [...H.sessions]
-        .filter(
-          x =>
-            (store.state.hermesSource === 'all' || x.source === store.state.hermesSource) &&
-            x.amplification >= store.state.hermesMinAmp,
-        )
-        .sort((a, b) =>
-          store.state.hermesSessSort === 'amp'
-            ? b.amplification - a.amplification
-            : store.state.hermesSessSort === 'cpt'
-              ? b.costPerTurn - a.costPerTurn
-              : store.state.hermesSessSort === 'payload'
-                ? b.toolPayloadChars - a.toolPayloadChars
-                : store.state.hermesSessSort === 'date'
-                  ? b.date.localeCompare(a.date)
-                  : b.cost - a.cost,
-        );
+      const view = store.hermesView();
+      const list = [...(view?.filteredSessions || [])].sort((a, b) =>
+        store.state.hermesSessSort === 'amp'
+          ? b.amplification - a.amplification
+          : store.state.hermesSessSort === 'cpt'
+            ? b.costPerTurn - a.costPerTurn
+            : store.state.hermesSessSort === 'payload'
+              ? b.toolPayloadChars - a.toolPayloadChars
+              : store.state.hermesSessSort === 'date'
+                ? b.date.localeCompare(a.date)
+                : b.cost - a.cost,
+      );
       const found = list.find(x => x.id === hs.dataset.hermesSess);
       if (found) openHermesSessionDetail(found, list);
       return;

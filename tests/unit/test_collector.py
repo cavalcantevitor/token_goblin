@@ -1,11 +1,19 @@
 import json
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
 
+from collector.adapters.acp import collect_acp
 from collector.adapters.antigravity import load_ag_enums
 from collector.adapters.claude_code import collect_claude_code
-from collector.adapters.hermes import _is_tool_error
+from collector.adapters.copilot import collect_copilot
+from collector.adapters.fx import collect_fx
+from collector.adapters.grok_build import collect_grok_build
+from collector.adapters.hermes import _is_tool_error, collect_hermes
+from collector.adapters.kiro import collect_kiro
+from collector.adapters.muse_code import collect_muse_code
+from collector.adapters.pi import collect_pi
 from collector.pricing import call_cost, ctx_bucket, load_pricing, normalize_model_id
 
 
@@ -112,6 +120,225 @@ class TestCollector(unittest.TestCase):
             self.assertEqual(captured[0][10], 500)  # deduped final output
             self.assertEqual(status["calls"], 1)
             self.assertEqual(sessions[0]["title"], "api")
+
+    def test_hermes_adapter_emits_granular_model_task_and_tools(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            hdir = home / ".hermes"
+            hdir.mkdir()
+            db_path = hdir / "state.db"
+            con = sqlite3.connect(db_path)
+            con.executescript(
+                """
+                CREATE TABLE system_prompts (hash TEXT PRIMARY KEY, prompt TEXT NOT NULL);
+                CREATE TABLE sessions (
+                    id TEXT PRIMARY KEY, source TEXT, title TEXT, model TEXT,
+                    started_at REAL, ended_at REAL, end_reason TEXT, parent_session_id TEXT,
+                    system_prompt_hash TEXT, api_call_count INTEGER, tool_call_count INTEGER,
+                    input_tokens INTEGER, output_tokens INTEGER, cache_read_tokens INTEGER,
+                    cache_write_tokens INTEGER, reasoning_tokens INTEGER, estimated_cost_usd REAL
+                );
+                CREATE TABLE messages (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT, role TEXT,
+                    tool_name TEXT, content TEXT, token_count INTEGER, compacted INTEGER DEFAULT 0
+                );
+                CREATE TABLE session_model_usage (
+                    session_id TEXT, model TEXT, task TEXT, api_call_count INTEGER,
+                    input_tokens INTEGER, output_tokens INTEGER, cache_read_tokens INTEGER,
+                    cache_write_tokens INTEGER, reasoning_tokens INTEGER,
+                    estimated_cost_usd REAL, actual_cost_usd REAL, first_seen REAL
+                );
+                """
+            )
+            con.execute("INSERT INTO system_prompts VALUES ('h1', ?)", ("x" * 16000,))
+            con.execute(
+                "INSERT INTO sessions VALUES ('s1', 'local', 'Refactor CLI', 'claude-sonnet-5-6', 1796040000, 1796040900, 'cli_close', NULL, 'h1', 4, 2, 10000, 2000, 90000, 0, 500, 0.0)"
+            )
+            con.execute("INSERT INTO messages (session_id, role, content) VALUES ('s1', 'user', 'fix it')")
+            con.execute(
+                "INSERT INTO messages (session_id, role, tool_name, content) VALUES ('s1', 'tool', 'terminal', '{\"exit_code\": 1, \"stderr\": \"fail\"}')"
+            )
+            con.execute(
+                "INSERT INTO messages (session_id, role, tool_name, content) VALUES ('s1', 'tool', 'read_file', 'ok content')"
+            )
+            con.execute(
+                "INSERT INTO session_model_usage VALUES ('s1', 'claude-sonnet-5-6', '', 4, 10000, 2000, 90000, 0, 500, 0.0, 0.0, 1796040000)"
+            )
+            con.execute(
+                "INSERT INTO session_model_usage VALUES ('s1', 'gemini-helium', 'background_review', 2, 5000, 1000, 10000, 0, 100, 0.0, 0.0, 1796040100)"
+            )
+            con.commit()
+            con.close()
+
+            prices = load_pricing(home=home)
+            captured = []
+            sessions_global, audit, status = collect_hermes(home, prices, lambda *a: (captured.append(a), 0.0)[1])
+            self.assertEqual(status["sessions"], 1)
+            self.assertEqual(len(audit["sessions"]), 1)
+            s = audit["sessions"][0]
+            self.assertEqual(s["durationSec"], 900)
+            self.assertEqual(s["systemPromptTokens"], 4000)
+            self.assertEqual(len(s["usageByModelTask"]), 2)
+            self.assertEqual(len(s["tools"]), 2)
+            self.assertEqual(s["tools"][0]["errors"], 1)
+
+    def test_new_harness_adapters_parse_all_formats(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            prices = load_pricing(home=home)
+
+            # 1. Pi
+            pi_dir = home / ".pi" / "agent" / "sessions" / "--home-dev-app--"
+            pi_dir.mkdir(parents=True)
+            (pi_dir / "2026-12-10_s1.jsonl").write_text(
+                json.dumps({
+                    "type": "message",
+                    "role": "assistant",
+                    "model": "claude-sonnet-5-6",
+                    "timestamp": "2026-12-10T10:00:00Z",
+                    "usage": {"input": 1000, "output": 400, "cacheRead": 5000, "cacheWrite": 200},
+                }) + "\n",
+                encoding="utf-8",
+            )
+            pi_sess, pi_st = collect_pi(home, prices, lambda *a: 0.0)
+            self.assertEqual(pi_st["calls"], 1)
+            self.assertEqual(pi_sess[0]["tool"], "Pi")
+
+            # 2. GitHub Copilot
+            cop_dir = home / ".copilot" / "session-state" / "sess-1"
+            cop_dir.mkdir(parents=True)
+            (cop_dir / "events.jsonl").write_text(
+                "\n".join([
+                    json.dumps({"type": "user.message", "timestamp": "2026-12-11T12:00:00Z", "data": {"content": "Fix auth"}}),
+                    json.dumps({
+                        "type": "session.shutdown",
+                        "timestamp": "2026-12-11T12:05:00Z",
+                        "data": {
+                            "modelMetrics": {
+                                "gpt-6.2-sol": {
+                                    "requests": {"count": 3},
+                                    "usage": {"inputTokens": 2000, "outputTokens": 500, "cacheReadTokens": 8000},
+                                }
+                            }
+                        },
+                    }),
+                ]) + "\n",
+                encoding="utf-8",
+            )
+            cop_sess, cop_st = collect_copilot(home, prices, lambda *a: 0.0)
+            self.assertEqual(cop_st["calls"], 3)
+            self.assertEqual(cop_sess[0]["title"], "Fix auth")
+
+            # 3. Kiro (SQLite conversations_v2)
+            kiro_dir = home / ".kiro"
+            kiro_dir.mkdir()
+            kcon = sqlite3.connect(kiro_dir / "data.sqlite3")
+            kcon.execute("CREATE TABLE conversations_v2 (key TEXT, conversation_id TEXT, value TEXT)")
+            kcon.execute(
+                "INSERT INTO conversations_v2 VALUES (?, ?, ?)",
+                (
+                    "/workspace/api",
+                    "k-1",
+                    json.dumps({
+                        "conversation_id": "k-1",
+                        "history": [
+                            {
+                                "request_metadata": {
+                                    "model_id": "claude-sonnet-5-6",
+                                    "timestamp": "2026-12-12T09:00:00Z",
+                                    "input_tokens": 1500,
+                                    "CacheRead": 6000,
+                                    "CacheWrite": 500,
+                                    "output_tokens": 300,
+                                }
+                            }
+                        ],
+                    }),
+                ),
+            )
+            kcon.commit()
+            kcon.close()
+            kiro_sess, kiro_st = collect_kiro(home, prices, lambda *a: 0.0)
+            self.assertEqual(kiro_st["calls"], 1)
+            self.assertEqual(kiro_sess[0]["tool"], "Kiro")
+
+            # 4. Grok Build
+            grok_dir = home / ".grok" / "sessions" / "myrepo" / "g-1"
+            grok_dir.mkdir(parents=True)
+            (grok_dir / "updates.jsonl").write_text(
+                json.dumps({
+                    "method": "_x.ai/session/update",
+                    "timestamp": "2026-12-13T14:00:00Z",
+                    "params": {
+                        "update": {
+                            "sessionUpdate": "turn_completed",
+                            "data": {
+                                "model": "grok-4.7",
+                                "usage": {
+                                    "input_tokens": 3000,
+                                    "cache_read_input_tokens": 9000,
+                                    "output_tokens": 800,
+                                    "reasoning_output_tokens": 300,
+                                },
+                            },
+                        }
+                    },
+                }) + "\n",
+                encoding="utf-8",
+            )
+            grok_sess, grok_st = collect_grok_build(home, prices, lambda *a: 0.0)
+            self.assertEqual(grok_st["calls"], 1)
+            self.assertEqual(grok_sess[0]["model"], "grok-4.7")
+            self.assertEqual(grok_sess[0]["reasoning"], 300)
+            self.assertEqual(grok_sess[0]["answer"], 500)
+
+            # 5. Muse Code
+            muse_dir = home / ".local" / "share" / "muse" / "sessions" / "2026" / "12" / "14" / "m-1"
+            muse_dir.mkdir(parents=True)
+            (muse_dir / "session.jsonl").write_text(
+                json.dumps({
+                    "timestamp": "2026-12-14T15:00:00Z",
+                    "model": "muse-spark",
+                    "usage": {"input_tokens": 5000, "cached_input_tokens": 3000, "output_tokens": 600, "reasoning_tokens": 200},
+                }) + "\n",
+                encoding="utf-8",
+            )
+            muse_sess, muse_st = collect_muse_code(home, prices, lambda *a: 0.0)
+            self.assertEqual(muse_st["calls"], 1)
+            self.assertEqual(muse_sess[0]["input"], 2000)  # 5000 - 3000 cached, no double count!
+            self.assertEqual(muse_sess[0]["cacheHit"], 3000)
+
+            # 6. fx
+            fx_dir = home / ".fx" / "sessions" / "v2" / "fx-1"
+            fx_dir.mkdir(parents=True)
+            (fx_dir / "log.jsonl").write_text(
+                json.dumps({
+                    "timestamp": "2026-12-15T11:00:00Z",
+                    "model": "gemini-helium",
+                    "usage": {"input_tokens": 1200, "output_tokens": 300},
+                }) + "\n",
+                encoding="utf-8",
+            )
+            fx_sess, fx_st = collect_fx(home, prices, lambda *a: 0.0)
+            self.assertEqual(fx_st["calls"], 1)
+            self.assertEqual(fx_sess[0]["tool"], "fx")
+
+            # 7. ACP
+            acp_dir = home / ".acp" / "sessions"
+            acp_dir.mkdir(parents=True)
+            (acp_dir / "acp-1.jsonl").write_text(
+                "\n".join([
+                    json.dumps({"result": {"agentInfo": {"name": "ZedAgent"}, "modelId": "claude-sonnet-5-6"}}),
+                    json.dumps({
+                        "timestamp": "2026-12-16T16:00:00Z",
+                        "result": {"usage": {"input_tokens": 2500, "output_tokens": 450}},
+                    }),
+                ]) + "\n",
+                encoding="utf-8",
+            )
+            acp_sess, acp_st = collect_acp(home, prices, lambda *a: 0.0)
+            self.assertEqual(acp_st["calls"], 1)
+            self.assertEqual(acp_sess[0]["tool"], "ACP (ZedAgent)")
 
 
 if __name__ == "__main__":

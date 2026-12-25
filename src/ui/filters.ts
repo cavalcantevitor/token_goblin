@@ -1,4 +1,4 @@
-import { PROVIDERS, esc, fmtMonth, labelSource, providerLabel, providerLogo, providerOf, usd } from '../core/format';
+import { PROVIDERS, esc, fmtMonth, labelSource, labelTask, providerLabel, providerLogo, providerOf, usd } from '../core/format';
 import { LEVEL_FILTER_KEYS } from '../core/metrics';
 import { t } from '../i18n';
 import { store } from '../state/store';
@@ -22,6 +22,10 @@ const POPOVERS: PopoverDef[] = [
   { menuId: 'harnessMenu', triggerId: 'harnessBtn', align: 'left' },
   { menuId: 'levelMenu', triggerId: 'levelBtn', align: 'left' },
   { menuId: 'billingMenu', triggerId: 'billingBtn', align: 'left' },
+  { menuId: 'hermesModelsMenu', triggerId: 'hermesModelsBtn', align: 'left' },
+  { menuId: 'hermesPeriodMenu', triggerId: 'hermesPeriodBtn', align: 'left' },
+  { menuId: 'hermesSourceMenu', triggerId: 'hermesSourceBtn', align: 'left' },
+  { menuId: 'hermesTaskMenu', triggerId: 'hermesTaskBtn', align: 'left' },
   { menuId: 'settingsMenu', triggerId: 'settingsBtn', align: 'right', alwaysPortal: true },
 ];
 
@@ -114,6 +118,10 @@ export function togglePopover(menuId: string, open?: boolean): void {
   else if (menuId === 'harnessMenu') renderHarnessMenu();
   else if (menuId === 'levelMenu') renderLevelMenu();
   else if (menuId === 'billingMenu') renderBillingMenu();
+  else if (menuId === 'hermesModelsMenu') renderHermesModelsMenu();
+  else if (menuId === 'hermesPeriodMenu') renderHermesPeriodMenu();
+  else if (menuId === 'hermesSourceMenu') renderHermesSourceMenu();
+  else if (menuId === 'hermesTaskMenu') renderHermesTaskMenu();
 
   menu.classList.add('is-open');
   trigger.setAttribute('aria-expanded', 'true');
@@ -168,20 +176,6 @@ function billingFilterLabel(billing: string): string {
   if (billing === 'subscription') return t('sidebar.billingSub');
   if (billing === 'free') return t('sidebar.billingFree');
   return billing;
-}
-
-function sessSortLabel(sort: string): string {
-  if (sort === 'amp') return t('sidebar.sortAmp');
-  if (sort === 'cpt') return t('sidebar.sortCpt');
-  if (sort === 'payload') return t('sidebar.sortPayload');
-  if (sort === 'date') return t('sidebar.sortDate');
-  return sort;
-}
-
-function toolSortLabel(sort: string): string {
-  if (sort === 'avg') return t('sidebar.toolSortAvg');
-  if (sort === 'err') return t('sidebar.toolSortErr');
-  return sort;
 }
 
 function anchorYear(): string {
@@ -289,20 +283,95 @@ export function renderBillingMenu(): void {
     .join('');
 }
 
+function hermesAnchorYear(): string {
+  return (store.hermesAnchorDate || store.hermesAllMonths[store.hermesAllMonths.length - 1] || '').slice(0, 4);
+}
+
+function effectiveHermesPeriodMonths(): Set<string> {
+  const s = store.state;
+  if (s.hermesPeriodPreset === 'all') return new Set(store.hermesAllMonths);
+  if (s.hermesPeriodPreset === 'ytd') {
+    const y = hermesAnchorYear();
+    return new Set(store.hermesAllMonths.filter(m => m.startsWith(y + '-')));
+  }
+  if (s.hermesPeriodPreset === '30d' || s.hermesPeriodPreset === '90d') return new Set();
+  return new Set(s.hermesPeriodMonths);
+}
+
+export function renderHermesModelsMenu(): void {
+  const list = document.getElementById('hermesModelsList');
+  if (!list) return;
+  list.innerHTML = store.hermesAllModels
+    .map(
+      m =>
+        `<label class="ds-check pop-row"><input type="checkbox" data-hmodel="${esc(m)}" ${store.state.hermesModels.has(m) ? 'checked' : ''}/>${providerLogo(providerOf(m))}<span class="grow">${esc(m)}</span><span class="ds-mono" style="font-size:11px;color:var(--text-muted)">${usd(store.hermesModelTotal[m] || 0, 2)}</span></label>`,
+    )
+    .join('');
+}
+
+export function renderHermesPeriodMenu(): void {
+  const s = store.state;
+  document.querySelectorAll<HTMLButtonElement>('#hermesPeriodPills [data-hperiod-preset]').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(s.hermesPeriodPreset === btn.dataset.hperiodPreset));
+  });
+  const list = document.getElementById('hermesPeriodList');
+  if (!list) return;
+  const checkedMonths = effectiveHermesPeriodMonths();
+  list.innerHTML = store.hermesAllYears
+    .map(year => {
+      const ms = store.hermesAllMonths.filter(m => m.startsWith(year + '-')).reverse();
+      if (!ms.length) return '';
+      const allOn = ms.every(m => checkedMonths.has(m));
+      const someOn = ms.some(m => checkedMonths.has(m));
+      const yearSum = ms.reduce((acc, m) => acc + (store.hermesMonthTotal[m] || 0), 0);
+      return `<div class="pop-group">
+        <label class="ds-check pop-row is-head"><input type="checkbox" data-hyear="${esc(year)}" ${allOn ? 'checked' : ''} ${!allOn && someOn ? 'data-indet="1"' : ''}/><span class="grow">${esc(year)}</span><span class="ds-mono" style="font-size:11px;color:var(--text-muted)">${usd(yearSum, 2)}</span></label>
+        ${ms
+          .map(
+            m =>
+              `<label class="ds-check pop-row pop-row--indent"><input type="checkbox" data-hmonth-chk="${esc(m)}" ${checkedMonths.has(m) ? 'checked' : ''}/><span class="grow">${esc(fmtMonth(m))}</span><span class="ds-mono" style="font-size:11px;color:var(--text-muted)">${usd(store.hermesMonthTotal[m] || 0, 2)}</span></label>`,
+          )
+          .join('')}
+      </div>`;
+    })
+    .join('');
+  list.querySelectorAll<HTMLInputElement>('[data-indet]').forEach(i => {
+    i.indeterminate = true;
+  });
+}
+
+export function renderHermesSourceMenu(): void {
+  const list = document.getElementById('hermesSourceList');
+  if (!list) return;
+  list.innerHTML = store.hermesAllSources
+    .map(
+      src =>
+        `<label class="ds-check pop-row"><input type="checkbox" data-hsource="${esc(src)}" ${store.state.hermesSources.has(src) ? 'checked' : ''}/><span class="grow">${esc(labelSource(src))}</span></label>`,
+    )
+    .join('');
+}
+
+export function renderHermesTaskMenu(): void {
+  const list = document.getElementById('hermesTaskList');
+  if (!list) return;
+  list.innerHTML = store.hermesAllTasks
+    .map(
+      tk =>
+        `<label class="ds-check pop-row"><input type="checkbox" data-htask="${esc(tk)}" ${store.state.hermesTasks.has(tk) ? 'checked' : ''}/><span class="grow">${esc(labelTask(tk))}</span></label>`,
+    )
+    .join('');
+}
+
 export function populateFilterOptions(): void {
   renderPicker();
   renderPeriodMenu();
   renderHarnessMenu();
   renderLevelMenu();
   renderBillingMenu();
-
-  const hs = document.getElementById('hermesSourceSelect') as HTMLSelectElement | null;
-  if (hs) {
-    const sources = (store.payload.hermes?.sources || []).map(s => s.source);
-    hs.innerHTML = [{ v: 'all', l: t('common.allFem') }, ...sources.map(s => ({ v: s, l: labelSource(s) }))]
-      .map(o => `<option value="${esc(o.v)}">${esc(o.l)}</option>`)
-      .join('');
-  }
+  renderHermesModelsMenu();
+  renderHermesPeriodMenu();
+  renderHermesSourceMenu();
+  renderHermesTaskMenu();
 }
 
 function applyModelPreset(v: string): void {
@@ -315,27 +384,30 @@ function applyModelPreset(v: string): void {
   }
 }
 
-export function formatPeriodSummary(): string {
-  const s = store.state;
-  if (s.periodPreset === 'all') return t('sidebar.periodAll');
-  if (s.periodPreset === 'ytd') {
-    const y = anchorYear();
-    return y ? t('sidebar.periodYtdYear', { year: y }) : t('sidebar.periodYtd');
+function formatPeriodSummaryFor(
+  preset: PeriodPreset | null,
+  months: Set<string>,
+  allMonths: string[],
+  allYears: string[],
+  yr: string,
+): string {
+  if (preset === 'all') return t('sidebar.periodAll');
+  if (preset === 'ytd') {
+    return yr ? t('sidebar.periodYtdYear', { year: yr }) : t('sidebar.periodYtd');
   }
-  if (s.periodPreset === '30d') return t('sidebar.periodLast30d');
-  if (s.periodPreset === '90d') return t('sidebar.periodLast90d');
+  if (preset === '30d') return t('sidebar.periodLast30d');
+  if (preset === '90d') return t('sidebar.periodLast90d');
 
-  const ms = [...s.periodMonths].sort();
+  const ms = [...months].sort();
   if (ms.length === 0) return t('common.none');
   if (ms.length === 1) return fmtMonth(ms[0]);
 
-  // Check if selected months match exact whole year(s)
-  const matchedYears = store.allYears.filter(y => {
-    const yMonths = store.allMonths.filter(m => m.startsWith(y + '-'));
-    return yMonths.length > 0 && yMonths.every(m => s.periodMonths.has(m));
+  const matchedYears = allYears.filter(y => {
+    const yMonths = allMonths.filter(m => m.startsWith(y + '-'));
+    return yMonths.length > 0 && yMonths.every(m => months.has(m));
   });
   const matchedYearMonthCount = matchedYears.reduce(
-    (sum, y) => sum + store.allMonths.filter(m => m.startsWith(y + '-')).length,
+    (sum, y) => sum + allMonths.filter(m => m.startsWith(y + '-')).length,
     0,
   );
   if (matchedYears.length > 0 && matchedYearMonthCount === ms.length) {
@@ -344,6 +416,26 @@ export function formatPeriodSummary(): string {
 
   if (ms.length === 2) return `${fmtMonth(ms[0])}, ${fmtMonth(ms[1])}`;
   return t('sidebar.nMonths', { n: ms.length });
+}
+
+export function formatPeriodSummary(): string {
+  return formatPeriodSummaryFor(
+    store.state.periodPreset,
+    store.state.periodMonths,
+    store.allMonths,
+    store.allYears,
+    anchorYear(),
+  );
+}
+
+export function formatHermesPeriodSummary(): string {
+  return formatPeriodSummaryFor(
+    store.state.hermesPeriodPreset,
+    store.state.hermesPeriodMonths,
+    store.hermesAllMonths,
+    store.hermesAllYears,
+    hermesAnchorYear(),
+  );
 }
 
 function formatMultiSummary(
@@ -363,28 +455,41 @@ function formatMultiSummary(
 export function resetFiltersWithUndo(scope: 'global' | 'hermes', onUpdate: () => void): boolean {
   const s = store.state;
   if (scope === 'hermes') {
-    const dirty = s.hermesSource !== 'all' || s.hermesMinAmp > 0 || s.hermesSessSort !== 'cost' || s.hermesToolSort !== 'total';
+    const dirty =
+      s.hermesModels.size !== store.hermesAllModels.length ||
+      s.hermesPeriodPreset !== 'all' ||
+      s.hermesSources.size !== store.hermesAllSources.length ||
+      s.hermesTasks.size !== store.hermesAllTasks.length ||
+      s.hermesMinAmp > 0;
     if (!dirty) return false;
     const snap = {
-      hermesSource: s.hermesSource,
+      hermesModels: new Set(s.hermesModels),
+      hermesPeriodPreset: s.hermesPeriodPreset,
+      hermesPeriodMonths: new Set(s.hermesPeriodMonths),
+      hermesSources: new Set(s.hermesSources),
+      hermesTasks: new Set(s.hermesTasks),
       hermesMinAmp: s.hermesMinAmp,
-      hermesSessSort: s.hermesSessSort,
-      hermesToolSort: s.hermesToolSort,
     };
-    s.hermesSource = 'all';
+    s.hermesModels = new Set(store.hermesAllModels);
+    s.hermesPeriodPreset = 'all';
+    s.hermesPeriodMonths = new Set(store.hermesAllMonths);
+    s.hermesSources = new Set(store.hermesAllSources);
+    s.hermesTasks = new Set(store.hermesAllTasks);
     s.hermesMinAmp = 0;
-    s.hermesSessSort = 'cost';
-    s.hermesToolSort = 'total';
+    populateFilterOptions();
     store.syncUrlHash();
     onUpdate();
     showToast(t('toast.hermesFiltersCleared'), {
       actionLabel: t('common.undo'),
       durationMs: 4200,
       onAction: () => {
-        s.hermesSource = snap.hermesSource;
+        s.hermesModels = new Set(snap.hermesModels);
+        s.hermesPeriodPreset = snap.hermesPeriodPreset;
+        s.hermesPeriodMonths = new Set(snap.hermesPeriodMonths);
+        s.hermesSources = new Set(snap.hermesSources);
+        s.hermesTasks = new Set(snap.hermesTasks);
         s.hermesMinAmp = snap.hermesMinAmp;
-        s.hermesSessSort = snap.hermesSessSort;
-        s.hermesToolSort = snap.hermesToolSort;
+        populateFilterOptions();
         store.syncUrlHash();
         onUpdate();
         showToast(t('toast.filtersRestored'));
@@ -446,10 +551,34 @@ export function renderActiveChips(): void {
   const chips: { key: string; k: string; v: string }[] = [];
 
   if (isHermes) {
-    if (s.hermesSource !== 'all') chips.push({ key: 'hermesSource', k: t('sidebar.chipSource'), v: labelSource(s.hermesSource) });
+    const hModels = store.hermesAllModels.filter(m => s.hermesModels.has(m));
+    if (hModels.length !== store.hermesAllModels.length) {
+      const lbl =
+        hModels.length === 0
+          ? t('common.none')
+          : hModels.length === 1
+            ? hModels[0]
+            : t('sidebar.nOfTotal', { n: hModels.length, total: store.hermesAllModels.length });
+      chips.push({ key: 'hermesModels', k: t('sidebar.chipModels'), v: lbl });
+    }
+    if (s.hermesPeriodPreset !== 'all') {
+      chips.push({ key: 'hermesPeriod', k: t('sidebar.chipPeriod'), v: formatHermesPeriodSummary() });
+    }
+    if (s.hermesSources.size !== store.hermesAllSources.length) {
+      chips.push({
+        key: 'hermesSources',
+        k: t('sidebar.chipSource'),
+        v: formatMultiSummary(s.hermesSources, store.hermesAllSources, labelSource, 'common.allFem'),
+      });
+    }
+    if (s.hermesTasks.size !== store.hermesAllTasks.length) {
+      chips.push({
+        key: 'hermesTasks',
+        k: t('sidebar.chipActivity'),
+        v: formatMultiSummary(s.hermesTasks, store.hermesAllTasks, labelTask, 'common.allFem'),
+      });
+    }
     if (s.hermesMinAmp > 0) chips.push({ key: 'hermesMinAmp', k: t('sidebar.chipAmp'), v: `≥ ${s.hermesMinAmp}×` });
-    if (s.hermesSessSort !== 'cost') chips.push({ key: 'hermesSessSort', k: t('sidebar.chipSessions'), v: sessSortLabel(s.hermesSessSort) });
-    if (s.hermesToolSort !== 'total') chips.push({ key: 'hermesToolSort', k: t('sidebar.chipTools'), v: toolSortLabel(s.hermesToolSort) });
   } else {
     const selectedModels = store.allModels.filter(m => s.models.has(m));
     if (selectedModels.length !== store.allModels.length) {
@@ -554,21 +683,47 @@ export function renderFilterMeta(): void {
     (s.levels.size !== LEVEL_FILTER_KEYS.length ? 1 : 0) +
     (s.billings.size !== store.allBillings.length ? 1 : 0);
 
+  const hn = store.hermesAllModels.filter(m => s.hermesModels.has(m)).length;
+  const hmLbl = document.getElementById('hermesModelsLabel');
+  if (hmLbl) {
+    hmLbl.textContent =
+      hn === store.hermesAllModels.length
+        ? t('sidebar.allModels')
+        : hn === 0
+          ? t('sidebar.noModel')
+          : hn === 1
+            ? store.hermesAllModels.find(m => s.hermesModels.has(m)) || ''
+            : t('sidebar.nOfModels', { n: hn, total: store.hermesAllModels.length });
+  }
+  const hpLbl = document.getElementById('hermesPeriodLabel');
+  if (hpLbl) hpLbl.textContent = formatHermesPeriodSummary();
+  const hSrcLbl = document.getElementById('hermesSourceLabel');
+  if (hSrcLbl) {
+    hSrcLbl.textContent = formatMultiSummary(s.hermesSources, store.hermesAllSources, labelSource, 'common.allFem');
+  }
+  const hTaskLbl = document.getElementById('hermesTaskLabel');
+  if (hTaskLbl) {
+    hTaskLbl.textContent = formatMultiSummary(s.hermesTasks, store.hermesAllTasks, labelTask, 'common.allFem');
+  }
+
   const hermesDirty =
-    (s.hermesSource !== 'all' ? 1 : 0) +
-    (s.hermesMinAmp > 0 ? 1 : 0) +
-    (s.hermesSessSort !== 'cost' ? 1 : 0) +
-    (s.hermesToolSort !== 'total' ? 1 : 0);
+    (hn !== store.hermesAllModels.length ? 1 : 0) +
+    (s.hermesPeriodPreset !== 'all' ? 1 : 0) +
+    (s.hermesSources.size !== store.hermesAllSources.length ? 1 : 0) +
+    (s.hermesTasks.size !== store.hermesAllTasks.length ? 1 : 0) +
+    (s.hermesMinAmp > 0 ? 1 : 0);
 
   const rBtn = document.getElementById('resetBtn');
   if (rBtn) rBtn.hidden = globalDirty === 0;
   const rhBtn = document.getElementById('resetHermesBtn');
   if (rhBtn) rhBtn.hidden = hermesDirty === 0;
 
-  (document.getElementById('hermesSourceSelect') as HTMLSelectElement).value = s.hermesSource;
-  (document.getElementById('hermesAmpSelect') as HTMLSelectElement).value = String(s.hermesMinAmp);
-  (document.getElementById('hermesSessSortSelect') as HTMLSelectElement).value = s.hermesSessSort;
-  (document.getElementById('hermesToolSortSelect') as HTMLSelectElement).value = s.hermesToolSort;
+  const ampSel = document.getElementById('hermesAmpSelect') as HTMLSelectElement | null;
+  if (ampSel) ampSel.value = String(s.hermesMinAmp);
+  const sessSortSel = document.getElementById('hermesSessSortSelect') as HTMLSelectElement | null;
+  if (sessSortSel) sessSortSel.value = s.hermesSessSort;
+  const toolSortSel = document.getElementById('hermesToolSortSelect') as HTMLSelectElement | null;
+  if (toolSortSel) toolSortSel.value = s.hermesToolSort;
 
   const activeDirty = isHermes ? hermesDirty : globalDirty;
   const mobBadge = document.getElementById('activeFilterCountMob');
@@ -732,7 +887,74 @@ export function initFilters(onUpdate: () => void): void {
     } else if (scope === 'billing') {
       store.state.billings = action === 'all' ? new Set(store.allBillings) : new Set();
       renderBillingMenu();
+    } else if (scope === 'hermesModels') {
+      store.state.hermesModels = action === 'all' ? new Set(store.hermesAllModels) : new Set();
+      renderHermesModelsMenu();
+    } else if (scope === 'hermesSources') {
+      store.state.hermesSources = action === 'all' ? new Set(store.hermesAllSources) : new Set();
+      renderHermesSourceMenu();
+    } else if (scope === 'hermesTasks') {
+      store.state.hermesTasks = action === 'all' ? new Set(store.hermesAllTasks) : new Set();
+      renderHermesTaskMenu();
     }
+    trigger();
+  });
+
+  // Hermes multi-select menu interactions
+  document.getElementById('hermesModelsList')?.addEventListener('change', e => {
+    const i = e.target as HTMLInputElement;
+    if (!i.dataset.hmodel) return;
+    if (i.checked) store.state.hermesModels.add(i.dataset.hmodel);
+    else store.state.hermesModels.delete(i.dataset.hmodel);
+    renderHermesModelsMenu();
+    trigger();
+  });
+  document.getElementById('hermesPeriodPills')?.addEventListener('click', e => {
+    const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-hperiod-preset]');
+    if (!btn?.dataset.hperiodPreset) return;
+    const preset = btn.dataset.hperiodPreset as PeriodPreset;
+    store.state.hermesPeriodPreset = preset;
+    if (preset === 'all') store.state.hermesPeriodMonths = new Set(store.hermesAllMonths);
+    renderHermesPeriodMenu();
+    trigger();
+  });
+  document.getElementById('hermesPeriodList')?.addEventListener('change', e => {
+    const i = e.target as HTMLInputElement;
+    const current = effectiveHermesPeriodMonths();
+    if (i.dataset.hyear) {
+      const y = i.dataset.hyear;
+      const yMonths = store.hermesAllMonths.filter(m => m.startsWith(y + '-'));
+      const next = new Set(current);
+      yMonths.forEach(m => (i.checked ? next.add(m) : next.delete(m)));
+      store.state.hermesPeriodMonths = next;
+      store.state.hermesPeriodPreset = next.size === store.hermesAllMonths.length ? 'all' : null;
+      renderHermesPeriodMenu();
+      trigger();
+    } else if (i.dataset.hmonthChk) {
+      const m = i.dataset.hmonthChk;
+      const next = new Set(current);
+      if (i.checked) next.add(m);
+      else next.delete(m);
+      store.state.hermesPeriodMonths = next;
+      store.state.hermesPeriodPreset = next.size === store.hermesAllMonths.length ? 'all' : null;
+      renderHermesPeriodMenu();
+      trigger();
+    }
+  });
+  document.getElementById('hermesSourceList')?.addEventListener('change', e => {
+    const i = e.target as HTMLInputElement;
+    if (!i.dataset.hsource) return;
+    if (i.checked) store.state.hermesSources.add(i.dataset.hsource);
+    else store.state.hermesSources.delete(i.dataset.hsource);
+    renderHermesSourceMenu();
+    trigger();
+  });
+  document.getElementById('hermesTaskList')?.addEventListener('change', e => {
+    const i = e.target as HTMLInputElement;
+    if (!i.dataset.htask) return;
+    if (i.checked) store.state.hermesTasks.add(i.dataset.htask);
+    else store.state.hermesTasks.delete(i.dataset.htask);
+    renderHermesTaskMenu();
     trigger();
   });
 
@@ -740,10 +962,6 @@ export function initFilters(onUpdate: () => void): void {
     resetFiltersWithUndo('global', onUpdate);
   });
 
-  document.getElementById('hermesSourceSelect')?.addEventListener('change', e => {
-    store.state.hermesSource = (e.target as HTMLSelectElement).value;
-    trigger();
-  });
   document.getElementById('hermesAmpSelect')?.addEventListener('change', e => {
     store.state.hermesMinAmp = Number((e.target as HTMLSelectElement).value);
     trigger();
@@ -781,10 +999,20 @@ export function initFilters(onUpdate: () => void): void {
       } else if (key === 'billing') {
         store.state.billings = new Set(store.allBillings);
         renderBillingMenu();
-      } else if (key === 'hermesSource') store.state.hermesSource = 'all';
-      else if (key === 'hermesMinAmp') store.state.hermesMinAmp = 0;
-      else if (key === 'hermesSessSort') store.state.hermesSessSort = 'cost';
-      else if (key === 'hermesToolSort') store.state.hermesToolSort = 'total';
+      } else if (key === 'hermesModels') {
+        store.state.hermesModels = new Set(store.hermesAllModels);
+        renderHermesModelsMenu();
+      } else if (key === 'hermesPeriod') {
+        store.state.hermesPeriodPreset = 'all';
+        store.state.hermesPeriodMonths = new Set(store.hermesAllMonths);
+        renderHermesPeriodMenu();
+      } else if (key === 'hermesSources') {
+        store.state.hermesSources = new Set(store.hermesAllSources);
+        renderHermesSourceMenu();
+      } else if (key === 'hermesTasks') {
+        store.state.hermesTasks = new Set(store.hermesAllTasks);
+        renderHermesTaskMenu();
+      } else if (key === 'hermesMinAmp') store.state.hermesMinAmp = 0;
       trigger();
       return;
     }

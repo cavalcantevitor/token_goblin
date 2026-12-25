@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Token Goblin v0.1.3</title>
+  <title>Token Goblin v0.2.0</title>
 </head>
 <body>
   <div id="svgSpriteHost" style="display:none" aria-hidden="true"></div>
@@ -204,11 +204,76 @@
           </div>
 
           <div class="sidebar-fields" id="hermesFilters" hidden>
+            <div class="filter-field filter-field--full">
+              <label class="filter-label" for="hermesModelsBtn" data-i18n="sidebar.models">Models</label>
+              <div class="ds-dropdown" id="hermesModelsDropdown">
+                <button class="ds-btn ds-btn--secondary filter-trigger" id="hermesModelsBtn" type="button" aria-haspopup="true" aria-expanded="false">
+                  <span class="picker-btn-left">
+                    <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-cpu"/></svg>
+                    <span id="hermesModelsLabel">All models</span>
+                  </span>
+                  <svg class="ds-icon ds-icon--sm chev-rot" aria-hidden="true"><use href="#ic-chev-down"/></svg>
+                </button>
+                <div class="ds-menu ds-menu--compact" id="hermesModelsMenu" role="dialog" aria-label="Filter Hermes models" data-i18n-aria-label="sidebar.hermesModelsAria">
+                  <div class="pop-actions">
+                    <button class="pop-act-btn" type="button" data-multi-act="hermesModels:all" data-i18n="common.all">All</button>
+                    <button class="pop-act-btn" type="button" data-multi-act="hermesModels:none" data-i18n="common.none">None</button>
+                  </div>
+                  <div class="pop-list" id="hermesModelsList"></div>
+                </div>
+              </div>
+            </div>
+
             <div class="filter-field">
-              <label class="filter-label" for="hermesSourceSelect" data-i18n="sidebar.hermesSource">Source</label>
-              <div class="ds-select-wrap">
-                <select class="ds-select" id="hermesSourceSelect" aria-label="Hermes source" data-i18n-aria-label="sidebar.hermesSourceAria"></select>
-                <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
+              <label class="filter-label" for="hermesPeriodBtn" data-i18n="sidebar.period">Period</label>
+              <div class="ds-dropdown" id="hermesPeriodDropdown">
+                <button class="ds-btn ds-btn--secondary filter-trigger" id="hermesPeriodBtn" type="button" aria-haspopup="true" aria-expanded="false">
+                  <span class="picker-btn-left"><span id="hermesPeriodLabel">All periods</span></span>
+                  <svg class="ds-icon ds-icon--sm chev-rot" aria-hidden="true"><use href="#ic-chev-down"/></svg>
+                </button>
+                <div class="ds-menu ds-menu--compact" id="hermesPeriodMenu" role="dialog" aria-label="Filter Hermes period" data-i18n-aria-label="sidebar.hermesPeriodAria">
+                  <div class="pop-pills" id="hermesPeriodPills">
+                    <button class="ds-pill" type="button" data-hperiod-preset="all" aria-pressed="true" data-i18n="common.all">All</button>
+                    <button class="ds-pill" type="button" data-hperiod-preset="ytd" aria-pressed="false" data-i18n="sidebar.periodYtd">YTD</button>
+                    <button class="ds-pill" type="button" data-hperiod-preset="30d" aria-pressed="false" data-i18n="sidebar.period30d">30 days</button>
+                    <button class="ds-pill" type="button" data-hperiod-preset="90d" aria-pressed="false" data-i18n="sidebar.period90d">90 days</button>
+                  </div>
+                  <div class="pop-list" id="hermesPeriodList"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="filter-field">
+              <label class="filter-label" for="hermesSourceBtn" data-i18n="sidebar.hermesSource">Source</label>
+              <div class="ds-dropdown" id="hermesSourceDropdown">
+                <button class="ds-btn ds-btn--secondary filter-trigger" id="hermesSourceBtn" type="button" aria-haspopup="true" aria-expanded="false">
+                  <span class="picker-btn-left"><span id="hermesSourceLabel">All</span></span>
+                  <svg class="ds-icon ds-icon--sm chev-rot" aria-hidden="true"><use href="#ic-chev-down"/></svg>
+                </button>
+                <div class="ds-menu ds-menu--compact" id="hermesSourceMenu" role="dialog" aria-label="Hermes source" data-i18n-aria-label="sidebar.hermesSourceAria">
+                  <div class="pop-actions">
+                    <button class="pop-act-btn" type="button" data-multi-act="hermesSources:all" data-i18n="common.all">All</button>
+                    <button class="pop-act-btn" type="button" data-multi-act="hermesSources:none" data-i18n="common.none">None</button>
+                  </div>
+                  <div class="pop-list" id="hermesSourceList"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="filter-field">
+              <label class="filter-label" for="hermesTaskBtn" data-i18n="sidebar.hermesTask">Activity</label>
+              <div class="ds-dropdown" id="hermesTaskDropdown">
+                <button class="ds-btn ds-btn--secondary filter-trigger" id="hermesTaskBtn" type="button" aria-haspopup="true" aria-expanded="false">
+                  <span class="picker-btn-left"><span id="hermesTaskLabel">All</span></span>
+                  <svg class="ds-icon ds-icon--sm chev-rot" aria-hidden="true"><use href="#ic-chev-down"/></svg>
+                </button>
+                <div class="ds-menu ds-menu--compact" id="hermesTaskMenu" role="dialog" aria-label="Filter Hermes activity" data-i18n-aria-label="sidebar.hermesTaskAria">
+                  <div class="pop-actions">
+                    <button class="pop-act-btn" type="button" data-multi-act="hermesTasks:all" data-i18n="common.all">All</button>
+                    <button class="pop-act-btn" type="button" data-multi-act="hermesTasks:none" data-i18n="common.none">None</button>
+                  </div>
+                  <div class="pop-list" id="hermesTaskList"></div>
+                </div>
               </div>
             </div>
 
@@ -225,38 +290,12 @@
               </div>
             </div>
 
-            <div class="filter-field">
-              <label class="filter-label" for="hermesSessSortSelect" data-i18n="sidebar.hermesSessSort">Sort sessions</label>
-              <div class="ds-select-wrap">
-                <select class="ds-select" id="hermesSessSortSelect" aria-label="Sort Hermes sessions" data-i18n-aria-label="sidebar.hermesSessSortAria">
-                  <option value="cost" data-i18n="sidebar.sortCost">Highest cost</option>
-                  <option value="amp" data-i18n="sidebar.sortAmp">Highest amplification</option>
-                  <option value="cpt" data-i18n="sidebar.sortCpt">Highest $ / turn</option>
-                  <option value="payload" data-i18n="sidebar.sortPayload">Largest tool payload</option>
-                  <option value="date" data-i18n="sidebar.sortDate">Most recent</option>
-                </select>
-                <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
-              </div>
-            </div>
-
-            <div class="filter-field">
-              <label class="filter-label" for="hermesToolSortSelect" data-i18n="sidebar.hermesToolSort">Tool payload</label>
-              <div class="ds-select-wrap">
-                <select class="ds-select" id="hermesToolSortSelect" aria-label="Sort Hermes tools" data-i18n-aria-label="sidebar.hermesToolSortAria">
-                  <option value="total" data-i18n="sidebar.toolSortTotal">Total volume</option>
-                  <option value="avg" data-i18n="sidebar.toolSortAvg">Average / call</option>
-                  <option value="err" data-i18n="sidebar.toolSortErr">Highest error rate</option>
-                </select>
-                <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
-              </div>
-            </div>
-
             <button class="ds-btn ds-btn--secondary ds-btn--sm sidebar-reset" id="resetHermesBtn" type="button" hidden>
               <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-x"/></svg>
               <span data-i18n="common.resetFilters">Clear filters</span>
             </button>
 
-            <p class="sidebar-hint" data-i18n="sidebar.hermesHint">Local Hermes data (chat, background tasks, and tools).</p>
+            <p class="sidebar-hint" data-i18n="sidebar.hermesHint">Local Hermes data (chat, background tasks, models, and tools).</p>
           </div>
 
           <div class="sheet-foot-mob">
@@ -473,6 +512,48 @@
         <main class="ds-workspace" id="panel-hermes" role="tabpanel" hidden>
           <section class="kpi-strip" id="hermesKpis"></section>
 
+          <section class="ds-card" id="hermesModelsCard">
+            <div class="ds-card-head">
+              <div>
+                <h2 class="ds-card-title">
+                  <span data-i18n="hermes.modelBehaviorTitle">Model behavior &amp; cost</span>
+                  <button class="info-tip" type="button" aria-label="About Model behavior &amp; cost" data-i18n-aria-label="hermes.modelBehaviorTipAria" data-tip-wide="1" data-i18n-tip="hermes.modelBehaviorTitle|hermes.modelBehaviorTipBody" data-tip="Model behavior &amp; cost|Compares spend, loop amplification, tool error rate, and cache efficiency across models used in Hermes. Click any model row to filter the whole tab by that model.">
+                    <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-help"/></svg>
+                  </button>
+                </h2>
+                <p class="ds-card-desc" data-i18n="hermes.modelBehaviorDesc">Compare spend, loop amplification, tool error rate, and cache efficiency across models used in Hermes. Click a model to filter.</p>
+              </div>
+              <div class="ctl-row">
+                <span class="kpi-label" style="gap:10px">
+                  <span style="display:inline-flex;align-items:center;gap:5px"><span class="sw c-cacheHit"></span><span data-i18n="hermes.chat">Chat</span></span>
+                  <span style="display:inline-flex;align-items:center;gap:5px"><span class="sw c-answer"></span><span data-i18n="hermes.background">Background</span></span>
+                </span>
+              </div>
+            </div>
+            <div class="ds-table-wrap desktop-table-only">
+              <table class="ds-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="sessions.colModel">Model</th>
+                    <th class="is-num" data-i18n="hermes.colSessions">Sessions</th>
+                    <th class="is-num" data-i18n="hermes.colTurns">Turns</th>
+                    <th class="is-num" data-i18n="hermes.colAmp">Amp.</th>
+                    <th class="is-num" data-i18n="hermes.colToolsPerTurn">Tools / turn</th>
+                    <th class="is-num" data-i18n="hermes.colToolErr">Tool err</th>
+                    <th class="is-num" data-i18n="sessions.colCachePct">Cache %</th>
+                    <th class="is-num" data-i18n="hermes.colPerTurn">$ / turn</th>
+                    <th class="is-num" data-i18n="common.currencyPer1mSpaced">$ / 1M</th>
+                    <th class="hmodel-bar-cell" data-i18n="hermes.colSplit">Split</th>
+                    <th class="is-num" data-i18n="common.total">Total</th>
+                    <th class="col-cue" aria-hidden="true"></th>
+                  </tr>
+                </thead>
+                <tbody id="hermesModelsBody"></tbody>
+              </table>
+            </div>
+            <div class="mob-cards" id="hermesModelsMobCards"></div>
+          </section>
+
           <div class="two-col">
             <section class="ds-card" id="hermesTasksCard"></section>
             <section class="ds-card" id="hermesHourlyCard"></section>
@@ -495,6 +576,7 @@
                   <tr>
                     <th data-i18n="hermes.colOrigin">Source</th>
                     <th class="is-num" data-i18n="hermes.colSessions">Sessions</th>
+                    <th class="is-num" data-i18n="hermes.colAvgDuration">Avg duration</th>
                     <th class="is-num" data-i18n="hermes.colTurns">Turns</th>
                     <th class="is-num" data-i18n="sessions.colCalls">Calls</th>
                     <th class="is-num" data-i18n="hermes.colTools">Tools</th>
@@ -525,7 +607,19 @@
                   </button>
                 </h2>
               </div>
-              <button class="ds-btn ds-btn--secondary ds-btn--sm" id="hermesShowAllBtn" type="button" hidden></button>
+              <div class="ctl-row">
+                <div class="ds-select-wrap">
+                  <select class="ds-select ds-select--sm" id="hermesSessSortSelect" aria-label="Sort Hermes sessions" data-i18n-aria-label="sidebar.hermesSessSortAria">
+                    <option value="cost" data-i18n="sidebar.sortCost">Highest cost</option>
+                    <option value="amp" data-i18n="sidebar.sortAmp">Highest amplification</option>
+                    <option value="cpt" data-i18n="sidebar.sortCpt">Highest $ / turn</option>
+                    <option value="payload" data-i18n="sidebar.sortPayload">Largest tool payload</option>
+                    <option value="date" data-i18n="sidebar.sortDate">Most recent</option>
+                  </select>
+                  <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
+                </div>
+                <button class="ds-btn ds-btn--secondary ds-btn--sm" id="hermesShowAllBtn" type="button" hidden></button>
+              </div>
             </div>
             <div class="ds-table-wrap desktop-table-only">
               <table class="ds-table">
@@ -533,10 +627,10 @@
                   <tr>
                     <th data-i18n="sessions.colDate">Date</th>
                     <th data-i18n="sessions.colSession">Session</th>
+                    <th data-i18n="sessions.colModel">Model</th>
                     <th data-i18n="hermes.colOrigin">Source</th>
+                    <th class="is-num" data-i18n="hermes.colDuration">Duration</th>
                     <th class="is-num" data-i18n="hermes.colTurns">Turns</th>
-                    <th class="is-num" data-i18n="sessions.colCalls">Calls</th>
-                    <th class="is-num" data-i18n="hermes.colTools">Tools</th>
                     <th class="is-num" data-i18n="hermes.colAmp">Amp.</th>
                     <th class="is-num" data-i18n="sessions.colCachePct">Cache %</th>
                     <th class="is-num" data-i18n="hermes.colPerTurn">$ / turn</th>
@@ -560,7 +654,17 @@
                   </button>
                 </h2>
               </div>
-              <button class="ds-btn ds-btn--secondary ds-btn--sm" id="hermesToolsShowAllBtn" type="button" hidden></button>
+              <div class="ctl-row">
+                <div class="ds-select-wrap">
+                  <select class="ds-select ds-select--sm" id="hermesToolSortSelect" aria-label="Sort Hermes tools" data-i18n-aria-label="sidebar.hermesToolSortAria">
+                    <option value="total" data-i18n="sidebar.toolSortTotal">Total volume</option>
+                    <option value="avg" data-i18n="sidebar.toolSortAvg">Average / call</option>
+                    <option value="err" data-i18n="sidebar.toolSortErr">Highest error rate</option>
+                  </select>
+                  <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
+                </div>
+                <button class="ds-btn ds-btn--secondary ds-btn--sm" id="hermesToolsShowAllBtn" type="button" hidden></button>
+              </div>
             </div>
             <div id="hermesToolBox"></div>
           </section>
@@ -570,7 +674,7 @@
 
     <footer class="ds-footer">
       <div class="footer-left">
-        <span>Token Goblin v0.1.3</span>
+        <span>Token Goblin v0.2.0</span>
         <button class="footer-shortcuts-btn" id="footerShortcutsBtn" type="button" title="View keyboard shortcuts (key ?)" data-i18n-title="footer.shortcutsTitle">
           <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-keyboard"/></svg>
           <span data-i18n="footer.shortcutsBtn">Shortcuts (?)</span>

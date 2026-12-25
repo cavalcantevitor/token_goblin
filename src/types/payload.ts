@@ -135,13 +135,29 @@ export interface HermesTurnPoint {
   toolChars: number;
 }
 
+export interface HermesModelTaskUsage {
+  model: string;
+  task: string;
+  calls: number;
+  input: number;
+  cacheHit: number;
+  cacheWrite: number;
+  reasoning: number;
+  answer: number;
+  cost: number;
+}
+
 export interface HermesSessionDetail {
   id: string;
   title: string;
   date: string;
+  month?: string;
+  hour?: number;
+  durationSec?: number;
   source: string;
   endReason: string;
   model: string;
+  systemPromptTokens?: number;
   userTurns: number;
   apiCalls: number;
   toolCalls: number;
@@ -149,9 +165,16 @@ export interface HermesSessionDetail {
   cacheHitRate: number;
   costPerTurn: number;
   cost: number;
+  input?: number;
+  cacheHit?: number;
+  cacheWrite?: number;
+  reasoning?: number;
+  answer?: number;
   toolPayloadChars: number;
   compactions: number;
   topTools: HermesSessionTool[];
+  tools?: HermesSessionTool[];
+  usageByModelTask?: HermesModelTaskUsage[];
   turnTimeline: HermesTurnPoint[];
 }
 

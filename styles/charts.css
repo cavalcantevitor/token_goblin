@@ -247,6 +247,21 @@
 .clickable-row { cursor: pointer; }
 .trunc { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* Hermes Model Behavior & Activity Chips */
+.hmodel-bar-cell { width: 108px; }
+.hmodel-split { display: flex; height: 8px; border-radius: 3px; overflow: hidden; background: var(--bg-subtle); width: 100%; }
+.hmodel-split-chat { background: var(--c-cacheHit); }
+.hmodel-split-bg { background: var(--c-answer); }
+.model-cell { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.hmodel-row.is-active td { background: var(--accent-soft); }
+.task-models { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.task-model-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 7px; border-radius: var(--radius-full);
+  background: var(--bg-subtle); font-family: var(--font-mono);
+  font-size: 11px; color: var(--text-secondary);
+}
+
 /* Hourly Hermes Chart — fills card height + bottom 3-stat summary strip */
 #hermesHourlyCard { display: flex; flex-direction: column; }
 .hourly-chart-wrap {

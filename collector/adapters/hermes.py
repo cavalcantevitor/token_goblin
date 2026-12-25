@@ -116,7 +116,7 @@ def collect_hermes(
         sess_rows = cur.execute(
             """
             SELECT id, source, title, model, started_at, ended_at, end_reason,
-                   parent_session_id, api_call_count, tool_call_count,
+                   parent_session_id, system_prompt_hash, api_call_count, tool_call_count,
                    input_tokens, output_tokens, cache_read_tokens, cache_write_tokens,
                    reasoning_tokens, estimated_cost_usd
             FROM sessions
@@ -191,19 +191,22 @@ def collect_hermes(
                 if timeline_by_sess[sid]:
                     timeline_by_sess[sid][-1]["estTokens"] = round(cum_chars_by_sess[sid] / 4)
 
-        # System prompts overhead stats
+        # System prompts overhead stats + per-hash token map
         sp_stats = {"versions": 0, "avgChars": 0, "minChars": 0, "maxChars": 0, "estAvgTokens": 0, "estMaxTokens": 0}
+        sp_tokens_by_hash: dict[str, int] = {}
         try:
-            sp_row = cur.execute(
-                "SELECT COUNT(*), AVG(LENGTH(prompt)), MIN(LENGTH(prompt)), MAX(LENGTH(prompt)) FROM system_prompts"
-            ).fetchone()
-            if sp_row and sp_row[0]:
-                avg_c = int(round(sp_row[1] or 0))
-                max_c = int(sp_row[3] or 0)
+            sp_rows = cur.execute("SELECT hash, LENGTH(prompt) AS plen FROM system_prompts").fetchall()
+            if sp_rows:
+                lens = [int(r["plen"] or 0) for r in sp_rows]
+                for r in sp_rows:
+                    if r["hash"]:
+                        sp_tokens_by_hash[str(r["hash"])] = int(round(int(r["plen"] or 0) / 4))
+                avg_c = int(round(sum(lens) / len(lens)))
+                max_c = max(lens)
                 sp_stats = {
-                    "versions": int(sp_row[0]),
+                    "versions": len(lens),
                     "avgChars": avg_c,
-                    "minChars": int(sp_row[2] or 0),
+                    "minChars": min(lens),
                     "maxChars": max_c,
                     "estAvgTokens": int(round(avg_c / 4)),
                     "estMaxTokens": int(round(max_c / 4)),
@@ -212,11 +215,15 @@ def collect_hermes(
             pass
 
         # 1. Global Overview records & Task breakdown from session_model_usage (reconciled!)
+        smu_cols = {row[1] for row in cur.execute("PRAGMA table_info(session_model_usage)").fetchall()}
+        has_actual_cost = "actual_cost_usd" in smu_cols
         smu_rows = cur.execute(
-            """
+            f"""
             SELECT session_id, model, task, api_call_count,
                    input_tokens, output_tokens, cache_read_tokens, cache_write_tokens,
-                   reasoning_tokens, estimated_cost_usd, first_seen
+                   reasoning_tokens, estimated_cost_usd,
+                   {"actual_cost_usd" if has_actual_cost else "0.0 AS actual_cost_usd"},
+                   first_seen
             FROM session_model_usage
             """
         ).fetchall()
@@ -224,6 +231,7 @@ def collect_hermes(
         task_acc: dict[str, dict[str, Any]] = defaultdict(
             lambda: {"calls": 0, "cost": 0.0, "models": set(), "input": 0, "cacheHit": 0, "output": 0}
         )
+        smu_by_sess: dict[str, list[dict[str, Any]]] = defaultdict(list)
         total_smu_cost = 0.0
 
         for r in smu_rows:
@@ -241,16 +249,17 @@ def collect_hermes(
             ans = max(0, out_t - reas)
             calls = max(1, int(r["api_call_count"] or 1))
             if inp + cr + cw + out_t > 0:
-                # Add aggregated tokens once, then adjust calls count cleanly
                 add_call(month, model, "default", "Hermes", "api", "hermes:" + sid, inp, cr, cw, reas, ans, date_str)
                 if calls > 1:
-                    # add_call increments calls by 1; record extra calls on the same bucket
                     for _ in range(calls - 1):
                         add_call(month, model, "default", "Hermes", "api", "hermes:" + sid, 0, 0, 0, 0, 0, date_str)
                 total_overview_calls += calls
 
+            actual_c = float(r["actual_cost_usd"] or 0.0)
             p = prices.get(model)
-            if p:
+            if actual_c > 0:
+                c_val = actual_c
+            elif p:
                 c_val = (inp * p["input"] + cr * p["cache_read"] + cw * p["cache_write"] + (reas + ans) * p["output"]) / 1e6
             else:
                 c_val = float(r["estimated_cost_usd"] or 0.0)
@@ -264,6 +273,18 @@ def collect_hermes(
             ta["input"] += inp
             ta["cacheHit"] += cr
             ta["output"] += out_t
+
+            smu_by_sess[sid].append({
+                "model": model,
+                "task": t_key,
+                "calls": calls,
+                "input": inp,
+                "cacheHit": cr,
+                "cacheWrite": cw,
+                "reasoning": reas,
+                "answer": ans,
+                "cost": round(c_val, 6),
+            })
 
         # 2. Per-source, per-session & hourly Hermes audit
         src_acc: dict[str, dict[str, Any]] = defaultdict(
@@ -323,6 +344,7 @@ def collect_hermes(
             sa["answer"] += ans
             sa["cost"] += cost_val
 
+            hr_local: int | None = None
             if r["started_at"]:
                 try:
                     hr_local = datetime.fromtimestamp(float(r["started_at"])).hour
@@ -331,11 +353,20 @@ def collect_hermes(
                 except Exception:
                     pass
 
-            if api_c > 0 or cost_val > 0:
+            dur_sec = 0
+            try:
+                if r["started_at"] and r["ended_at"] and float(r["ended_at"]) > float(r["started_at"]):
+                    dur_sec = int(round(float(r["ended_at"]) - float(r["started_at"])))
+            except Exception:
+                dur_sec = 0
+
+            sp_tok = sp_tokens_by_hash.get(str(r["system_prompt_hash"] or ""), sp_stats["estAvgTokens"])
+
+            if api_c > 0 or cost_val > 0 or smu_by_sess.get(sid):
                 hr_rate = cr / (inp + cr) if (inp + cr) > 0 else 0.0
                 amp = api_c / turns if turns > 0 else float(api_c)
                 cpt = cost_val / turns if turns > 0 else cost_val
-                top_tools = [
+                sess_tools_all = [
                     {
                         "tool": tn,
                         "calls": tv["calls"],
@@ -344,8 +375,9 @@ def collect_hermes(
                         "errors": tv["errors"],
                         "errorRate": round(tv["errors"] / tv["calls"], 4) if tv["calls"] else 0.0,
                     }
-                    for tn, tv in sorted(tool_by_sess[sid].items(), key=lambda kv: -kv[1]["chars"])[:6]
+                    for tn, tv in sorted(tool_by_sess[sid].items(), key=lambda kv: -kv[1]["chars"])
                 ]
+                top_tools = sess_tools_all[:6]
                 # Downsample timeline to at most 24 points to keep JSON lean
                 raw_tl = timeline_by_sess[sid]
                 if len(raw_tl) > 24:
@@ -354,14 +386,31 @@ def collect_hermes(
                 else:
                     tl = raw_tl
 
-                title = (r["title"] or f"Sessão {sid[:8]}").strip()
+                title = (r["title"] or f"Session {sid[:8]}").strip()
+                usage_rows = smu_by_sess.get(sid) or [
+                    {
+                        "model": model,
+                        "task": "chat",
+                        "calls": max(1, api_c),
+                        "input": inp,
+                        "cacheHit": cr,
+                        "cacheWrite": cw,
+                        "reasoning": reas,
+                        "answer": ans,
+                        "cost": round(cost_val, 6),
+                    }
+                ]
                 hermes_sessions.append({
                     "id": sid,
                     "title": title,
                     "date": date_str,
+                    "month": month,
+                    "hour": hr_local if hr_local is not None else 12,
+                    "durationSec": dur_sec,
                     "source": src,
                     "endReason": r["end_reason"] or "unknown",
                     "model": model,
+                    "systemPromptTokens": sp_tok,
                     "userTurns": turns,
                     "apiCalls": api_c,
                     "toolCalls": tool_c,
@@ -369,9 +418,16 @@ def collect_hermes(
                     "cacheHitRate": round(hr_rate, 4),
                     "costPerTurn": round(cpt, 6),
                     "cost": round(cost_val, 6),
+                    "input": inp,
+                    "cacheHit": cr,
+                    "cacheWrite": cw,
+                    "reasoning": reas,
+                    "answer": ans,
                     "toolPayloadChars": payload_chars_by_sess[sid],
                     "compactions": comp_c,
                     "topTools": top_tools,
+                    "tools": sess_tools_all,
+                    "usageByModelTask": usage_rows,
                     "turnTimeline": tl,
                 })
                 sessions_global.append({

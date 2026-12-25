@@ -9,6 +9,7 @@ import type {
   TokenGoblinPayload,
 } from '../types/payload';
 import { LEVEL_FILTER_KEYS, collapseBy, extractCatalog, filterRecords, type PeriodContext } from '../core/metrics';
+import { computeHermesView, extractHermesCatalog, type HermesComputedView } from '../core/hermes-metrics';
 
 export const TAB_ORDER: TabId[] = ['overview', 'compare', 'sessions', 'hermes'];
 
@@ -39,7 +40,11 @@ export interface AppState {
   tSort: { key: string; dir: 1 | -1 };
   unit: 'cost' | 'tokens';
   search: string;
-  hermesSource: string;
+  hermesModels: Set<string>;
+  hermesPeriodPreset: PeriodPreset | null;
+  hermesPeriodMonths: Set<string>;
+  hermesSources: Set<string>;
+  hermesTasks: Set<string>;
   hermesMinAmp: number;
   hermesSessSort: 'cost' | 'amp' | 'cpt' | 'payload' | 'date';
   hermesToolSort: 'total' | 'avg' | 'err';
@@ -59,6 +64,14 @@ class Store {
   monthTotal: Record<string, number> = {};
   toolTotal: Record<string, number> = {};
   allModels: string[] = [];
+  hermesAllModels: string[] = [];
+  hermesModelTotal: Record<string, number> = {};
+  hermesAllMonths: string[] = [];
+  hermesAllYears: string[] = [];
+  hermesMonthTotal: Record<string, number> = {};
+  hermesAnchorDate: string | null = null;
+  hermesAllSources: string[] = [];
+  hermesAllTasks: string[] = [];
   apiAvailable = false;
   isDemo = false;
 
@@ -89,7 +102,11 @@ class Store {
     tSort: { key: 'total', dir: -1 },
     unit: 'cost',
     search: '',
-    hermesSource: 'all',
+    hermesModels: new Set(),
+    hermesPeriodPreset: 'all',
+    hermesPeriodMonths: new Set(),
+    hermesSources: new Set(),
+    hermesTasks: new Set(),
     hermesMinAmp: 0,
     hermesSessSort: 'cost',
     hermesToolSort: 'total',
@@ -99,6 +116,31 @@ class Store {
 
   periodCtx(): PeriodContext {
     return { allMonths: this.allMonths, anchorDate: this.anchorDate };
+  }
+
+  hermesPeriodCtx(): PeriodContext {
+    return { allMonths: this.hermesAllMonths, anchorDate: this.hermesAnchorDate };
+  }
+
+  hermesView(): HermesComputedView | null {
+    if (!this.payload?.hermes) return null;
+    return computeHermesView(
+      this.payload.hermes,
+      {
+        models: this.state.hermesModels,
+        periodPreset: this.state.hermesPeriodPreset,
+        periodMonths: this.state.hermesPeriodMonths,
+        sources: this.state.hermesSources,
+        tasks: this.state.hermesTasks,
+        minAmp: this.state.hermesMinAmp,
+      },
+      this.hermesPeriodCtx(),
+      {
+        allModels: this.hermesAllModels,
+        allSources: this.hermesAllSources,
+        allTasks: this.hermesAllTasks,
+      },
+    );
   }
 
   singleSelectedMonth(): string | null {
@@ -126,6 +168,32 @@ class Store {
     this.monthTotal = cat.monthTotal;
     this.toolTotal = cat.toolTotal;
     this.allModels = cat.allModels;
+
+    const hCat = extractHermesCatalog(payload.hermes);
+    this.hermesAllModels = hCat.allModels;
+    this.hermesModelTotal = hCat.modelTotal;
+    this.hermesAllMonths = hCat.allMonths;
+    this.hermesAllYears = hCat.allYears;
+    this.hermesMonthTotal = hCat.monthTotal;
+    this.hermesAnchorDate = hCat.anchorDate;
+    this.hermesAllSources = hCat.allSources;
+    this.hermesAllTasks = hCat.allTasks;
+
+    if (!preserveSelection) {
+      this.state.hermesModels = new Set(this.hermesAllModels);
+      this.state.hermesPeriodPreset = 'all';
+      this.state.hermesPeriodMonths = new Set(this.hermesAllMonths);
+      this.state.hermesSources = new Set(this.hermesAllSources);
+      this.state.hermesTasks = new Set(this.hermesAllTasks);
+    } else {
+      this.state.hermesModels = new Set([...this.state.hermesModels].filter(x => this.hermesAllModels.includes(x)));
+      if (this.state.hermesModels.size === 0) this.state.hermesModels = new Set(this.hermesAllModels);
+      this.state.hermesPeriodMonths = new Set([...this.state.hermesPeriodMonths].filter(x => this.hermesAllMonths.includes(x)));
+      this.state.hermesSources = new Set([...this.state.hermesSources].filter(x => this.hermesAllSources.includes(x)));
+      if (this.state.hermesSources.size === 0) this.state.hermesSources = new Set(this.hermesAllSources);
+      this.state.hermesTasks = new Set([...this.state.hermesTasks].filter(x => this.hermesAllTasks.includes(x)));
+      if (this.state.hermesTasks.size === 0) this.state.hermesTasks = new Set(this.hermesAllTasks);
+    }
 
     if (!preserveSelection || this.state.models.size === 0) {
       this.state.models = new Set(this.allModels);
@@ -216,7 +284,23 @@ class Store {
       if (this.state.billings.size < this.allBillings.length) {
         p.set('billing', [...this.state.billings].sort().join(',') || 'none');
       }
-      if (this.state.hermesSource !== 'all') p.set('hsrc', this.state.hermesSource);
+      if (this.state.hermesModels.size < this.hermesAllModels.length) {
+        p.set('hmod', [...this.state.hermesModels].sort().join(',') || 'none');
+      }
+      if (this.state.hermesPeriodPreset !== 'all') {
+        if (this.state.hermesPeriodPreset) p.set('hperiod', this.state.hermesPeriodPreset);
+        else {
+          const hms = [...this.state.hermesPeriodMonths].sort();
+          if (hms.length && hms.length < this.hermesAllMonths.length) p.set('hperiod', hms.join(','));
+          else if (hms.length === 0) p.set('hperiod', 'none');
+        }
+      }
+      if (this.state.hermesSources.size < this.hermesAllSources.length) {
+        p.set('hsrc', [...this.state.hermesSources].sort().join(',') || 'none');
+      }
+      if (this.state.hermesTasks.size < this.hermesAllTasks.length) {
+        p.set('htask', [...this.state.hermesTasks].sort().join(',') || 'none');
+      }
       if (this.state.hermesMinAmp > 0) p.set('hamp', String(this.state.hermesMinAmp));
       const q = p.toString();
       const next = `#${this.state.tab}${q ? '?' + q : ''}`;
@@ -239,7 +323,11 @@ class Store {
         this.state.tools = new Set(this.allTools);
         this.state.levels = new Set(LEVEL_FILTER_KEYS);
         this.state.billings = new Set(this.allBillings);
-        this.state.hermesSource = 'all';
+        this.state.hermesModels = new Set(this.hermesAllModels);
+        this.state.hermesPeriodPreset = 'all';
+        this.state.hermesPeriodMonths = new Set(this.hermesAllMonths);
+        this.state.hermesSources = new Set(this.hermesAllSources);
+        this.state.hermesTasks = new Set(this.hermesAllTasks);
         this.state.hermesMinAmp = 0;
       }
       return;
@@ -280,12 +368,37 @@ class Store {
       return picked.length ? new Set(picked) : new Set(universe);
     };
 
+    const applyHermesPeriodParam = (val: string | null) => {
+      if (!val || val === 'all') {
+        this.state.hermesPeriodPreset = 'all';
+        this.state.hermesPeriodMonths = new Set(this.hermesAllMonths);
+      } else if (val === 'ytd' || val === '30d' || val === '90d') {
+        this.state.hermesPeriodPreset = val;
+        this.state.hermesPeriodMonths = new Set(this.hermesAllMonths);
+      } else if (val === 'none') {
+        this.state.hermesPeriodPreset = null;
+        this.state.hermesPeriodMonths = new Set();
+      } else {
+        const items = val.split(',').filter(m => this.hermesAllMonths.includes(m));
+        if (items.length === this.hermesAllMonths.length) {
+          this.state.hermesPeriodPreset = 'all';
+          this.state.hermesPeriodMonths = new Set(this.hermesAllMonths);
+        } else if (items.length > 0) {
+          this.state.hermesPeriodPreset = null;
+          this.state.hermesPeriodMonths = new Set(items);
+        }
+      }
+    };
+
     if (resetMissing) {
       applyPeriodParam(p.get('period'));
       this.state.tools = applySetParam(p.get('harness') || p.get('tool'), this.allTools);
       this.state.levels = applySetParam(p.get('level'), LEVEL_FILTER_KEYS);
       this.state.billings = applySetParam(p.get('billing'), this.allBillings);
-      this.state.hermesSource = p.get('hsrc') || 'all';
+      this.state.hermesModels = applySetParam(p.get('hmod'), this.hermesAllModels);
+      applyHermesPeriodParam(p.get('hperiod'));
+      this.state.hermesSources = applySetParam(p.get('hsrc'), this.hermesAllSources);
+      this.state.hermesTasks = applySetParam(p.get('htask'), this.hermesAllTasks);
       this.state.hermesMinAmp = Number(p.get('hamp')) || 0;
     } else if (qPart) {
       if (p.has('period')) applyPeriodParam(p.get('period'));
@@ -294,7 +407,10 @@ class Store {
       }
       if (p.has('level')) this.state.levels = applySetParam(p.get('level'), LEVEL_FILTER_KEYS);
       if (p.has('billing')) this.state.billings = applySetParam(p.get('billing'), this.allBillings);
-      if (p.get('hsrc')) this.state.hermesSource = p.get('hsrc')!;
+      if (p.has('hmod')) this.state.hermesModels = applySetParam(p.get('hmod'), this.hermesAllModels);
+      if (p.has('hperiod')) applyHermesPeriodParam(p.get('hperiod'));
+      if (p.has('hsrc')) this.state.hermesSources = applySetParam(p.get('hsrc'), this.hermesAllSources);
+      if (p.has('htask')) this.state.hermesTasks = applySetParam(p.get('htask'), this.hermesAllTasks);
       if (p.get('hamp')) this.state.hermesMinAmp = Number(p.get('hamp')) || 0;
     }
   }

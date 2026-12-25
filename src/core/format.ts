@@ -72,10 +72,17 @@ const MONTH_NAMES: Record<'en' | 'pt-BR', Record<string, string>> = {
   },
 };
 
-export const PROVIDERS = ['OpenAI', 'Google', 'Anthropic', 'Other'] as const;
+export const PROVIDERS = ['OpenAI', 'Google', 'Anthropic', 'xAI', 'Meta', 'Other'] as const;
 
-export const providerOf = (m: string): string =>
-  m.startsWith('gpt') ? 'OpenAI' : m.startsWith('gemini') ? 'Google' : m.startsWith('claude') ? 'Anthropic' : 'Other';
+export const providerOf = (m: string): string => {
+  const low = m.toLowerCase();
+  if (low.startsWith('gpt') || low.startsWith('o1') || low.startsWith('o3') || low.startsWith('o4')) return 'OpenAI';
+  if (low.startsWith('gemini')) return 'Google';
+  if (low.startsWith('claude')) return 'Anthropic';
+  if (low.startsWith('grok')) return 'xAI';
+  if (low.startsWith('muse') || low.startsWith('llama')) return 'Meta';
+  return 'Other';
+};
 
 export const providerLabel = (p: string): string => (p === 'Other' ? t('common.other') : p);
 
@@ -94,6 +101,17 @@ export const fmtMonth = (ym: string): string => {
 export const fmtHour = (hour: number): string => {
   const hh = String(hour).padStart(2, '0');
   return getLocale() === 'pt-BR' ? `${hh}h` : `${hh}:00`;
+};
+
+export const fmtDuration = (sec: number): string => {
+  if (!sec || sec <= 0) return '—';
+  const s = Math.round(sec);
+  if (s < 60) return `${s}s`;
+  const m = Math.round(s / 60);
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  const rem = m % 60;
+  return rem ? `${h}h ${rem}m` : `${h}h`;
 };
 
 const nfCache = new Map<string, Intl.NumberFormat>();
