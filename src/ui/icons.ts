@@ -19,6 +19,7 @@ const SPRITE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" style="display:none"
   <symbol id="ic-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
   <symbol id="ic-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
   <symbol id="ic-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+  <symbol id="ic-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
   <symbol id="ic-logo-openai" viewBox="0 0 24 24"><path d="M12 2.5a4.5 4.5 0 0 1 4.24 3 4.5 4.5 0 0 1 3.76 6.7 4.5 4.5 0 0 1-1.9 6.2 4.5 4.5 0 0 1-6.1 3.1 4.5 4.5 0 0 1-4.24-3 4.5 4.5 0 0 1-3.76-6.7 4.5 4.5 0 0 1 1.9-6.2A4.5 4.5 0 0 1 12 2.5Z"/><circle cx="12" cy="12" r="2.8"/></symbol>
   <symbol id="ic-logo-google" viewBox="0 0 24 24"><path d="M20 12.2c0-.7-.1-1.3-.2-1.9H12v3.6h4.5a3.9 3.9 0 0 1-1.7 2.5v2.1h2.7c1.6-1.5 2.5-3.7 2.5-6.3Z" fill="currentColor" stroke="none"/><path d="M12 20.5a8.5 8.5 0 1 1 5.7-14.8l-2.3 2.2a5.2 5.2 0 1 0 1.4 6.2H12v-3.2h8.1" fill="none"/></symbol>
   <symbol id="ic-logo-anthropic" viewBox="0 0 24 24"><path d="M6.5 19 11 5h2l4.5 14"/><path d="M8.5 13.5h7"/></symbol>

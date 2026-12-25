@@ -27,11 +27,15 @@
 }
 .ds-topbar-controls { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
 
-/* Borderless Theme Toggle */
-#themeBtn { border: 0; background: transparent; box-shadow: none; color: var(--text-secondary); }
-#themeBtn:hover { background: var(--surface-hover); color: var(--accent); }
+/* Borderless Theme & Language Toggles */
+#themeBtn,
+#langBtn { border: 0; background: transparent; box-shadow: none; color: var(--text-secondary); }
+#themeBtn:hover,
+#langBtn:hover { background: var(--surface-hover); color: var(--accent); }
 #themeBtn .ds-icon { width: 17px; height: 17px; transition: transform var(--dur-slow) var(--ease-out); }
 #themeBtn:hover .ds-icon { transform: rotate(-16deg) scale(1.06); }
+#langBtn { gap: 5px; padding: 0 8px; font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.02em; }
+#langBtn .ds-icon { width: 14px; height: 14px; }
 
 /* Live Refresh Button */
 #refreshBtn.is-spinning .ds-icon { animation: tg-spin 0.8s linear infinite; }

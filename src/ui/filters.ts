@@ -1,4 +1,5 @@
-import { PROVIDERS, esc, fmtMonth, labelSource, providerLogo, providerOf, usd } from '../core/format';
+import { PROVIDERS, esc, fmtMonth, labelSource, providerLabel, providerLogo, providerOf, usd } from '../core/format';
+import { t } from '../i18n';
 import { store } from '../state/store';
 import { attachDragToDismiss } from './drag-sheet';
 import { showToast } from './toast';
@@ -46,15 +47,15 @@ export function renderPicker(): void {
       const allOn = ms.every(m => store.state.models.has(m));
       const someOn = ms.some(m => store.state.models.has(m));
       return `<div class="pop-group">
-        <label class="ds-check pop-row is-head"><input type="checkbox" data-prov="${p}" ${allOn ? 'checked' : ''} ${!allOn && someOn ? 'data-indet="1"' : ''}/>${providerLogo(p)}<span class="grow">${p}</span></label>
+        <label class="ds-check pop-row is-head"><input type="checkbox" data-prov="${p}" ${allOn ? 'checked' : ''} ${!allOn && someOn ? 'data-indet="1"' : ''}/>${providerLogo(p)}<span class="grow">${esc(providerLabel(p))}</span></label>
         ${ms
           .map(
             m =>
-              `<label class="ds-check pop-row"><input type="checkbox" data-model="${esc(m)}" ${store.state.models.has(m) ? 'checked' : ''}/><span class="grow">${esc(m)}</span><span class="ds-mono" style="font-size:11px;color:var(--text-muted)">${store.modelTotal[m] ? usd(store.modelTotal[m]) : 'grátis'}</span></label>`,
+              `<label class="ds-check pop-row"><input type="checkbox" data-model="${esc(m)}" ${store.state.models.has(m) ? 'checked' : ''}/><span class="grow">${esc(m)}</span><span class="ds-mono" style="font-size:11px;color:var(--text-muted)">${store.modelTotal[m] ? usd(store.modelTotal[m]) : t('common.free')}</span></label>`,
           )
           .join('')}
       </div>`;
-    }).join('') || '<div class="empty-msg">Nenhum modelo encontrado.</div>';
+    }).join('') || `<div class="empty-msg">${esc(t('sidebar.noModelFound'))}</div>`;
   list.querySelectorAll<HTMLInputElement>('[data-indet]').forEach(i => {
     i.indeterminate = true;
   });
@@ -91,9 +92,11 @@ export function populateFilterOptions(): void {
   if (ps) {
     const last3 = store.allMonths.slice(-3);
     const last3Lbl =
-      last3.length >= 2 ? `Últimos 3 meses (${fmtMonth(last3[0])}–${fmtMonth(last3[last3.length - 1])})` : 'Últimos 3 meses';
+      last3.length >= 2
+        ? t('sidebar.last3MonthsRange', { start: fmtMonth(last3[0]), end: fmtMonth(last3[last3.length - 1]) })
+        : t('sidebar.last3Months');
     const opts = [
-      { v: 'all', l: 'Todos' },
+      { v: 'all', l: t('common.all') },
       { v: 'last3', l: last3Lbl },
       ...store.allMonths.map(m => ({ v: m, l: fmtMonth(m) })),
     ];
@@ -106,7 +109,7 @@ export function populateFilterOptions(): void {
     if (store.state.tool !== 'all' && !tools.includes(store.state.tool)) {
       store.state.tool = 'all';
     }
-    ts.innerHTML = [{ v: 'all', l: 'Todas' }, ...tools.map(t => ({ v: t, l: t }))]
+    ts.innerHTML = [{ v: 'all', l: t('common.allFem') }, ...tools.map(tool => ({ v: tool, l: tool }))]
       .map(o => `<option value="${esc(o.v)}">${esc(o.l)}</option>`)
       .join('');
   }
@@ -114,7 +117,7 @@ export function populateFilterOptions(): void {
   const hs = document.getElementById('hermesSourceSelect') as HTMLSelectElement | null;
   if (hs) {
     const sources = (store.payload.hermes?.sources || []).map(s => s.source);
-    hs.innerHTML = [{ v: 'all', l: 'Todas' }, ...sources.map(s => ({ v: s, l: labelSource(s) }))]
+    hs.innerHTML = [{ v: 'all', l: t('common.allFem') }, ...sources.map(s => ({ v: s, l: labelSource(s) }))]
       .map(o => `<option value="${esc(o.v)}">${esc(o.l)}</option>`)
       .join('');
   }
@@ -147,8 +150,8 @@ export function resetFiltersWithUndo(scope: 'global' | 'hermes', onUpdate: () =>
     s.hermesToolSort = 'total';
     store.syncUrlHash();
     onUpdate();
-    showToast('Filtros do Hermes limpos', {
-      actionLabel: 'Desfazer',
+    showToast(t('toast.hermesFiltersCleared'), {
+      actionLabel: t('common.undo'),
       durationMs: 4200,
       onAction: () => {
         s.hermesSource = snap.hermesSource;
@@ -157,7 +160,7 @@ export function resetFiltersWithUndo(scope: 'global' | 'hermes', onUpdate: () =>
         s.hermesToolSort = snap.hermesToolSort;
         store.syncUrlHash();
         onUpdate();
-        showToast('Filtros restaurados');
+        showToast(t('toast.filtersRestored'));
       },
     });
     return true;
@@ -181,8 +184,8 @@ export function resetFiltersWithUndo(scope: 'global' | 'hermes', onUpdate: () =>
   renderPicker();
   store.syncUrlHash();
   onUpdate();
-  showToast('Filtros limpos', {
-    actionLabel: 'Desfazer',
+  showToast(t('toast.filtersCleared'), {
+    actionLabel: t('common.undo'),
     durationMs: 4200,
     onAction: () => {
       s.models = new Set(snap.models);
@@ -193,33 +196,40 @@ export function resetFiltersWithUndo(scope: 'global' | 'hermes', onUpdate: () =>
       renderPicker();
       store.syncUrlHash();
       onUpdate();
-      showToast('Filtros restaurados');
+      showToast(t('toast.filtersRestored'));
     },
   });
   return true;
 }
 
-const LEVEL_LABELS: Record<string, string> = {
-  low: 'Low',
-  medium: 'Medium',
-  high: 'High',
-  xhigh: 'XHigh',
-  other: 'Padrão / outros',
-};
-const BILLING_LABELS: Record<string, string> = {
-  api: 'API direta',
-  subscription: 'Assinatura',
-};
-const SESS_SORT_LABELS: Record<string, string> = {
-  amp: 'Maior amplificação',
-  cpt: 'Maior US$/turno',
-  payload: 'Maior payload',
-  date: 'Mais recente',
-};
-const TOOL_SORT_LABELS: Record<string, string> = {
-  avg: 'Média / chamada',
-  err: 'Maior taxa de erro',
-};
+function levelFilterLabel(level: string): string {
+  if (level === 'low') return 'Low';
+  if (level === 'medium') return 'Medium';
+  if (level === 'high') return 'High';
+  if (level === 'xhigh') return 'XHigh';
+  if (level === 'other') return t('sidebar.reasoningOther');
+  return level;
+}
+
+function billingFilterLabel(billing: string): string {
+  if (billing === 'api') return t('sidebar.billingApi');
+  if (billing === 'subscription') return t('sidebar.billingSub');
+  return billing;
+}
+
+function sessSortLabel(sort: string): string {
+  if (sort === 'amp') return t('sidebar.sortAmp');
+  if (sort === 'cpt') return t('sidebar.sortCpt');
+  if (sort === 'payload') return t('sidebar.sortPayload');
+  if (sort === 'date') return t('sidebar.sortDate');
+  return sort;
+}
+
+function toolSortLabel(sort: string): string {
+  if (sort === 'avg') return t('sidebar.toolSortAvg');
+  if (sort === 'err') return t('sidebar.toolSortErr');
+  return sort;
+}
 
 export function renderActiveChips(): void {
   const bar = document.getElementById('activeChipsBar');
@@ -229,27 +239,27 @@ export function renderActiveChips(): void {
   const chips: { key: string; k: string; v: string }[] = [];
 
   if (isHermes) {
-    if (s.hermesSource !== 'all') chips.push({ key: 'hermesSource', k: 'Origem', v: labelSource(s.hermesSource) });
-    if (s.hermesMinAmp > 0) chips.push({ key: 'hermesMinAmp', k: 'Amplif.', v: `≥ ${s.hermesMinAmp}×` });
-    if (s.hermesSessSort !== 'cost') chips.push({ key: 'hermesSessSort', k: 'Sessões', v: SESS_SORT_LABELS[s.hermesSessSort] || s.hermesSessSort });
-    if (s.hermesToolSort !== 'total') chips.push({ key: 'hermesToolSort', k: 'Tools', v: TOOL_SORT_LABELS[s.hermesToolSort] || s.hermesToolSort });
+    if (s.hermesSource !== 'all') chips.push({ key: 'hermesSource', k: t('sidebar.chipSource'), v: labelSource(s.hermesSource) });
+    if (s.hermesMinAmp > 0) chips.push({ key: 'hermesMinAmp', k: t('sidebar.chipAmp'), v: `≥ ${s.hermesMinAmp}×` });
+    if (s.hermesSessSort !== 'cost') chips.push({ key: 'hermesSessSort', k: t('sidebar.chipSessions'), v: sessSortLabel(s.hermesSessSort) });
+    if (s.hermesToolSort !== 'total') chips.push({ key: 'hermesToolSort', k: t('sidebar.chipTools'), v: toolSortLabel(s.hermesToolSort) });
   } else {
     const selectedModels = store.allModels.filter(m => s.models.has(m));
     if (selectedModels.length !== store.allModels.length) {
       const lbl =
         selectedModels.length === 0
-          ? 'Nenhum'
+          ? t('common.none')
           : selectedModels.length === 1
             ? selectedModels[0]
-            : `${selectedModels.length} de ${store.allModels.length}`;
-      chips.push({ key: 'models', k: 'Modelos', v: lbl });
+            : t('sidebar.nOfTotal', { n: selectedModels.length, total: store.allModels.length });
+      chips.push({ key: 'models', k: t('sidebar.chipModels'), v: lbl });
     }
     if (s.period !== 'all') {
-      chips.push({ key: 'period', k: 'Período', v: s.period === 'last3' ? 'Últimos 3 meses' : fmtMonth(s.period) });
+      chips.push({ key: 'period', k: t('sidebar.chipPeriod'), v: s.period === 'last3' ? t('sidebar.last3Months') : fmtMonth(s.period) });
     }
-    if (s.tool !== 'all') chips.push({ key: 'tool', k: 'Ferramenta', v: s.tool });
-    if (s.level !== 'all') chips.push({ key: 'level', k: 'Raciocínio', v: LEVEL_LABELS[s.level] || s.level });
-    if (s.billing !== 'all') chips.push({ key: 'billing', k: 'Cobrança', v: BILLING_LABELS[s.billing] || s.billing });
+    if (s.tool !== 'all') chips.push({ key: 'tool', k: t('sidebar.chipTool'), v: s.tool });
+    if (s.level !== 'all') chips.push({ key: 'level', k: t('sidebar.chipReasoning'), v: levelFilterLabel(s.level) });
+    if (s.billing !== 'all') chips.push({ key: 'billing', k: t('sidebar.chipBilling'), v: billingFilterLabel(s.billing) });
   }
 
   if (!chips.length) {
@@ -265,14 +275,14 @@ export function renderActiveChips(): void {
         c => `<span class="filter-chip">
           <span class="filter-chip-k">${esc(c.k)}:</span>
           <span class="filter-chip-v">${esc(c.v)}</span>
-          <button class="filter-chip-x" type="button" data-remove-chip="${esc(c.key)}" aria-label="Remover filtro ${esc(c.k)}">
+          <button class="filter-chip-x" type="button" data-remove-chip="${esc(c.key)}" aria-label="${esc(t('sidebar.removeFilterAria', { label: c.k }))}">
             <svg class="ds-icon" style="width:11px;height:11px" aria-hidden="true"><use href="#ic-x"/></svg>
           </button>
         </span>`,
       )
       .join('') +
     (chips.length > 1
-      ? `<button class="chips-clear-btn" type="button" data-clear-filters="1">Limpar tudo</button>`
+      ? `<button class="chips-clear-btn" type="button" data-clear-filters="1">${esc(t('common.clearAll'))}</button>`
       : '');
 }
 
@@ -285,12 +295,17 @@ export function renderFilterMeta(): void {
   if (hf) hf.hidden = !isHermes;
 
   const sheetTitle = document.getElementById('sheetTitleMob');
-  if (sheetTitle) sheetTitle.textContent = isHermes ? 'Filtros (Hermes)' : 'Filtros';
+  if (sheetTitle) sheetTitle.textContent = isHermes ? t('sidebar.filtersHermes') : t('sidebar.filters');
 
   const n = store.allModels.filter(m => s.models.has(m)).length;
   const pLbl = document.getElementById('pickerLabel');
   if (pLbl) {
-    pLbl.textContent = n === store.allModels.length ? 'Todos os modelos' : n === 0 ? 'Nenhum modelo' : `${n} de ${store.allModels.length} modelos`;
+    pLbl.textContent =
+      n === store.allModels.length
+        ? t('sidebar.allModels')
+        : n === 0
+          ? t('sidebar.noModel')
+          : t('sidebar.nOfModels', { n, total: store.allModels.length });
   }
 
   (document.getElementById('periodSelect') as HTMLSelectElement).value = s.period;

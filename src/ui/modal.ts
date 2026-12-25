@@ -1,20 +1,23 @@
 import {
   CATS,
-  LEVELS,
   esc,
   ic,
   int,
   labelEndReason,
+  labelNote,
   labelSource,
   levelHTML,
+  levelLabel,
   nf,
   pct,
+  providerLabel,
   providerLogo,
   segs,
   tok,
   usd,
   usd2,
 } from '../core/format';
+import { t } from '../i18n';
 import { store } from '../state/store';
 import type { HermesSessionDetail, SessionItem } from '../types/payload';
 import { attachDragToDismiss } from './drag-sheet';
@@ -70,7 +73,7 @@ async function copyMarkdownSummary(text: string): Promise<void> {
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
-      showToast('Resumo copiado');
+      showToast(t('modal.copiedSummary'));
       return;
     }
   } catch {
@@ -85,9 +88,9 @@ async function copyMarkdownSummary(text: string): Promise<void> {
     ta.select();
     document.execCommand('copy');
     ta.remove();
-    showToast('Resumo copiado');
+    showToast(t('modal.copiedSummary'));
   } catch {
-    showToast('Não foi possível copiar');
+    showToast(t('modal.copyFailed'));
   }
 }
 
@@ -147,33 +150,34 @@ export function openModelDetail(id: string, navIds?: string[]): void {
 
   document.getElementById('dTitle')!.innerHTML = `${providerLogo(r.provider, 'prov-logo')}<span>${esc(r.model)}</span>`;
   document.getElementById('dSub')!.innerHTML =
-    `${levelHTML(r.level)}<span>${esc(r.tools.join(' + '))}</span><span>${esc(r.provider)}</span><span>${int(r.calls)} cham.</span><span>${int(r.sessions)} sessões</span>`;
+    `${levelHTML(r.level)}<span>${esc(r.tools.join(' + '))}</span><span>${esc(providerLabel(r.provider))}</span><span>${int(r.calls)} ${esc(t('common.callsShort'))}</span><span>${int(r.sessions)} ${esc(t('common.sessions'))}</span>`;
 
   const visibleCats = CATS.filter(c => c.key !== 'cacheWrite' || r.tokens.cacheWrite > 0 || r.cost.cacheWrite > 0);
+  const noteText = labelNote(r.note);
   document.getElementById('dBody')!.innerHTML = `
     <div class="d-top-grid">
       <div class="d-hero-card">
-        <span class="d-hero-label">Gasto na seleção</span>
+        <span class="d-hero-label">${esc(t('modal.spendInSelection'))}</span>
         <div class="d-hero-val">${usd(r.cost.total, 2)}</div>
-        <div class="d-hero-meta">${rank ? `${rank}º de ${scope.length} (${pct(scopeTotal ? r.cost.total / scopeTotal : 0, 1)} do total)` : 'Modelo gratuito'}<br>Economia do cache: <b class="ds-mono">${usd(r.savings, 2)}</b></div>
+        <div class="d-hero-meta">${rank ? esc(t('modal.rankOfScope', { rank, total: scope.length, pct: pct(scopeTotal ? r.cost.total / scopeTotal : 0, 1) })) : esc(t('modal.freeModel'))}<br>${esc(t('modal.cacheSavingsLabel'))} <b class="ds-mono">${usd(r.savings, 2)}</b></div>
       </div>
       <div class="d-stat-grid">
-        <div class="d-stat"><div class="d-stat-k">Custo / 1M tok</div><div class="d-stat-v">${usd2(per1m)}</div></div>
-        <div class="d-stat"><div class="d-stat-k">Por chamada</div><div class="d-stat-v">${usd2(r.cost.total / r.calls)}</div></div>
-        <div class="d-stat"><div class="d-stat-k">Por sessão</div><div class="d-stat-v">${r.sessions ? usd2(r.cost.total / r.sessions) : '—'}</div></div>
-        <div class="d-stat"><div class="d-stat-k">Cache hit</div><div class="d-stat-v">${pct(hr, 1)}</div></div>
+        <div class="d-stat"><div class="d-stat-k">${esc(t('modal.statPer1m'))}</div><div class="d-stat-v">${usd2(per1m)}</div></div>
+        <div class="d-stat"><div class="d-stat-k">${esc(t('modal.statPerCall'))}</div><div class="d-stat-v">${usd2(r.cost.total / r.calls)}</div></div>
+        <div class="d-stat"><div class="d-stat-k">${esc(t('modal.statPerSess'))}</div><div class="d-stat-v">${r.sessions ? usd2(r.cost.total / r.sessions) : '—'}</div></div>
+        <div class="d-stat"><div class="d-stat-k">${esc(t('modal.statCacheHit'))}</div><div class="d-stat-v">${pct(hr, 1)}</div></div>
       </div>
     </div>
     <div class="d-sec">
-      <h4>Composição (custo e tokens)</h4>
-      <div class="anat-row" style="grid-template-columns:52px 1fr;margin-bottom:8px"><span class="anat-label">Custo</span><div class="stack">${segs(CATS.map(c => r.cost[c.key]), r.cost.total, 0.1)}</div></div>
-      <div class="anat-row" style="grid-template-columns:52px 1fr"><span class="anat-label">Tokens</span><div class="stack stack--thin">${segs(CATS.map(c => r.tokens[c.key]), r.tokens.total, 0.12)}</div></div>
+      <h4>${esc(t('modal.compositionTitle'))}</h4>
+      <div class="anat-row" style="grid-template-columns:52px 1fr;margin-bottom:8px"><span class="anat-label">${esc(t('common.cost'))}</span><div class="stack">${segs(CATS.map(c => r.cost[c.key]), r.cost.total, 0.1)}</div></div>
+      <div class="anat-row" style="grid-template-columns:52px 1fr"><span class="anat-label">${esc(t('common.tokens'))}</span><div class="stack stack--thin">${segs(CATS.map(c => r.tokens[c.key]), r.tokens.total, 0.12)}</div></div>
     </div>
     <div class="d-sec">
-      <h4>Detalhamento por categoria</h4>
+      <h4>${esc(t('modal.catBreakdownTitle'))}</h4>
       <div class="ds-table-wrap">
         <table class="ds-table">
-          <thead><tr><th>Categoria</th><th class="is-num">Tokens</th><th class="is-num">US$/1M</th><th class="is-num">Custo</th><th class="is-num">%</th></tr></thead>
+          <thead><tr><th>${esc(t('modal.colCategory'))}</th><th class="is-num">${esc(t('common.tokens'))}</th><th class="is-num">${esc(t('common.currencyPer1m'))}</th><th class="is-num">${esc(t('common.cost'))}</th><th class="is-num">%</th></tr></thead>
           <tbody>${visibleCats
             .map(
               c =>
@@ -183,22 +187,22 @@ export function openModelDetail(id: string, navIds?: string[]): void {
         </table>
       </div>
     </div>
-    ${r.note ? `<div class="d-note">${esc(r.note)}</div>` : ''}`;
+    ${noteText ? `<div class="d-note">${esc(noteText)}</div>` : ''}`;
 
   const summaryMd = [
-    `**${r.model}** (${LEVELS[r.level]?.label || r.level}, ${r.tools.join(' + ')})`,
-    `- Gasto: ${usd(r.cost.total, 2)} (${usd2(per1m)}/1M, ${int(r.calls)} chamadas, ${int(r.sessions)} sessões)`,
-    `- Tokens: ${tok(r.tokens.total)} (cache hit ${pct(hr, 1)}, economia ${usd(r.savings, 2)})`,
-    `- Categorias: ${visibleCats.map(c => `${c.label} ${usd(r.cost[c.key], 2)}`).join(', ')}`,
+    `**${r.model}** (${levelLabel(r.level)}, ${r.tools.join(' + ')})`,
+    t('modal.mdSpend', { total: usd(r.cost.total, 2), per1m: usd2(per1m), calls: int(r.calls), sessions: int(r.sessions) }),
+    t('modal.mdTokens', { total: tok(r.tokens.total), hit: pct(hr, 1), savings: usd(r.savings, 2) }),
+    t('modal.mdCategories', { list: visibleCats.map(c => `${c.label} ${usd(r.cost[c.key], 2)}`).join(', ') }),
   ].join('\n');
 
   const foot = document.getElementById('dFoot')!;
   const canSim = r.cost.total > 0 && id.startsWith('var:');
   foot.hidden = false;
-  foot.innerHTML = `<span class="d-foot-meta"><span>Output em reasoning: <b class="ds-mono">${outTok ? pct(r.tokens.reasoning / outTok, 1) : '0%'}</b></span></span>
+  foot.innerHTML = `<span class="d-foot-meta"><span>${esc(t('modal.outputInReasoning'))} <b class="ds-mono">${outTok ? pct(r.tokens.reasoning / outTok, 1) : '0%'}</b></span></span>
     <div class="modal-foot-actions">
-      <button class="ds-btn ds-btn--secondary ds-btn--sm" id="dCopyBtn" type="button">${ic('copy')} Copiar resumo</button>
-      ${canSim ? `<button class="ds-btn ds-btn--primary ds-btn--sm" data-simulate="${esc(id)}" type="button">Simular este modelo ${ic('arrow-right')}</button>` : ''}
+      <button class="ds-btn ds-btn--secondary ds-btn--sm" id="dCopyBtn" type="button">${ic('copy')} ${esc(t('modal.copySummary'))}</button>
+      ${canSim ? `<button class="ds-btn ds-btn--primary ds-btn--sm" data-simulate="${esc(id)}" type="button">${esc(t('modal.simulateModel'))} ${ic('arrow-right')}</button>` : ''}
     </div>`;
   document.getElementById('dCopyBtn')?.addEventListener('click', () => copyMarkdownSummary(summaryMd));
   showModal();
@@ -219,19 +223,19 @@ export function openSessionDetail(s: SessionItem, list?: SessionItem[]): void {
 
   document.getElementById('dTitle')!.textContent = s.title;
   document.getElementById('dSub')!.innerHTML =
-    `<span>${esc(s.tool)}</span><span>${esc(s.date)}</span><span>${esc(s.model)} (${LEVELS[s.level]?.label || s.level})</span>`;
+    `<span>${esc(s.tool)}</span><span>${esc(s.date)}</span><span>${esc(s.model)} (${esc(levelLabel(s.level))})</span>`;
 
   document.getElementById('dBody')!.innerHTML = `
     <div class="d-stat-grid d-stat-grid--4">
-      <div class="d-stat"><div class="d-stat-k">Custo total</div><div class="d-stat-v">${usd(s.cost, 2)}</div></div>
-      <div class="d-stat"><div class="d-stat-k">Chamadas</div><div class="d-stat-v">${int(s.calls)}</div></div>
-      <div class="d-stat"><div class="d-stat-k">Pico prompt</div><div class="d-stat-v">${tok(s.maxPrompt)}</div></div>
-      <div class="d-stat"><div class="d-stat-k">Cache hit</div><div class="d-stat-v">${pct(hr, 1)}</div></div>
+      <div class="d-stat"><div class="d-stat-k">${esc(t('modal.totalCost'))}</div><div class="d-stat-v">${usd(s.cost, 2)}</div></div>
+      <div class="d-stat"><div class="d-stat-k">${esc(t('sessions.colCalls'))}</div><div class="d-stat-v">${int(s.calls)}</div></div>
+      <div class="d-stat"><div class="d-stat-k">${esc(t('sessions.colPeakPrompt'))}</div><div class="d-stat-v">${tok(s.maxPrompt)}</div></div>
+      <div class="d-stat"><div class="d-stat-k">${esc(t('modal.statCacheHit'))}</div><div class="d-stat-v">${pct(hr, 1)}</div></div>
     </div>
     <div class="d-sec">
-      <h4>Tokens da sessão (${tok(s.tokens)} no total, ${usd2(per1m)}/1M)</h4>
+      <h4>${esc(t('modal.sessionTokens', { total: tok(s.tokens), per1m: usd2(per1m) }))}</h4>
       <div class="d-stat-grid">
-        <div class="d-stat"><div class="d-stat-k">Input novo</div><div class="d-stat-v">${tok(s.input)}</div></div>
+        <div class="d-stat"><div class="d-stat-k">${esc(t('modal.newInput'))}</div><div class="d-stat-v">${tok(s.input)}</div></div>
         <div class="d-stat"><div class="d-stat-k">Cache hit</div><div class="d-stat-v">${tok(s.cacheHit)}</div></div>
         <div class="d-stat"><div class="d-stat-k">Reasoning</div><div class="d-stat-v">${tok(s.reasoning)}</div></div>
         <div class="d-stat"><div class="d-stat-k">Answer</div><div class="d-stat-v">${tok(s.answer)}</div></div>
@@ -240,7 +244,7 @@ export function openSessionDetail(s: SessionItem, list?: SessionItem[]): void {
 
   const foot = document.getElementById('dFoot')!;
   foot.hidden = false;
-  foot.innerHTML = `<span class="d-foot-meta"><span>Cobrança: <b>${s.billing === 'api' ? 'API direta' : 'Assinatura'}</b></span></span><button class="ds-btn ds-btn--secondary ds-btn--sm" id="dFootClose" type="button">Fechar</button>`;
+  foot.innerHTML = `<span class="d-foot-meta"><span>${esc(t('modal.billingLabel'))} <b>${esc(s.billing === 'api' ? t('sidebar.billingApi') : t('sidebar.billingSub'))}</b></span></span><button class="ds-btn ds-btn--secondary ds-btn--sm" id="dFootClose" type="button">${esc(t('common.close'))}</button>`;
   document.getElementById('dFootClose')?.addEventListener('click', closeDetail);
   showModal();
 }
@@ -257,7 +261,7 @@ export function openHermesSessionDetail(s: HermesSessionDetail, list?: HermesSes
   }
 
   const tl = s.turnTimeline || [];
-  let chartHTML = '<div class="empty-msg" style="padding:16px">Sem linha do tempo de turnos nesta sessão.</div>';
+  let chartHTML = `<div class="empty-msg" style="padding:16px">${esc(t('modal.noTurnTimeline'))}</div>`;
   let coords: { x: number; y: number; turn: number; estTokens: number }[] = [];
 
   if (tl.length >= 1) {
@@ -291,7 +295,7 @@ export function openHermesSessionDetail(s: HermesSessionDetail, list?: HermesSes
       .join('');
 
     chartHTML = `<div class="snowball-box">
-      <svg class="snowball-svg" id="snowballSvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Crescimento de contexto por turno">
+      <svg class="snowball-svg" id="snowballSvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('modal.ctxGrowthAria'))}">
         <line x1="${ml}" y1="${mt}" x2="${W - mr}" y2="${mt}" stroke="var(--border-subtle)"/>
         <line x1="${ml}" y1="${(mt + H - mb) / 2}" x2="${W - mr}" y2="${(mt + H - mb) / 2}" stroke="var(--border-subtle)"/>
         <line x1="${ml}" y1="${H - mb}" x2="${W - mr}" y2="${H - mb}" stroke="var(--border)"/>
@@ -320,36 +324,36 @@ export function openHermesSessionDetail(s: HermesSessionDetail, list?: HermesSes
 
   document.getElementById('dTitle')!.textContent = s.title;
   document.getElementById('dSub')!.innerHTML =
-    `<span>${esc(labelSource(s.source))}</span><span>${esc(s.date)}</span><span>${int(s.userTurns)} turnos</span><span>${int(s.apiCalls)} chamadas</span><span>${esc(labelEndReason(s.endReason))}</span>`;
+    `<span>${esc(labelSource(s.source))}</span><span>${esc(s.date)}</span><span>${int(s.userTurns)} ${esc(t('common.turns'))}</span><span>${int(s.apiCalls)} ${esc(t('common.calls'))}</span><span>${esc(labelEndReason(s.endReason))}</span>`;
 
   document.getElementById('dBody')!.innerHTML = `
     <div class="d-stat-grid d-stat-grid--4">
-      <div class="d-stat"><div class="d-stat-k">Custo total</div><div class="d-stat-v">${usd(s.cost, 2)}</div></div>
-      <div class="d-stat"><div class="d-stat-k">Amplificação</div><div class="d-stat-v">${ampHTML}</div></div>
-      <div class="d-stat"><div class="d-stat-k">Volume tools</div><div class="d-stat-v">~${tok(Math.round(s.toolPayloadChars / 4))} tok</div></div>
-      <div class="d-stat"><div class="d-stat-k">Compactações</div><div class="d-stat-v">${int(s.compactions)}</div></div>
+      <div class="d-stat"><div class="d-stat-k">${esc(t('modal.totalCost'))}</div><div class="d-stat-v">${usd(s.cost, 2)}</div></div>
+      <div class="d-stat"><div class="d-stat-k">${esc(t('hermes.colAmp'))}</div><div class="d-stat-v">${ampHTML}</div></div>
+      <div class="d-stat"><div class="d-stat-k">${esc(t('modal.toolVolume'))}</div><div class="d-stat-v">~${tok(Math.round(s.toolPayloadChars / 4))} tok</div></div>
+      <div class="d-stat"><div class="d-stat-k">${esc(t('hermes.compactions', { count: '' }).replace(': ', ''))}</div><div class="d-stat-v">${int(s.compactions)}</div></div>
     </div>
     <div class="d-sec">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-        <h4 style="margin:0">Crescimento de contexto por turno (tokens estimados)</h4>
-        ${tl.length ? `<span class="scrub-readout" id="snowballReadout">${tl.length} turnos</span>` : ''}
+        <h4 style="margin:0">${esc(t('modal.ctxGrowthTitle'))}</h4>
+        ${tl.length ? `<span class="scrub-readout" id="snowballReadout">${esc(t('modal.turnsCount', { count: tl.length }))}</span>` : ''}
       </div>
       ${chartHTML}
     </div>
     <div class="d-sec">
-      <h4>Ferramentas que mais inflaram esta sessão</h4>
+      <h4>${esc(t('modal.topInflatingTools'))}</h4>
       ${
         s.topTools.length
           ? `<div class="ds-table-wrap"><table class="ds-table raiox-tools-tbl">
-              <thead><tr><th>Ferramenta</th><th class="is-num">Cham.</th><th class="is-num">Erros</th><th class="is-num">Volume</th><th class="is-num">Pico</th></tr></thead>
+              <thead><tr><th>${esc(t('sessions.colTool'))}</th><th class="is-num">${esc(t('sessions.colCallsShort'))}</th><th class="is-num">${esc(t('modal.colErrors'))}</th><th class="is-num">${esc(t('modal.colVolume'))}</th><th class="is-num">${esc(t('modal.colPeak'))}</th></tr></thead>
               <tbody>${s.topTools
                 .map(
-                  t =>
-                    `<tr><td class="ds-mono"><b>${esc(t.tool)}</b></td><td class="is-num">${int(t.calls)}</td><td class="is-num">${t.errors ? `<span class="ds-badge ${t.errorRate >= 0.15 ? 'ds-badge--crit' : 'ds-badge--warn'} ds-mono">${pct(t.errorRate)}</span>` : '<span style="color:var(--text-muted)">0%</span>'}</td><td class="is-num">~${tok(Math.round(t.chars / 4))} tok</td><td class="is-num">${tok(t.maxChars)} ch</td></tr>`,
+                  tool =>
+                    `<tr><td class="ds-mono"><b>${esc(tool.tool)}</b></td><td class="is-num">${int(tool.calls)}</td><td class="is-num">${tool.errors ? `<span class="ds-badge ${tool.errorRate >= 0.15 ? 'ds-badge--crit' : 'ds-badge--warn'} ds-mono">${pct(tool.errorRate)}</span>` : '<span style="color:var(--text-muted)">0%</span>'}</td><td class="is-num">~${tok(Math.round(tool.chars / 4))} tok</td><td class="is-num">${tok(tool.maxChars)} ch</td></tr>`,
                 )
                 .join('')}</tbody>
             </table></div>`
-          : '<div class="empty-msg" style="padding:16px">Nenhuma ferramenta chamada nesta sessão.</div>'
+          : `<div class="empty-msg" style="padding:16px">${esc(t('modal.noToolsInSession'))}</div>`
       }
     </div>`;
 
@@ -364,7 +368,7 @@ export function openHermesSessionDetail(s: HermesSessionDetail, list?: HermesSes
   const sbCursor = document.getElementById('sbCursor');
   const sbDot = document.getElementById('sbDot');
   if (sbSvg && sbReadout && coords.length) {
-    const defaultLbl = `${coords.length} turnos`;
+    const defaultLbl = t('modal.turnsCount', { count: coords.length });
     attachScrubber(
       sbSvg,
       '.sb-hit',
@@ -393,20 +397,20 @@ export function openHermesSessionDetail(s: HermesSessionDetail, list?: HermesSes
     );
   }
 
-  const topToolsStr = s.topTools.slice(0, 3).map(t => `${t.tool} (~${tok(Math.round(t.chars / 4))} tok)`).join(', ');
+  const topToolsStr = s.topTools.slice(0, 3).map(tool => `${tool.tool} (~${tok(Math.round(tool.chars / 4))} tok)`).join(', ');
   const summaryMd = [
-    `**Sessão Hermes: ${s.title}** (${labelSource(s.source)}, ${s.date})`,
-    `- Custo: ${usd(s.cost, 2)} (${usd2(s.costPerTurn)}/turno, modelo ${s.model})`,
-    `- Amplificação: ${nf(1).format(s.amplification)}× (${int(s.apiCalls)} chamadas em ${int(s.userTurns)} turnos, cache hit ${pct(s.cacheHitRate)})`,
-    `- Volume de ferramentas: ~${tok(Math.round(s.toolPayloadChars / 4))} tok${topToolsStr ? ` (${topToolsStr})` : ''}`,
+    t('modal.mdHermesTitle', { title: s.title, source: labelSource(s.source), date: s.date }),
+    t('modal.mdHermesCost', { total: usd(s.cost, 2), cpt: usd2(s.costPerTurn), model: s.model }),
+    t('modal.mdHermesAmp', { amp: nf(1).format(s.amplification), calls: int(s.apiCalls), turns: int(s.userTurns), hit: pct(s.cacheHitRate) }),
+    t('modal.mdHermesTools', { tokens: tok(Math.round(s.toolPayloadChars / 4)), top: topToolsStr ? ` (${topToolsStr})` : '' }),
   ].join('\n');
 
   const foot = document.getElementById('dFoot')!;
   foot.hidden = false;
-  foot.innerHTML = `<span class="d-foot-meta"><span>Cache hit <b class="ds-mono">${pct(s.cacheHitRate)}</b></span><span>Custo/turno <b class="ds-mono">${usd2(s.costPerTurn)}</b></span><span>Modelo <b class="ds-mono">${esc(s.model)}</b></span></span>
+  foot.innerHTML = `<span class="d-foot-meta"><span>Cache hit <b class="ds-mono">${pct(s.cacheHitRate)}</b></span><span>${esc(t('modal.costPerTurn'))} <b class="ds-mono">${usd2(s.costPerTurn)}</b></span><span>${esc(t('sessions.colModel'))} <b class="ds-mono">${esc(s.model)}</b></span></span>
     <div class="modal-foot-actions">
-      <button class="ds-btn ds-btn--secondary ds-btn--sm" id="dCopyBtn" type="button">${ic('copy')} Copiar resumo</button>
-      <button class="ds-btn ds-btn--secondary ds-btn--sm" id="dFootClose" type="button">Fechar</button>
+      <button class="ds-btn ds-btn--secondary ds-btn--sm" id="dCopyBtn" type="button">${ic('copy')} ${esc(t('modal.copySummary'))}</button>
+      <button class="ds-btn ds-btn--secondary ds-btn--sm" id="dFootClose" type="button">${esc(t('common.close'))}</button>
     </div>`;
   document.getElementById('dCopyBtn')?.addEventListener('click', () => copyMarkdownSummary(summaryMd));
   document.getElementById('dFootClose')?.addEventListener('click', closeDetail);
@@ -418,20 +422,21 @@ export function openShortcutsModal(): void {
   store.state.detail = null;
   setModalNav(null);
 
-  document.getElementById('dTitle')!.textContent = 'Atalhos de teclado';
-  document.getElementById('dSub')!.innerHTML = '<span>Navegação rápida no desktop</span>';
+  document.getElementById('dTitle')!.textContent = t('modal.shortcutsTitle');
+  document.getElementById('dSub')!.innerHTML = `<span>${esc(t('modal.shortcutsSub'))}</span>`;
 
   const rows: [string[], string][] = [
-    [['1–4'], 'Alternar entre as abas'],
-    [['[', ']'], 'Navegar mês anterior / próximo'],
-    [['/'], 'Abrir busca de modelos'],
-    [['G'], 'Alternar Variantes / Modelos'],
-    [['0'], 'Limpar filtros ativos (com desfazer)'],
-    [['←', '→'], 'Item anterior / próximo no modal'],
-    [['T'], 'Alternar tema claro / escuro'],
-    [['R'], 'Atualizar dados locais (servidor)'],
-    [['?'], 'Abrir ou fechar este guia'],
-    [['Esc'], 'Fechar modal, filtros ou busca'],
+    [['1–4'], t('modal.scTabs')],
+    [['[', ']'], t('modal.scMonths')],
+    [['/'], t('modal.scSearch')],
+    [['G'], t('modal.scGroup')],
+    [['0'], t('modal.scReset')],
+    [['←', '→'], t('modal.scModalNav')],
+    [['T'], t('modal.scTheme')],
+    [['L'], t('modal.scLang')],
+    [['R'], t('modal.scRefresh')],
+    [['?'], t('modal.scGuide')],
+    [['Esc'], t('modal.scEsc')],
   ];
 
   document.getElementById('dBody')!.innerHTML = `<div class="kbd-list">${rows
@@ -443,7 +448,7 @@ export function openShortcutsModal(): void {
 
   const foot = document.getElementById('dFoot')!;
   foot.hidden = false;
-  foot.innerHTML = `<span class="d-foot-meta"><span>No celular, deslize horizontalmente entre abas e itens do modal.</span></span><button class="ds-btn ds-btn--secondary ds-btn--sm" id="dFootClose" type="button">Fechar</button>`;
+  foot.innerHTML = `<span class="d-foot-meta"><span>${esc(t('modal.shortcutsMobileHint'))}</span></span><button class="ds-btn ds-btn--secondary ds-btn--sm" id="dFootClose" type="button">${esc(t('common.close'))}</button>`;
   document.getElementById('dFootClose')?.addEventListener('click', closeDetail);
   showModal();
 }

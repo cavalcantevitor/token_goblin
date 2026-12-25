@@ -1,5 +1,6 @@
-import { CATS, LEVELS, esc, ic, int, nf, pct, providerLogo, segs, tok, usd, usd2 } from '../core/format';
+import { CATS, esc, ic, int, levelLabel, nf, pct, providerLabel, providerLogo, segs, tok, usd, usd2 } from '../core/format';
 import { agg, computeReasoningMatrix, repriceTokens } from '../core/metrics';
+import { t } from '../i18n';
 import { store } from '../state/store';
 import type { CollapsedRow } from '../types/payload';
 
@@ -10,7 +11,7 @@ export function renderScatter(): void {
   const mob = document.getElementById('scatterMob')!;
 
   if (!pts.length) {
-    const empty = `<div class="empty-msg empty-action"><span>Sem dados precificados nos filtros atuais.</span><button class="ds-btn ds-btn--secondary ds-btn--sm" type="button" data-clear-filters="1">Limpar filtros</button></div>`;
+    const empty = `<div class="empty-msg empty-action"><span>${esc(t('compare.emptyPriced'))}</span><button class="ds-btn ds-btn--secondary ds-btn--sm" type="button" data-clear-filters="1">${esc(t('common.resetFilters'))}</button></div>`;
     box.innerHTML = empty;
     side.innerHTML = '';
     mob.innerHTML = empty;
@@ -54,21 +55,21 @@ export function renderScatter(): void {
     g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="var(--border-subtle)" />`;
     g += `<text x="${m.l - 10}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--text-muted)">${v === 0 ? '0' : usd2(v)}</text>`;
   }
-  g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--text-muted)">Tokens consumidos (log)</text>`;
-  g += `<text transform="translate(14 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--text-muted)">US$ / 1M tokens</text>`;
+  g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--text-muted)">${esc(t('compare.axisTokensLog'))}</text>`;
+  g += `<text transform="translate(14 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--text-muted)">${esc(t('compare.axisPer1m'))}</text>`;
 
   if (pts.length >= 3) {
     g += `<line x1="${X(mx)}" x2="${X(mx)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--border-strong)" stroke-dasharray="4 4" />`;
     g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(my)}" y2="${Y(my)}" stroke="var(--border-strong)" stroke-dasharray="4 4" />`;
-    g += `<text x="${W - m.r - 6}" y="${m.t + 14}" text-anchor="end" font-size="12" font-weight="600" fill="var(--accent)">Alto volume + alto preço</text>`;
-    g += `<text x="${m.l + 8}" y="${m.t + 14}" font-size="12" fill="var(--text-muted)">Baixo volume + alto preço</text>`;
+    g += `<text x="${W - m.r - 6}" y="${m.t + 14}" text-anchor="end" font-size="12" font-weight="600" fill="var(--accent)">${esc(t('compare.quadHighHigh'))}</text>`;
+    g += `<text x="${m.l + 8}" y="${m.t + 14}" font-size="12" fill="var(--text-muted)">${esc(t('compare.quadLowHigh'))}</text>`;
   }
 
   // Collision-free labels capped at Top 5 by cost (with generous bubble clearance)
   const sorted = [...pts].sort((a, b) => b.cost.total - a.cost.total);
   const placed: { x0: number; y0: number; x1: number; y1: number }[] = [];
   const labelPos = new Map<string, { x: number; y: number; anchor: string }>();
-  const labelText = (r: CollapsedRow) => `${r.model}${r.level !== 'mixed' && store.state.group === 'variant' ? ' (' + (LEVELS[r.level]?.label || r.level) + ')' : ''}`;
+  const labelText = (r: CollapsedRow) => `${r.model}${r.level !== 'mixed' && store.state.group === 'variant' ? ' (' + levelLabel(r.level) + ')' : ''}`;
   const bubbles = sorted.map(r => ({ x: X(r.tokens.total), y: Y(per(r)), rad: R(r.cost.total) + 4 }));
 
   sorted.forEach(r => {
@@ -107,7 +108,7 @@ export function renderScatter(): void {
     const y = Y(per(r));
     const rad = R(r.cost.total);
     const hot = pts.length >= 3 && r.tokens.total >= mx && per(r) >= my;
-    const tipStr = `${r.model} (${LEVELS[r.level]?.label || r.level})|${usd(r.cost.total, 2)} — ${usd2(per(r))}/1M — ${tok(r.tokens.total)} tok`;
+    const tipStr = `${r.model} (${levelLabel(r.level)})|${usd(r.cost.total, 2)} — ${usd2(per(r))}/1M — ${tok(r.tokens.total)} tok`;
     g += `<g class="pt ${store.state.detail === r.id ? 'is-active' : ''}" data-pt-id="${esc(r.id)}" data-row="${esc(r.id)}" data-tip="${esc(tipStr)}" fill="${hot ? 'var(--accent)' : 'var(--bar-neutral)'}" fill-opacity="${hot ? 0.88 : 0.65}" stroke="var(--bg-surface)" stroke-width="1.5">${shape(r.provider, x, y, rad)}</g>`;
   });
   sorted.forEach(r => {
@@ -116,7 +117,7 @@ export function renderScatter(): void {
       g += `<text x="${c.x}" y="${c.y}" text-anchor="${c.anchor}" font-size="11.5" fill="var(--text-primary)" pointer-events="none" style="paint-order:stroke;stroke:var(--bg-surface);stroke-width:4px;stroke-linejoin:round">${esc(labelText(r))}</text>`;
     }
   });
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Preço contra volume">${g}</svg>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('compare.scatterAria'))}">${g}</svg>`;
 
   const hot = pts.length >= 3 ? pts.filter(r => r.tokens.total >= mx && per(r) >= my).sort((a, b) => b.cost.total - a.cost.total) : [];
   const hotCost = hot.reduce((s, r) => s + r.cost.total, 0);
@@ -124,8 +125,8 @@ export function renderScatter(): void {
 
   if (pts.length >= 3) {
     side.innerHTML = `
-      <h4>Prioridade de otimização</h4>
-      <p>Acima das medianas (${usd(hotCost, 2)}, ${pct(hotCost / tot)} do total).</p>
+      <h4>${esc(t('compare.optPriorityTitle'))}</h4>
+      <p>${esc(t('compare.aboveMedians', { cost: usd(hotCost, 2), pct: pct(hotCost / tot) }))}</p>
       <div>${
         hot.length
           ? hot
@@ -134,14 +135,14 @@ export function renderScatter(): void {
                 r =>
                   `<div class="quad-item" data-hi-pt="${esc(r.id)}" data-row="${esc(r.id)}">
                     <div>
-                      <b>${esc(r.model)}${store.state.group === 'variant' ? ` <span style="font-weight:400;color:var(--text-muted)">${LEVELS[r.level]?.label || r.level}</span>` : ''}</b>
+                      <b>${esc(r.model)}${store.state.group === 'variant' ? ` <span style="font-weight:400;color:var(--text-muted)">${esc(levelLabel(r.level))}</span>` : ''}</b>
                       <div class="quad-item-meta"><span>${usd(r.cost.total, 2)}</span><span>${usd2(per(r))}/1M</span></div>
                     </div>
                     <span class="row-cue" aria-hidden="true">${ic('chev-right')}</span>
                   </div>`,
               )
               .join('')
-          : '<p>Nenhum ponto acima das duas medianas.</p>'
+          : `<p>${esc(t('compare.noPointsAboveMedians'))}</p>`
       }</div>
       <div class="shape-legend">
         <span><svg width="10" height="10"><circle cx="5" cy="5" r="4.5" fill="var(--bar-neutral)"/></svg>${providerLogo('Google')}Google</span>
@@ -161,24 +162,24 @@ export function renderScatter(): void {
       });
     });
   } else {
-    side.innerHTML = `<h4>Amostra reduzida</h4><p>Selecione 3 ou mais variantes para exibir medianas.</p>`;
+    side.innerHTML = `<h4>${esc(t('compare.smallSampleTitle'))}</h4><p>${esc(t('compare.smallSampleBody'))}</p>`;
   }
 
   // Mobile (<640px) legible priority cards replacing squeezed SVG
   const mobList = hot.length ? hot : sorted.slice(0, 6);
   const maxMob = Math.max(...mobList.map(r => r.cost.total), 1);
   mob.innerHTML = `
-    <div style="font-size:var(--text-xs);color:var(--text-muted)">${hot.length ? `Alto volume + alto preço (${hot.length} variantes, ${usd(hotCost, 2)})` : 'Principais variantes por custo'}</div>
+    <div style="font-size:var(--text-xs);color:var(--text-muted)">${esc(hot.length ? t('compare.mobHighHigh', { count: hot.length, cost: usd(hotCost, 2) }) : t('compare.mobTopVariants'))}</div>
     ${mobList
       .slice(0, 6)
       .map(
         r => `<button class="mob-card" data-row="${esc(r.id)}" type="button">
           <div class="mob-card-top">
-            <span class="mob-card-title">${esc(r.model)}${store.state.group === 'variant' ? ` <span style="font-weight:400;color:var(--text-muted)">${LEVELS[r.level]?.label || r.level}</span>` : ''}</span>
+            <span class="mob-card-title">${esc(r.model)}${store.state.group === 'variant' ? ` <span style="font-weight:400;color:var(--text-muted)">${esc(levelLabel(r.level))}</span>` : ''}</span>
             <span class="mob-card-cost">${usd(r.cost.total, 2)}</span>
           </div>
           <div class="ds-meter"><div class="ds-meter-fill" style="width:${((r.cost.total / maxMob) * 100).toFixed(1)}%;background:var(--accent)"></div></div>
-          <div class="mob-card-meta"><span class="ds-mono">${usd2(per(r))}/1M</span><span class="ds-mono">${tok(r.tokens.total)} tok</span><span style="display:inline-flex;align-items:center;gap:4px">${providerLogo(r.provider)}${esc(r.provider)}</span></div>
+          <div class="mob-card-meta"><span class="ds-mono">${usd2(per(r))}/1M</span><span class="ds-mono">${tok(r.tokens.total)} tok</span><span style="display:inline-flex;align-items:center;gap:4px">${providerLogo(r.provider)}${esc(providerLabel(r.provider))}</span></div>
         </button>`,
       )
       .join('')}`;
@@ -191,7 +192,7 @@ export function renderVersus(): void {
 
   if (vars.length < 2) {
     matrixEl.innerHTML = '';
-    body.innerHTML = `<div class="empty-msg empty-action"><span>Selecione ao menos 2 variantes precificadas para comparar.</span><button class="ds-btn ds-btn--secondary ds-btn--sm" type="button" data-clear-filters="1">Limpar filtros</button></div>`;
+    body.innerHTML = `<div class="empty-msg empty-action"><span>${esc(t('compare.needTwoVariants'))}</span><button class="ds-btn ds-btn--secondary ds-btn--sm" type="button" data-clear-filters="1">${esc(t('common.resetFilters'))}</button></div>`;
     return;
   }
 
@@ -203,7 +204,7 @@ export function renderVersus(): void {
     ? `<div class="rmatrix-wrap">
         <div class="ds-table-wrap">
           <table class="ds-table">
-            <thead><tr><th>Modelo</th><th>Salto de raciocínio</th><th class="is-num">Custo / cham.</th><th class="is-num">Delta</th><th class="col-cue" aria-hidden="true"></th></tr></thead>
+            <thead><tr><th>${esc(t('compare.colModel'))}</th><th>${esc(t('compare.colReasoningJump'))}</th><th class="is-num">${esc(t('compare.colCostPerCall'))}</th><th class="is-num">${esc(t('compare.colDelta'))}</th><th class="col-cue" aria-hidden="true"></th></tr></thead>
             <tbody>${jumps
               .map(j => {
                 const active =
@@ -216,7 +217,7 @@ export function renderVersus(): void {
                   : `<span class="ds-mono" style="color:var(--text-secondary)">${deltaStr}</span>`;
                 return `<tr class="rmatrix-row ${active ? 'is-active' : ''}" data-vsa="${esc(j.base.id)}" data-vsb="${esc(j.top.id)}">
                   <td><b>${esc(j.model)}</b></td>
-                  <td style="color:var(--text-secondary)">${LEVELS[j.base.level]?.label || j.base.level} → ${LEVELS[j.top.level]?.label || j.top.level}</td>
+                  <td style="color:var(--text-secondary)">${esc(levelLabel(j.base.level))} → ${esc(levelLabel(j.top.level))}</td>
                   <td class="is-num">${usd2(j.basePerCall)} → ${usd2(j.topPerCall)}</td>
                   <td class="is-num">${deltaHTML}</td>
                   <td class="col-cue"><span class="row-cue" aria-hidden="true">${ic('chev-right')}</span></td>
@@ -231,7 +232,7 @@ export function renderVersus(): void {
   const A = vars.find(v => v.id === store.state.vsA)!;
   const B = vars.find(v => v.id === store.state.vsB)!;
   const optHTML = (sel: string | null) =>
-    vars.map(v => `<option value="${esc(v.id)}" ${v.id === sel ? 'selected' : ''}>${esc(v.model)} (${LEVELS[v.level]?.label || v.level}) — ${usd(v.cost.total, 2)}</option>`).join('');
+    vars.map(v => `<option value="${esc(v.id)}" ${v.id === sel ? 'selected' : ''}>${esc(v.model)} (${esc(levelLabel(v.level))}) — ${usd(v.cost.total, 2)}</option>`).join('');
   const aAtB = repriceTokens(A.tokens, B.pricing);
   const bAtA = repriceTokens(B.tokens, A.pricing);
 
@@ -241,28 +242,28 @@ export function renderVersus(): void {
     const outT = r.tokens.reasoning + r.tokens.answer;
     return `<div class="vs-col">
       <h4>${providerLogo(r.provider)}<span>${esc(r.model)}</span></h4>
-      <div class="vs-meta"><span>${LEVELS[r.level]?.label || r.level}</span><span>${esc(r.tools.join(' + '))}</span><span>${int(r.calls)} cham.</span></div>
+      <div class="vs-meta"><span>${esc(levelLabel(r.level))}</span><span>${esc(r.tools.join(' + '))}</span><span>${int(r.calls)} ${esc(t('common.callsShort'))}</span></div>
       <div class="stack stack--thin" style="margin-bottom:10px">${segs(CATS.map(c => r.cost[c.key]), r.cost.total, null, r.model)}</div>
-      <div class="vs-kv"><span>Gasto total</span><b>${usd(r.cost.total, 2)}</b></div>
-      <div class="vs-kv"><span>Custo / 1M tokens</span><b>${usd2(per1m)}</b></div>
-      <div class="vs-kv"><span>Custo / chamada</span><b>${usd2(r.cost.total / r.calls)}</b></div>
-      <div class="vs-kv"><span>Tokens / chamada</span><b>${tok(r.tokens.total / r.calls)}</b></div>
-      <div class="vs-kv"><span>Cache hit</span><b>${pct(hr, 1)}</b></div>
-      <div class="vs-kv"><span>Output em reasoning</span><b>${outT ? pct(r.tokens.reasoning / outT, 1) : '0%'}</b></div>
-      <div class="vs-kv"><span>Tabela (in / cache / out)</span><b>${nf(2).format(r.pricing.input)} / ${nf(3).format(r.pricing.cache_read)} / ${nf(2).format(r.pricing.output)}</b></div>
+      <div class="vs-kv"><span>${esc(t('compare.kvTotalSpend'))}</span><b>${usd(r.cost.total, 2)}</b></div>
+      <div class="vs-kv"><span>${esc(t('compare.kvCostPer1m'))}</span><b>${usd2(per1m)}</b></div>
+      <div class="vs-kv"><span>${esc(t('compare.kvCostPerCall'))}</span><b>${usd2(r.cost.total / r.calls)}</b></div>
+      <div class="vs-kv"><span>${esc(t('compare.kvTokensPerCall'))}</span><b>${tok(r.tokens.total / r.calls)}</b></div>
+      <div class="vs-kv"><span>${esc(t('compare.kvCacheHit'))}</span><b>${pct(hr, 1)}</b></div>
+      <div class="vs-kv"><span>${esc(t('compare.kvOutputReasoning'))}</span><b>${outT ? pct(r.tokens.reasoning / outT, 1) : '0%'}</b></div>
+      <div class="vs-kv"><span>${esc(t('compare.kvPricingTable'))}</span><b>${nf(2).format(r.pricing.input)} / ${nf(3).format(r.pricing.cache_read)} / ${nf(2).format(r.pricing.output)}</b></div>
     </div>`;
   };
 
   body.innerHTML = `
     <div class="vs-pick">
-      <div class="ds-select-wrap" style="width:100%"><select class="ds-select" id="vsSelA" aria-label="Variante A">${optHTML(store.state.vsA)}</select>${ic('chev-down', 'ds-icon ds-icon--sm ds-select-chevron')}</div>
+      <div class="ds-select-wrap" style="width:100%"><select class="ds-select" id="vsSelA" aria-label="${esc(t('compare.variantAAria'))}">${optHTML(store.state.vsA)}</select>${ic('chev-down', 'ds-icon ds-icon--sm ds-select-chevron')}</div>
       <span class="ds-mono" style="text-align:center;color:var(--text-muted);font-size:12px">vs</span>
-      <div class="ds-select-wrap" style="width:100%"><select class="ds-select" id="vsSelB" aria-label="Variante B">${optHTML(store.state.vsB)}</select>${ic('chev-down', 'ds-icon ds-icon--sm ds-select-chevron')}</div>
+      <div class="ds-select-wrap" style="width:100%"><select class="ds-select" id="vsSelB" aria-label="${esc(t('compare.variantBAria'))}">${optHTML(store.state.vsB)}</select>${ic('chev-down', 'ds-icon ds-icon--sm ds-select-chevron')}</div>
     </div>
     <div class="vs-grid">${colHTML(A)}${colHTML(B)}</div>
     <div class="vs-cross">
-      <div>Trabalho de <b>${esc(A.model)}</b> no preço de <b>${esc(B.model)}</b>: <b class="ds-mono">${usd(aAtB, 2)}</b> <span class="ds-mono ${aAtB <= A.cost.total ? 'dl-down' : 'dl-up'}">(${aAtB >= A.cost.total ? '+' : ''}${pct(aAtB / A.cost.total - 1)})</span></div>
-      <div>Trabalho de <b>${esc(B.model)}</b> no preço de <b>${esc(A.model)}</b>: <b class="ds-mono">${usd(bAtA, 2)}</b> <span class="ds-mono ${bAtA <= B.cost.total ? 'dl-down' : 'dl-up'}">(${bAtA >= B.cost.total ? '+' : ''}${pct(bAtA / B.cost.total - 1)})</span></div>
+      <div>${t('compare.crossWorkload', { modelA: `<b>${esc(A.model)}</b>`, modelB: `<b>${esc(B.model)}</b>` })} <b class="ds-mono">${usd(aAtB, 2)}</b> <span class="ds-mono ${aAtB <= A.cost.total ? 'dl-down' : 'dl-up'}">(${aAtB >= A.cost.total ? '+' : ''}${pct(aAtB / A.cost.total - 1)})</span></div>
+      <div>${t('compare.crossWorkload', { modelA: `<b>${esc(B.model)}</b>`, modelB: `<b>${esc(A.model)}</b>` })} <b class="ds-mono">${usd(bAtA, 2)}</b> <span class="ds-mono ${bAtA <= B.cost.total ? 'dl-down' : 'dl-up'}">(${bAtA >= B.cost.total ? '+' : ''}${pct(bAtA / B.cost.total - 1)})</span></div>
     </div>`;
 
   (document.getElementById('vsSelA') as HTMLSelectElement).onchange = e => {
@@ -305,27 +306,36 @@ export function updateMixOutputs(): void {
   document.getElementById('mixPctVal')!.textContent = `${store.state.mixPct}%`;
   document.getElementById('mixCostVal')!.textContent = usd(mixCost, 2);
   const dEl = document.getElementById('mixDiffVal')!;
-  dEl.textContent = `${diff <= 0 ? 'Economia de ' : 'Aumento de '}${usd(Math.abs(diff), 2)} (${diff >= 0 ? '+' : ''}${pct(diffPct, 1)})`;
+  const pctStr = `${diff >= 0 ? '+' : ''}${pct(diffPct, 1)}`;
+  dEl.textContent =
+    diff <= 0
+      ? t('compare.savingsOf', { val: usd(Math.abs(diff), 2), pct: pctStr })
+      : t('compare.increaseOf', { val: usd(Math.abs(diff), 2), pct: pctStr });
   dEl.className = `mix-result-diff ${diff <= 0 ? 'dl-down' : 'dl-up'}`;
-  document.getElementById('mixDetailVal')!.textContent =
-    `${100 - store.state.mixPct}% atual (${usd(src.cost.total * (1 - ratio), 2)}) + ${store.state.mixPct}% ${store.state.mixSec} (${usd(secFull * ratio, 2)})`;
+  document.getElementById('mixDetailVal')!.textContent = t('compare.mixDetail', {
+    curPct: 100 - store.state.mixPct,
+    curCost: usd(src.cost.total * (1 - ratio), 2),
+    secPct: store.state.mixPct,
+    secModel: store.state.mixSec,
+    secCost: usd(secFull * ratio, 2),
+  });
 }
 
 export function renderSimulator(): void {
   const { src, srcModel, vars } = getSimSource();
   const sel = document.getElementById('simSource') as HTMLSelectElement;
-  const opts = [{ v: 'selection', l: `Seleção atual (${vars.length} variantes)` }].concat(
-    vars.map(r => ({ v: r.id, l: `${r.model} (${LEVELS[r.level]?.label || r.level})` })),
+  const opts = [{ v: 'selection', l: t('compare.simSelectionOption', { count: vars.length }) }].concat(
+    vars.map(r => ({ v: r.id, l: `${r.model} (${levelLabel(r.level)})` })),
   );
   sel.innerHTML = opts.map(o => `<option value="${esc(o.v)}" ${o.v === store.state.sim ? 'selected' : ''}>${esc(o.l)}</option>`).join('');
 
   const presetsBox = document.getElementById('simPresets')!;
   presetsBox.innerHTML =
     store.state.simMode === 'mix'
-      ? `<span class="kpi-label" style="margin-right:4px">Cenários:</span>
-         <button class="ds-pill" data-sim-preset="gemini-3.8-flash|80" type="button">20% atual + 80% Flash</button>
-         <button class="ds-pill" data-sim-preset="gemini-4-hydrogen|70" type="button">30% atual + 70% Hydrogen</button>
-         <button class="ds-pill" data-sim-preset="gemini-3.1-flash-lite|80" type="button">20% atual + 80% Flash-Lite</button>`
+      ? `<span class="kpi-label" style="margin-right:4px">${esc(t('compare.scenarios'))}</span>
+         <button class="ds-pill" data-sim-preset="gemini-3.8-flash|80" type="button">${esc(t('compare.preset2080Flash'))}</button>
+         <button class="ds-pill" data-sim-preset="gemini-4-hydrogen|70" type="button">${esc(t('compare.preset3070Hydrogen'))}</button>
+         <button class="ds-pill" data-sim-preset="gemini-3.1-flash-lite|80" type="button">${esc(t('compare.preset2080FlashLite'))}</button>`
       : '';
 
   const head = document.getElementById('simHead')!;
@@ -336,11 +346,11 @@ export function renderSimulator(): void {
     head.innerHTML = '';
     allBox.hidden = false;
     mixBox.hidden = true;
-    allBox.innerHTML = `<div class="empty-msg empty-action"><span>Sem tokens na seleção atual.</span><button class="ds-btn ds-btn--secondary ds-btn--sm" type="button" data-clear-filters="1">Limpar filtros</button></div>`;
+    allBox.innerHTML = `<div class="empty-msg empty-action"><span>${esc(t('compare.emptyTokens'))}</span><button class="ds-btn ds-btn--secondary ds-btn--sm" type="button" data-clear-filters="1">${esc(t('common.resetFilters'))}</button></div>`;
     return;
   }
 
-  head.innerHTML = `<span class="meta-row"><span>${tok(src.tokens.total)} tokens</span><span>${tok(src.tokens.input)} in</span><span>${tok(src.tokens.cacheHit)} cache</span><span>${tok(src.tokens.reasoning + src.tokens.answer)} out</span></span><span>Custo real: <b>${usd(src.cost.total, 2)}</b></span>`;
+  head.innerHTML = `<span class="meta-row"><span>${tok(src.tokens.total)} tokens</span><span>${tok(src.tokens.input)} in</span><span>${tok(src.tokens.cacheHit)} cache</span><span>${tok(src.tokens.reasoning + src.tokens.answer)} out</span></span><span>${esc(t('compare.actualCost'))} <b>${usd(src.cost.total, 2)}</b></span>`;
 
   const pricedModels = store.allModels.filter(m => store.payload.pricing[m] && store.payload.pricing[m].output > 0);
   if (store.state.simMode === 'all') {
@@ -353,21 +363,21 @@ export function renderSimulator(): void {
         return { m, vals, total: vals.reduce((s, v) => s + v, 0), p };
       })
       .sort((a, b) => a.total - b.total);
-    const max = Math.max(...targets.map(t => t.total), src.cost.total);
+    const max = Math.max(...targets.map(x => x.total), src.cost.total);
     const actualX = (src.cost.total / max) * 100;
     allBox.innerHTML =
       targets
-        .map(t => {
-          const d = src.cost.total ? t.total / src.cost.total - 1 : 0;
+        .map(item => {
+          const d = src.cost.total ? item.total / src.cost.total - 1 : 0;
           const cls = Math.abs(d) < 0.005 ? 'dl-same' : d < 0 ? 'dl-down' : 'dl-up';
-          return `<div class="srow ${t.m === srcModel ? 'is-current' : ''}">
-            <div class="nm"><span class="nm-title">${esc(t.m)}</span><small><span>in ${nf(2).format(t.p.input)}</span><span>cache ${nf(3).format(t.p.cache_read)}</span><span>out ${nf(2).format(t.p.output)}</span></small></div>
-            <div class="sim-track"><div class="rfill" style="width:${((t.total / max) * 100).toFixed(3)}%">${segs(t.vals, t.total, null, t.m)}</div><div class="sim-actual" style="left:${actualX.toFixed(3)}%"></div></div>
-            <div class="val">${usd(t.total, 2)}</div>
-            <div class="dl ${cls}">${t.m === srcModel ? 'atual' : (d >= 0 ? '+' : '') + pct(d)}</div>
+          return `<div class="srow ${item.m === srcModel ? 'is-current' : ''}">
+            <div class="nm"><span class="nm-title">${esc(item.m)}</span><small><span>in ${nf(2).format(item.p.input)}</span><span>cache ${nf(3).format(item.p.cache_read)}</span><span>out ${nf(2).format(item.p.output)}</span></small></div>
+            <div class="sim-track"><div class="rfill" style="width:${((item.total / max) * 100).toFixed(3)}%">${segs(item.vals, item.total, null, item.m)}</div><div class="sim-actual" style="left:${actualX.toFixed(3)}%"></div></div>
+            <div class="val">${usd(item.total, 2)}</div>
+            <div class="dl ${cls}">${item.m === srcModel ? esc(t('common.current')) : (d >= 0 ? '+' : '') + pct(d)}</div>
           </div>`;
         })
-        .join('') + `<div class="card-foot"><span>Linha vertical marca o custo real (preços em US$/1M)</span><span>Gratuitos ocultos</span></div>`;
+        .join('') + `<div class="card-foot"><span>${esc(t('compare.simFootLeft'))}</span><span>${esc(t('compare.simFootRight'))}</span></div>`;
   } else {
     allBox.hidden = true;
     mixBox.hidden = false;

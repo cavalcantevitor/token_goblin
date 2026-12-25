@@ -1,4 +1,5 @@
-import { esc, ic, infoTipBtn, int, labelSource, labelTask, nf, pct, tok, usd, usd2 } from '../core/format';
+import { esc, fmtHour, ic, infoTipBtn, int, labelSource, labelTask, nf, pct, tok, usd, usd2 } from '../core/format';
+import { t } from '../i18n';
 import { store } from '../state/store';
 import { attachScrubber } from '../ui/tooltip';
 
@@ -28,82 +29,70 @@ export function renderHermes(): void {
   const locHr = loc && loc.input + loc.cacheHit ? loc.cacheHit / (loc.input + loc.cacheHit) : 0;
   const crnHr = crn && crn.input + crn.cacheHit ? crn.cacheHit / (crn.input + crn.cacheHit) : 0;
 
-  const ampTip = infoTipBtn(
-    'O que é Amplificação?',
-    'Razão entre chamadas de API e mensagens suas (Chamadas ÷ Turnos). Indica quantas vezes o agente chamou a API em loop para responder cada mensagem.',
-    'O que é Amplificação média?',
-  );
-  const spTip = infoTipBtn(
-    'Peso do system prompt',
-    'Tamanho estimado (chars ÷ 4) do system prompt gravado pelo Hermes (instruções, memória e skills). Em agendamentos frios sem cache, esse bloco é pago integralmente a cada disparo.',
-    'O que é Peso do system prompt?',
-  );
+  const ampTip = infoTipBtn(t('hermes.ampTipTitle'), t('hermes.ampTipBody'), t('hermes.ampTipAria'));
+  const spTip = infoTipBtn(t('hermes.spTipTitle'), t('hermes.spTipBody'), t('hermes.spTipAria'));
 
   const chatShare = totCost > 0 ? chatCost / totCost : 1;
   const bgShare = totCost > 0 ? bgCost / totCost : 0;
 
   document.getElementById('hermesKpis')!.innerHTML = `
     <div class="ds-card">
-      <div class="kpi-head"><span class="kpi-label">${isFiltered ? 'Gasto filtrado' : 'Gasto total API'}</span></div>
+      <div class="kpi-head"><span class="kpi-label">${esc(isFiltered ? t('hermes.filteredSpend') : t('hermes.totalApiSpend'))}</span></div>
       <div class="kpi-val">${usd(totCost, 2)}</div>
-      <div class="kpi-sub kpi-sub-row">${isFiltered ? `<span>${int(filteredSessions.length)} sessões</span>` : `<span>Chat ${usd(chatCost, 2)} (${pct(chatShare)})</span><span>Segundo plano ${usd(bgCost, 2)} (${pct(bgShare)})</span>`}</div>
+      <div class="kpi-sub kpi-sub-row">${isFiltered ? `<span>${int(filteredSessions.length)} ${esc(t('common.sessions'))}</span>` : `<span>${esc(t('hermes.chat'))} ${usd(chatCost, 2)} (${pct(chatShare)})</span><span>${esc(t('hermes.background'))} ${usd(bgCost, 2)} (${pct(bgShare)})</span>`}</div>
     </div>
     <div class="ds-card">
-      <div class="kpi-head"><span class="kpi-label">Amplificação média ${ampTip}</span></div>
+      <div class="kpi-head"><span class="kpi-label">${esc(t('hermes.avgAmp'))} ${ampTip}</span></div>
       <div class="kpi-val">${nf(2).format(avgAmp)}×</div>
-      <div class="kpi-sub kpi-sub-row"><span>${int(totCalls)} chamadas</span><span>${int(totTurns)} turnos</span><span>${int(totTools)} tools</span></div>
+      <div class="kpi-sub kpi-sub-row"><span>${int(totCalls)} ${esc(t('common.calls'))}</span><span>${int(totTurns)} ${esc(t('common.turns'))}</span><span>${int(totTools)} ${esc(t('common.tools'))}</span></div>
     </div>
     <div class="ds-card">
-      <div class="kpi-head"><span class="kpi-label">Peso do system prompt ${spTip}</span></div>
+      <div class="kpi-head"><span class="kpi-label">${esc(t('hermes.sysPromptWeight'))} ${spTip}</span></div>
       <div class="kpi-val">~${tok(H.systemPrompt.estAvgTokens)} <span style="font-size:13px;color:var(--text-muted)">tok</span></div>
-      <div class="kpi-sub kpi-sub-row"><span>Pico ~${tok(H.systemPrompt.estMaxTokens)} tok</span><span>${int(H.systemPrompt.versions)} versões</span></div>
+      <div class="kpi-sub kpi-sub-row"><span>${esc(t('hermes.peak', { val: tok(H.systemPrompt.estMaxTokens) }))}</span><span>${esc(t('hermes.versions', { count: int(H.systemPrompt.versions) }))}</span></div>
     </div>
     <div class="ds-card">
-      <div class="kpi-head"><span class="kpi-label">Cache: chat vs agendado</span></div>
+      <div class="kpi-head"><span class="kpi-label">${esc(t('hermes.cacheChatVsCron'))}</span></div>
       <div class="kpi-val">${pct(locHr)} <span style="font-size:14px;color:var(--text-muted)">vs ${pct(crnHr)}</span></div>
-      <div class="kpi-sub kpi-sub-row"><span>Compactações: ${int(H.totals.compactions)}</span><span>${usd2(totTurns ? chatCost / totTurns : 0)}/turno</span></div>
+      <div class="kpi-sub kpi-sub-row"><span>${esc(t('hermes.compactions', { count: int(H.totals.compactions) }))}</span><span>${esc(t('hermes.perTurn', { val: usd2(totTurns ? chatCost / totTurns : 0) }))}</span></div>
     </div>`;
 
-  // Gasto por atividade
+  // Spend by activity
   const tasks = H.tasks || [];
-  const taskTip = infoTipBtn(
-    'Gasto por atividade',
-    'Soma o chat principal com tarefas internas em segundo plano registradas pelo Hermes (revisão, aprovações, títulos e perguntas paralelas), reconciliando 100% da fatura de API.',
-    'Sobre Gasto por atividade',
-  );
+  const taskTip = infoTipBtn(t('hermes.spendByActivity'), t('hermes.spendByActivityTipBody'), t('hermes.spendByActivityTipAria'));
   const taskBarSegs = tasks
-    .map(t => {
-      if (t.share <= 0) return '';
-      const bg = t.task === 'chat' ? 'var(--c-cacheHit)' : t.task === 'background_review' ? 'var(--c-answer)' : 'var(--c-reasoning)';
-      const lbl = t.share >= 0.12 ? `${t.task === 'chat' ? 'Chat ' : ''}${pct(t.share)}` : '';
-      return `<div class="s" style="flex:${(t.share * 100).toFixed(2)};background:${bg}" data-tip="${esc(labelTask(t.task) + '|' + usd(t.cost, 2) + ' — ' + int(t.calls) + ' cham.')}">${lbl}</div>`;
+    .map(task => {
+      if (task.share <= 0) return '';
+      const bg = task.task === 'chat' ? 'var(--c-cacheHit)' : task.task === 'background_review' ? 'var(--c-answer)' : 'var(--c-reasoning)';
+      const lbl = task.share >= 0.12 ? `${task.task === 'chat' ? t('hermes.chat') + ' ' : ''}${pct(task.share)}` : '';
+      return `<div class="s" style="flex:${(task.share * 100).toFixed(2)};background:${bg}" data-tip="${esc(labelTask(task.task) + '|' + usd(task.cost, 2) + ' — ' + int(task.calls) + ' ' + t('common.callsShort'))}">${lbl}</div>`;
     })
     .join('');
 
   document.getElementById('hermesTasksCard')!.innerHTML = `
     <div class="ds-card-head" style="margin-bottom:12px">
       <div>
-        <h2 class="ds-card-title">Gasto por atividade ${taskTip}</h2>
+        <h2 class="ds-card-title">${esc(t('hermes.spendByActivity'))} ${taskTip}</h2>
       </div>
     </div>
     <div class="stack" style="margin-bottom:14px">${taskBarSegs}</div>
     <div class="ds-table-wrap">
       <table class="ds-table">
-        <thead><tr><th>Atividade</th><th class="is-num">Cham.</th><th class="is-num">% Conta</th><th class="is-num">Custo</th></tr></thead>
+        <thead><tr><th>${esc(t('hermes.colActivity'))}</th><th class="is-num">${esc(t('sessions.colCallsShort'))}</th><th class="is-num">${esc(t('hermes.colBillPct'))}</th><th class="is-num">${esc(t('sessions.colCost'))}</th></tr></thead>
         <tbody>${tasks
           .map(
-            t => `<tr>
-              <td>${t.task === 'chat' ? `<b>${esc(labelTask(t.task))}</b>` : esc(labelTask(t.task))}</td>
-              <td class="is-num">${int(t.calls)}</td>
-              <td class="is-num">${pct(t.share, 1)}</td>
-              <td class="is-num" style="font-weight:600">${usd(t.cost, 2)}</td>
+            task => `<tr>
+              <td>${task.task === 'chat' ? `<b>${esc(labelTask(task.task))}</b>` : esc(labelTask(task.task))}</td>
+              <td class="is-num">${int(task.calls)}</td>
+              <td class="is-num">${pct(task.share, 1)}</td>
+              <td class="is-num" style="font-weight:600">${usd(task.cost, 2)}</td>
             </tr>`,
           )
           .join('')}</tbody>
       </table>
     </div>`;
 
-  // Consumo por horário — Real 24h Chronological Axis (00–23) + Quiet Zone + Live Scrubbing
+  // Usage by hour — Real 24h Chronological Axis (00–23) + Quiet Zone + Live Scrubbing
   const hourly = H.hourly || [];
   const byHour = Array.from({ length: 24 }, (_, hr) => {
     const found = hourly.find(x => x.hour === hr);
@@ -134,8 +123,8 @@ export function renderHermes(): void {
   }
   const hasQuietBand = qStart >= 0 && qLen >= 3;
   const quietLabel = hasQuietBand
-    ? `${String(qStart).padStart(2, '0')}h–${String(qStart + qLen - 1).padStart(2, '0')}h inativo`
-    : 'Eixo 00h–23h';
+    ? t('hermes.inactiveRange', { start: fmtHour(qStart), end: fmtHour(qStart + qLen - 1) })
+    : t('hermes.axis24h');
 
   // Best contiguous 6-hour window
   let bestWinStart = 13;
@@ -152,11 +141,7 @@ export function renderHermes(): void {
   const offHoursCost = byHour.filter(h => h.hour <= 8 || h.hour >= 22).reduce((s, h) => s + h.cost, 0);
   const offHoursSess = byHour.filter(h => h.hour <= 8 || h.hour >= 22).reduce((s, h) => s + h.sessions, 0);
 
-  const hrTip = infoTipBtn(
-    'Consumo por horário',
-    'Eixo cronológico completo de 24 horas (00h–23h) conforme a hora local de início de cada sessão. Arraste ou passe o cursor para inspecionar cada hora.',
-    'Sobre Consumo por horário',
-  );
+  const hrTip = infoTipBtn(t('hermes.usageByHour'), t('hermes.usageByHourTipBody'), t('hermes.usageByHourTipAria'));
   const quietBandHtml = hasQuietBand
     ? `<div class="quiet-band" style="left:${((qStart / 24) * 100).toFixed(2)}%;width:${((qLen / 24) * 100).toFixed(2)}%" aria-hidden="true"></div>`
     : '';
@@ -164,7 +149,7 @@ export function renderHermes(): void {
   document.getElementById('hermesHourlyCard')!.innerHTML = `
     <div class="ds-card-head" style="margin-bottom:8px">
       <div>
-        <h2 class="ds-card-title">Consumo por horário ${hrTip}</h2>
+        <h2 class="ds-card-title">${esc(t('hermes.usageByHour'))} ${hrTip}</h2>
       </div>
       <span class="scrub-readout" id="hourlyScrubReadout">${esc(quietLabel)}</span>
     </div>
@@ -182,9 +167,10 @@ export function renderHermes(): void {
                 const isActive = h.cost > 0 || h.sessions > 0;
                 const showTick = HOUR_TICKS.has(h.hour);
                 const hh = String(h.hour).padStart(2, '0');
+                const hLbl = fmtHour(h.hour);
                 const tip = isActive
-                  ? `${hh}h|${usd(h.cost, 2)} — ${int(h.sessions)} ${h.sessions === 1 ? 'sessão' : 'sessões'}`
-                  : `${hh}h|Sem sessões registradas`;
+                  ? `${hLbl}|${usd(h.cost, 2)} — ${int(h.sessions)} ${h.sessions === 1 ? t('hermes.sessionOne') : t('hermes.sessionMany')}`
+                  : `${hLbl}|${t('hermes.noSessionsRecorded')}`;
                 return `<div class="hbar-col hbar-col--24 ${isPeak ? 'is-peak' : ''}" data-hour="${h.hour}" data-tip="${esc(tip)}">
                   ${isPeak ? `<span class="hbar-peak-val">${usd(h.cost, 2)}</span>` : ''}
                   ${isActive ? `<div class="hbar hbar--24" style="height:${Math.max(5, (h.cost / maxHrCost) * 78).toFixed(1)}%"></div>` : '<div class="hbar--empty"></div>'}
@@ -195,22 +181,22 @@ export function renderHermes(): void {
           </div>
           <div class="hourly-stats">
             <div class="hourly-stat">
-              <div class="hourly-stat-k">Horário de pico</div>
-              <div class="hourly-stat-v">${peakHr ? `${String(peakHr.hour).padStart(2, '0')}h` : '—'}</div>
-              <div class="hourly-stat-s">${peakHr ? `${usd(peakHr.cost, 2)} (${int(peakHr.sessions)} sess.)` : '—'}</div>
+              <div class="hourly-stat-k">${esc(t('hermes.peakHour'))}</div>
+              <div class="hourly-stat-v">${peakHr ? fmtHour(peakHr.hour) : '—'}</div>
+              <div class="hourly-stat-s">${peakHr ? `${usd(peakHr.cost, 2)} (${int(peakHr.sessions)} ${esc(t('common.sessionsShort'))})` : '—'}</div>
             </div>
             <div class="hourly-stat">
-              <div class="hourly-stat-k">Janela mais ativa</div>
-              <div class="hourly-stat-v">${String(bestWinStart).padStart(2, '0')}h–${String(bestWinEnd).padStart(2, '0')}h</div>
-              <div class="hourly-stat-s">${pct(bestWinCost / totHrCost)} do gasto</div>
+              <div class="hourly-stat-k">${esc(t('hermes.mostActiveWindow'))}</div>
+              <div class="hourly-stat-v">${fmtHour(bestWinStart)}–${fmtHour(bestWinEnd)}</div>
+              <div class="hourly-stat-s">${esc(t('hermes.ofSpend', { pct: pct(bestWinCost / totHrCost) }))}</div>
             </div>
             <div class="hourly-stat">
-              <div class="hourly-stat-k">Noite / madrugada</div>
+              <div class="hourly-stat-k">${esc(t('hermes.overnight'))}</div>
               <div class="hourly-stat-v">${usd(offHoursCost, 2)}</div>
-              <div class="hourly-stat-s">${int(offHoursSess)} sessões (22h–08h)</div>
+              <div class="hourly-stat-s">${esc(t('hermes.overnightSub', { count: int(offHoursSess) }))}</div>
             </div>
           </div>`
-        : '<div class="empty-msg">Sem dados horários.</div>'
+        : `<div class="empty-msg">${esc(t('hermes.noHourlyData'))}</div>`
     }`;
 
   // Attach touch + mouse scrubbing across all 24 hours
@@ -224,12 +210,12 @@ export function renderHermes(): void {
         bars24.querySelectorAll('.hbar-col.is-scrub').forEach(x => x.classList.remove('is-scrub'));
         el.classList.add('is-scrub');
         const h = byHour[idx];
-        const hh = String(h.hour).padStart(2, '0');
+        const hLbl = fmtHour(h.hour);
         readout.classList.add('is-live');
         readout.textContent =
           h.cost > 0 || h.sessions > 0
-            ? `${hh}h — ${usd(h.cost, 2)} (${int(h.sessions)} ${h.sessions === 1 ? 'sess.' : 'sess.'})`
-            : `${hh}h — sem sessões`;
+            ? `${hLbl} — ${usd(h.cost, 2)} (${int(h.sessions)} ${t('common.sessionsShort')})`
+            : `${hLbl} — ${t('hermes.noSessionsShort')}`;
       },
       () => {
         bars24.querySelectorAll('.hbar-col.is-scrub').forEach(x => x.classList.remove('is-scrub'));
@@ -239,8 +225,8 @@ export function renderHermes(): void {
     );
   }
 
-  // Execução por origem
-  const emptyHermes = `<div class="empty-action"><span>Nenhum dado corresponde aos filtros do Hermes.</span><button class="ds-btn ds-btn--secondary ds-btn--sm" type="button" data-clear-filters="1">Limpar filtros</button></div>`;
+  // Execution by source
+  const emptyHermes = `<div class="empty-action"><span>${esc(t('hermes.emptyHermes'))}</span><button class="ds-btn ds-btn--secondary ds-btn--sm" type="button" data-clear-filters="1">${esc(t('common.resetFilters'))}</button></div>`;
 
   document.getElementById('hermesSourceBody')!.innerHTML = filteredSources.length
     ? filteredSources
@@ -269,8 +255,8 @@ export function renderHermes(): void {
           return `<div class="mob-card" style="cursor:default">
             <div class="mob-card-top"><span class="mob-card-title">${esc(labelSource(s.source))}</span><span class="mob-card-cost">${usd(s.cost, 2)}</span></div>
             <div class="mob-card-meta">
-              <span class="ds-mono">${int(s.sessions)} sess.</span>
-              <span class="ds-mono">${int(s.apiCalls)} cham.</span>
+              <span class="ds-mono">${int(s.sessions)} ${esc(t('common.sessionsShort'))}</span>
+              <span class="ds-mono">${int(s.apiCalls)} ${esc(t('common.callsShort'))}</span>
               <span class="ds-mono">${amp ? nf(1).format(amp) + '×' : '—'}</span>
               <span class="ds-mono">cache ${pct(hr, 1)}</span>
             </div>
@@ -279,7 +265,7 @@ export function renderHermes(): void {
         .join('')
     : `<div class="empty-msg">${emptyHermes}</div>`;
 
-  // Amplificação por sessão
+  // Amplification by session
   const sortedSess = [...filteredSessions].sort((a, b) =>
     store.state.hermesSessSort === 'amp'
       ? b.amplification - a.amplification
@@ -295,7 +281,9 @@ export function renderHermes(): void {
   const showAllBtn = document.getElementById('hermesShowAllBtn')!;
   if (sortedSess.length > 10) {
     showAllBtn.hidden = false;
-    showAllBtn.textContent = store.state.hermesShowAll ? 'Mostrar top 10' : `Ver todas (${sortedSess.length})`;
+    showAllBtn.textContent = store.state.hermesShowAll
+      ? t('common.showTop10')
+      : t('common.showAllCount', { count: sortedSess.length });
   } else {
     showAllBtn.hidden = true;
   }
@@ -338,8 +326,8 @@ export function renderHermes(): void {
             <div class="mob-card-meta">
               <span>${esc(labelSource(s.source))}</span>
               ${renderAmpCell(s.amplification)}
-              <span>${int(s.userTurns)} turnos</span>
-              <span>${int(s.toolCalls)} tools</span>
+              <span>${int(s.userTurns)} ${esc(t('common.turns'))}</span>
+              <span>${int(s.toolCalls)} ${esc(t('common.tools'))}</span>
               <span>${pct(s.cacheHitRate)} cache</span>
             </div>
           </button>`;
@@ -347,7 +335,7 @@ export function renderHermes(): void {
         .join('')
     : `<div class="empty-msg">${emptyHermes}</div>`;
 
-  // Volume por ferramenta
+  // Volume by tool
   const allTools = [...H.tools].sort((a, b) =>
     store.state.hermesToolSort === 'avg'
       ? b.avgChars - a.avgChars
@@ -358,7 +346,9 @@ export function renderHermes(): void {
   const toolsBtn = document.getElementById('hermesToolsShowAllBtn')!;
   if (allTools.length > 10) {
     toolsBtn.hidden = false;
-    toolsBtn.textContent = store.state.hermesToolsShowAll ? 'Mostrar top 10' : `Ver todas (${allTools.length})`;
+    toolsBtn.textContent = store.state.hermesToolsShowAll
+      ? t('common.showTop10')
+      : t('common.showAllCount', { count: allTools.length });
   } else {
     toolsBtn.hidden = true;
   }
@@ -374,15 +364,15 @@ export function renderHermes(): void {
         const w = (val / maxT) * 100;
         const errBadge =
           x.errorCount > 0 && x.errorRate >= 0.05
-            ? `<span class="ds-badge ${x.errorRate >= 0.15 ? 'ds-badge--crit' : 'ds-badge--warn'} ds-mono" style="height:18px;font-size:10px;padding:0 5px">erro ${pct(x.errorRate)}</span>`
+            ? `<span class="ds-badge ${x.errorRate >= 0.15 ? 'ds-badge--crit' : 'ds-badge--warn'} ds-mono" style="height:18px;font-size:10px;padding:0 5px">${esc(t('hermes.errBadge', { pct: pct(x.errorRate) }))}</span>`
             : '';
-        const tipStr = `${x.tool}|~${tok(x.estTokens)} tok total — média ~${tok(x.estAvgTokens)} tok/cham. — ${int(x.errorCount)} erros (${pct(x.errorRate, 1)})`;
+        const tipStr = `${x.tool}|${t('hermes.toolTip', { total: tok(x.estTokens), avg: tok(x.estAvgTokens), errors: int(x.errorCount), rate: pct(x.errorRate, 1) })}`;
         return `<div class="rgrid" style="padding:7px 0;border-top:1px solid var(--border-subtle)" data-tip="${esc(tipStr)}">
-          <div class="rname"><span class="m ds-mono">${esc(x.tool)}</span><span class="meta"><span>${int(x.calls)} cham.</span><span>pico ${tok(x.maxChars)} ch</span>${errBadge}</span></div>
+          <div class="rname"><span class="m ds-mono">${esc(x.tool)}</span><span class="meta"><span>${int(x.calls)} ${esc(t('common.callsShort'))}</span><span>${esc(t('hermes.peakChars', { val: tok(x.maxChars) }))}</span>${errBadge}</span></div>
           <div class="rtrack"><div class="rfill" style="width:${w.toFixed(2)}%"><div class="s ${store.state.hermesToolSort === 'err' ? 'c-answer' : 'c-input'}" style="flex:1"></div></div></div>
-          <div class="rval"><div class="v">${store.state.hermesToolSort === 'err' ? pct(x.errorRate, 1) : '~' + tok(store.state.hermesToolSort === 'avg' ? x.estAvgTokens : x.estTokens) + ' tok'}</div><div class="d">${store.state.hermesToolSort === 'err' ? `${int(x.errorCount)}/${int(x.calls)} erros` : tok(store.state.hermesToolSort === 'avg' ? x.avgChars : x.totalChars) + ' chars'}</div></div>
+          <div class="rval"><div class="v">${store.state.hermesToolSort === 'err' ? pct(x.errorRate, 1) : '~' + tok(store.state.hermesToolSort === 'avg' ? x.estAvgTokens : x.estTokens) + ' tok'}</div><div class="d">${store.state.hermesToolSort === 'err' ? esc(t('hermes.errorsOf', { errors: int(x.errorCount), calls: int(x.calls) })) : tok(store.state.hermesToolSort === 'avg' ? x.avgChars : x.totalChars) + ' chars'}</div></div>
         </div>`;
       })
       .join('') +
-    `<div class="card-foot"><span>Mostrando ${tools.length} de ${allTools.length} ferramentas</span><span>Estimativa: 1 token ≈ 4 caracteres</span></div>`;
+    `<div class="card-foot"><span>${esc(t('hermes.showingTools', { shown: tools.length, total: allTools.length }))}</span><span>${esc(t('hermes.estTokensPerChar'))}</span></div>`;
 }

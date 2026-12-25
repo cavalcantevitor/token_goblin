@@ -29,12 +29,13 @@ Token Goblin reads the local logs your tools already store on disk and builds an
 ### Key Features
 
 - **5-Way Cost & Token Breakdown:** Compare `Input`, `Cache hit`, `Cache write`, `Reasoning`, and `Answer` across models and reasoning levels.
-- **Month-over-Month Evolution & Automatic Deltas:** Isolate any month to see automatic `MoM` deltas across spend, tokens, effective `US$/1M`, output share, and cache hit rate.
+- **Month-over-Month Evolution & Automatic Deltas:** Isolate any month to see automatic `MoM` deltas across spend, tokens, effective `$/1M`, output share, and cache hit rate.
 - **Price × Volume Scatter & 1×1 Comparator:** Spot high-volume + high-price variants, measure the real cost jump between reasoning tiers, and simulate model routing mixes (e.g., *20% frontier + 80% flash*).
 - **Context Window & Subscription ROI:** Track calls crossing `200k` context thresholds, cache efficiency per variant, and subscription equivalent value vs. direct API spend.
 - **Hermes Agent Audit:** Deep audit for autonomous agents (`~/.hermes/state.db`) — loop amplification (`API calls ÷ user turns`), chat vs. background/cron spend, 24-hour chronological usage axis with interactive scrubbing, tool payload inflation, and turn-by-turn context snowball X-Ray.
-- **Desktop Shortcuts & Mobile Gestures:** Press `?` for the keyboard guide (`1–4` tabs, `[`/`]` step months, `/` model search, `G` variants/models, `0` reset with Undo, `←`/`→` modal navigation, `T` theme). On mobile, swipe between tabs and modal items, drag bottom sheets to dismiss, and scrub charts by touch.
-- **Browser-Local JSON Import:** In static / GitHub Pages demo mode, click **Carregar JSON** or drag-and-drop any `usage.v2.json` directly onto the window (processed 100% client-side).
+- **Multi-Language UI (`EN / PT`):** Instant runtime switching between English and Brazilian Portuguese (including currency, number, and month formatting) via the topbar toggle, `L` shortcut, or `?lang=en` / `?lang=pt`.
+- **Desktop Shortcuts & Mobile Gestures:** Press `?` for the keyboard guide (`1–4` tabs, `[`/`]` step months, `/` model search, `G` variants/models, `0` reset with Undo, `←`/`→` modal navigation, `T` theme, `L` language). On mobile, swipe between tabs and modal items, drag bottom sheets to dismiss, and scrub charts by touch.
+- **Browser-Local JSON Import:** In static / GitHub Pages demo mode, click **Load JSON** or drag-and-drop any `usage.v2.json` directly onto the window (processed 100% client-side).
 
 ---
 
@@ -126,6 +127,7 @@ token-goblin/
 │   └── cli.py                  # `token-goblin` CLI entrypoint
 ├── src/                        # Modular TypeScript frontend (Vite)
 │   ├── core/                   # Pure metrics, repricing, formatting, CSV export
+│   ├── i18n/                   # Typed multi-language runtime & locale dictionaries (EN, PT-BR)
 │   ├── state/                  # Store, URL hash routing, Dark/Light theme
 │   ├── ui/                     # Filters, active chips, modals, gestures, motion
 │   └── views/                  # Overview, Compare, Sessions & Data, Hermes

@@ -9,7 +9,8 @@ import type {
 } from '../types/payload';
 import { CATS, LEVELS, providerOf } from './format';
 
-const CLAUDE_NOTE = 'Os logs locais do Antigravity não separam thinking da resposta neste modelo.';
+const CLAUDE_NOTE_KEY = 'note.claudeAntigravity';
+const OPENCODE_FREE_NOTE_KEY = 'note.opencodeFree';
 
 export interface FilterCriteria {
   models: Set<string>;
@@ -34,7 +35,7 @@ export function enrichRecords(records: UsageRecord[]): EnrichedRecord[] {
       tokens: { ...r.tokens, total: totalTokens },
       cost,
       savings,
-      note: r.model.startsWith('claude-') ? CLAUDE_NOTE : r.billing === 'free' ? 'Modelo gratuito no OpenCode.' : null,
+      note: r.model.startsWith('claude-') ? CLAUDE_NOTE_KEY : r.billing === 'free' ? OPENCODE_FREE_NOTE_KEY : null,
     };
   });
 }

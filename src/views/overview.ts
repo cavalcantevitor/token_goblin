@@ -1,5 +1,6 @@
 import { CATS, esc, fmtMetric, fmtMonth, ic, int, levelHTML, nf, pct, providerLogo, segs, tok, usd, usd2 } from '../core/format';
 import { agg, catVal } from '../core/metrics';
+import { t } from '../i18n';
 import { store } from '../state/store';
 import { animateBarSizes, captureFlipPositions, playFlipPositions, prefersReducedMotion, tweenNumber } from '../ui/motion';
 
@@ -10,7 +11,7 @@ function deltaPill(delta: number, mode: 'cost' | 'neutral', prevMonthLabel: stri
   const down = delta < -0.005;
   const cls = mode === 'neutral' || (!up && !down) ? 'kpi-delta--neutral' : down ? 'kpi-delta--ok' : 'kpi-delta--crit';
   const arrow = up ? '↑' : down ? '↓' : '→';
-  const tip = `Variação mensal|Comparado a ${prevMonthLabel}`;
+  const tip = `${t('overview.momTitle')}|${t('overview.momComparedTo', { prev: prevMonthLabel })}`;
   return `<span class="kpi-delta ${cls}" data-tip="${esc(tip)}">${arrow} ${pct(Math.abs(delta), 1)}</span>`;
 }
 
@@ -21,7 +22,7 @@ function ppDeltaPill(pp: number, label: string, invertGood: boolean, prevMonthLa
     else if (pp <= -0.5) cls = 'kpi-delta--crit';
   }
   const sign = pp >= 0 ? '+' : '';
-  const tip = `Variação mensal|${label} ${sign}${nf(1).format(pp)} pp comparado a ${prevMonthLabel}`;
+  const tip = `${t('overview.momTitle')}|${t('overview.momPpComparedTo', { label, sign, val: nf(1).format(pp), prev: prevMonthLabel })}`;
   return `<span class="kpi-delta ${cls}" data-tip="${esc(tip)}">${sign}${nf(1).format(pp)} pp</span>`;
 }
 
@@ -55,7 +56,7 @@ export function renderOverview(): void {
       const prevPer1m = prevA.cost.total / (prevA.tokens.total / 1e6);
       if (prevPer1m > 0) dPer1mHtml = deltaPill(per1m / prevPer1m - 1, 'cost', prevLbl);
       const prevOutPct = (prevA.cost.reasoning + prevA.cost.answer) / prevA.cost.total;
-      dOutHtml = ppDeltaPill((outputPct - prevOutPct) * 100, 'Output', false, prevLbl);
+      dOutHtml = ppDeltaPill((outputPct - prevOutPct) * 100, t('overview.output'), false, prevLbl);
       const prevHit = prevA.tokens.input + prevA.tokens.cacheHit ? prevA.tokens.cacheHit / (prevA.tokens.input + prevA.tokens.cacheHit) : 0;
       dHitHtml = ppDeltaPill((hitRate - prevHit) * 100, 'Cache hit', true, prevLbl);
     }
@@ -63,29 +64,29 @@ export function renderOverview(): void {
 
   document.getElementById('kpiRow')!.innerHTML = `
     <div class="ds-card">
-      <div class="kpi-head"><span class="kpi-label">Gasto total</span>${dCostHtml}</div>
+      <div class="kpi-head"><span class="kpi-label">${esc(t('overview.totalSpend'))}</span>${dCostHtml}</div>
       <div class="kpi-val kpi-val--hero" id="kpiValCost">${usd(a.cost.total, 2)}</div>
-      <div class="kpi-sub kpi-sub-row"><span>API ${usd(apiCost, 2)}</span><span>Assin. ${usd(subCost, 2)}</span></div>
+      <div class="kpi-sub kpi-sub-row"><span>${esc(t('overview.apiShort'))} ${usd(apiCost, 2)}</span><span>${esc(t('overview.subShort'))} ${usd(subCost, 2)}</span></div>
     </div>
     <div class="ds-card">
-      <div class="kpi-head"><span class="kpi-label">Tokens processados</span>${dTokHtml}</div>
+      <div class="kpi-head"><span class="kpi-label">${esc(t('overview.tokensProcessed'))}</span>${dTokHtml}</div>
       <div class="kpi-val" id="kpiValTok">${tok(a.tokens.total)}</div>
-      <div class="kpi-sub kpi-sub-row"><span>${int(a.calls)} cham.</span><span>Cache ${pct(hitRate, 1)}</span></div>
+      <div class="kpi-sub kpi-sub-row"><span>${int(a.calls)} ${esc(t('common.callsShort'))}</span><span>Cache ${pct(hitRate, 1)}</span></div>
     </div>
     <div class="ds-card">
-      <div class="kpi-head"><span class="kpi-label">Custo efetivo / 1M</span>${dPer1mHtml}</div>
+      <div class="kpi-head"><span class="kpi-label">${esc(t('overview.effectivePer1m'))}</span>${dPer1mHtml}</div>
       <div class="kpi-val" id="kpiValPer1m">${usd2(per1m)}</div>
-      <div class="kpi-sub">Média ${a.calls ? usd2(a.cost.total / a.calls) : 'US$ 0'} / chamada</div>
+      <div class="kpi-sub">${esc(t('overview.avgPerCall', { val: a.calls ? usd2(a.cost.total / a.calls) : usd(0) }))}</div>
     </div>
     <div class="ds-card">
-      <div class="kpi-head"><span class="kpi-label">Prompt vs. Output</span>${dOutHtml}</div>
+      <div class="kpi-head"><span class="kpi-label">${esc(t('overview.promptVsOutput'))}</span>${dOutHtml}</div>
       <div class="kpi-val">${pct(promptPct, 1)} / ${pct(outputPct, 1)}</div>
-      <div class="kpi-sub kpi-sub-row"><span>Prompt ${usd(promptCost, 2)}</span><span>Output ${usd(outputCost, 2)}</span></div>
+      <div class="kpi-sub kpi-sub-row"><span>${esc(t('overview.prompt'))} ${usd(promptCost, 2)}</span><span>${esc(t('overview.output'))} ${usd(outputCost, 2)}</span></div>
     </div>
     <div class="ds-card">
-      <div class="kpi-head"><span class="kpi-label">Economia do cache</span>${dHitHtml}</div>
+      <div class="kpi-head"><span class="kpi-label">${esc(t('overview.cacheSavings'))}</span>${dHitHtml}</div>
       <div class="kpi-val" id="kpiValSav">${usd(a.savings, 2)}</div>
-      <div class="kpi-sub">Sem cache: ${usd(noCache, 0)}${a.cost.total ? ` (${nf(1).format(noCache / a.cost.total)}×)` : ''}</div>
+      <div class="kpi-sub">${esc(t('overview.withoutCache', { val: usd(noCache, 0) }))}${a.cost.total ? ` (${nf(1).format(noCache / a.cost.total)}×)` : ''}</div>
     </div>`;
 
   // Smooth fast tabular-nums tween on filter changes
@@ -94,8 +95,8 @@ export function renderOverview(): void {
   tweenNumber('kpi-per1m', document.getElementById('kpiValPer1m'), per1m, v => usd2(v));
   tweenNumber('kpi-sav', document.getElementById('kpiValSav'), a.savings, v => usd(v, 2));
 
-  document.getElementById('anatCost')!.innerHTML = segs(CATS.map(c => a.cost[c.key]), a.cost.total, 0.08, 'Custo');
-  document.getElementById('anatTok')!.innerHTML = segs(CATS.map(c => a.tokens[c.key]), a.tokens.total, 0.1, 'Tokens');
+  document.getElementById('anatCost')!.innerHTML = segs(CATS.map(c => a.cost[c.key]), a.cost.total, 0.08, t('common.cost'));
+  document.getElementById('anatTok')!.innerHTML = segs(CATS.map(c => a.tokens[c.key]), a.tokens.total, 0.1, t('common.tokens'));
   document.getElementById('anatomy')!.dataset.focus = store.state.focus || '';
 
   // Hide Cache write tile when inapplicable (0 cost & 0 tokens in selection)
@@ -109,15 +110,15 @@ export function renderOverview(): void {
   catGrid.innerHTML = visibleCats
     .map(c => {
       const v = a.cost[c.key];
-      const t = a.tokens[c.key];
+      const tokCount = a.tokens[c.key];
       const cs = a.cost.total ? v / a.cost.total : 0;
-      const ts = a.tokens.total ? t / a.tokens.total : 0;
+      const ts = a.tokens.total ? tokCount / a.tokens.total : 0;
       const barW = v > 0 ? Math.max(3, cs * 100) : 0;
       return `<button class="cat-btn ${v === 0 ? 'is-zero' : ''}" data-cat="${c.key}" aria-pressed="${store.state.focus === c.key}">
         <div class="cat-btn-top"><span class="cat-btn-name"><span class="sw c-${c.key}"></span>${c.label}</span><span class="cat-btn-pct">${pct(cs, 1)}</span></div>
         <div class="cat-btn-val">${usd(v, 2)}</div>
         <div class="cat-meter"><div class="cat-meter-fill c-${c.key}" style="width:${barW.toFixed(1)}%"></div></div>
-        <div class="cat-btn-sub"><span>${t > 0 ? tok(t) + ' tok' : '0 tok'}</span><span>${t > 0 ? pct(ts, 1) : ''}</span></div>
+        <div class="cat-btn-sub"><span>${tokCount > 0 ? tok(tokCount) + ' tok' : '0 tok'}</span><span>${tokCount > 0 ? pct(ts, 1) : ''}</span></div>
       </button>`;
     })
     .join('');
@@ -143,7 +144,7 @@ export function renderMonthly(): void {
   const max = Math.max(...byM.map(valOf), 1e-9);
   const cols = document.getElementById('monthCols')!;
 
-  // Capture previous bar heights for smooth morph between Custo / US$/1M / Tokens
+  // Capture previous bar heights for smooth morph between Cost / $/1M / Tokens
   const prevHeights = new Map<string, string>();
   cols.querySelectorAll<HTMLElement>('[data-mbar]').forEach(bar => {
     const id = bar.getAttribute('data-mbar');
@@ -168,7 +169,7 @@ export function renderMonthly(): void {
       const lblVal = m === 'cost' ? usd(v, v >= 10 ? 0 : 2) : m === 'per1m' ? usd2(v) : tok(v);
       const subVal = m === 'cost' ? tok(x.a.tokens.total) : usd(x.a.cost.total, 0);
       const prev = idx > 0 ? byM[idx - 1] : null;
-      const mom = prev && prev.per1m > 0 && x.per1m > 0 ? ` (${x.per1m >= prev.per1m ? '+' : ''}${pct(x.per1m / prev.per1m - 1)} vs mês anterior)` : '';
+      const mom = prev && prev.per1m > 0 && x.per1m > 0 ? ` (${x.per1m >= prev.per1m ? '+' : ''}${pct(x.per1m / prev.per1m - 1)} ${t('overview.vsPrevMonth')})` : '';
       const tipStr = `${fmtMonth(x.month)}|${usd(x.a.cost.total, 2)} — ${usd2(x.per1m)}/1M${mom} — ${tok(x.a.tokens.total)} tok`;
       return `<button class="mcol ${store.state.period === x.month ? 'is-selected' : ''}" data-month="${x.month}" data-tip="${esc(tipStr)}">
         <span class="mval">${v > 0 ? lblVal : '—'}</span>
@@ -190,7 +191,7 @@ export function renderMonthly(): void {
   }
   requestAnimationFrame(updateMonthScrollFade);
 
-  // Straight dashed US$/1M trend line with square marks on all active points (including isolated points)
+  // Straight dashed $/1M trend line with square marks on all active points (including isolated points)
   const svg = document.getElementById('monthTrendSvg')!;
   const trendBtn = document.getElementById('trendToggleBtn')!;
   trendBtn.hidden = m === 'per1m';
@@ -248,17 +249,17 @@ export function renderMonthly(): void {
   if (cur && prev && prev.per1m > 0) {
     const delta = cur.per1m / prev.per1m - 1;
     const cls = delta > 0.05 ? 'dl-up' : delta < -0.05 ? 'dl-down' : '';
-    note = `<span class="meta-row"><span><b>${fmtMonth(cur.month)}:</b> ${usd2(cur.per1m)}/1M <span class="${cls}">(${delta >= 0 ? '+' : ''}${pct(delta)} vs. ${fmtMonth(prev.month)})</span></span><span>Média 3m: ${usd2(avg3)}/1M</span></span>`;
+    note = `<span class="meta-row"><span><b>${fmtMonth(cur.month)}:</b> ${usd2(cur.per1m)}/1M <span class="${cls}">(${delta >= 0 ? '+' : ''}${pct(delta)} vs. ${fmtMonth(prev.month)})</span></span><span>${esc(t('overview.avg3m', { val: usd2(avg3) }))}</span></span>`;
   } else if (cur) {
     note = `<span class="meta-row"><span><b>${fmtMonth(cur.month)}:</b> ${usd2(cur.per1m)}/1M</span><span>${tok(cur.a.tokens.total)} tokens</span></span>`;
   }
   const rightLbl =
     store.state.period !== 'all'
-      ? 'Filtro mensal ativo'
+      ? t('overview.monthFilterActive')
       : store.state.showTrendLine && m !== 'per1m'
-        ? 'Linha tracejada: US$/1M'
+        ? t('overview.dashedLinePer1m')
         : '';
-  document.getElementById('monthFoot')!.innerHTML = `<span>${note}</span><span>${rightLbl}</span>`;
+  document.getElementById('monthFoot')!.innerHTML = `<span>${note}</span><span>${esc(rightLbl)}</span>`;
 }
 
 export function renderRanking(): void {
@@ -283,7 +284,7 @@ export function renderRanking(): void {
   const descEl = document.getElementById('rankDesc')!;
   if (focusLabel) {
     descEl.hidden = false;
-    descEl.textContent = `Ordenado por ${focusLabel}${store.state.scale === 'pct' ? ' (%)' : ''}.`;
+    descEl.textContent = t('overview.sortedBy', { label: focusLabel, pct: store.state.scale === 'pct' ? ' (%)' : '' });
   } else {
     descEl.hidden = true;
     descEl.textContent = '';
@@ -300,7 +301,7 @@ export function renderRanking(): void {
   const max = Math.max(...items.map(i => i.tot), 1e-12);
   document.getElementById('rankAxis')!.innerHTML = items.length
     ? `<div class="rgrid rgrid--cue raxis"><span></span><div class="ticks">${[0, 0.25, 0.5, 0.75, 1]
-        .map(t => `<span style="left:${t * 100}%">${store.state.scale === 'pct' ? pct(t) : t === 0 ? '0' : fmtMetric(max * t, store.state.metric)}</span>`)
+        .map(tk => `<span style="left:${tk * 100}%">${store.state.scale === 'pct' ? pct(tk) : tk === 0 ? '0' : fmtMetric(max * tk, store.state.metric)}</span>`)
         .join('')}</div><span></span><span></span></div>`
     : '';
 
@@ -317,14 +318,14 @@ export function renderRanking(): void {
           const w = store.state.scale === 'pct' ? 100 : (tot / max) * 100;
           const sub =
             store.state.metric === 'cost'
-              ? `${pct(totalAll ? r.cost.total / totalAll : 0, 1)} do total`
+              ? t('overview.ofTotal', { pct: pct(totalAll ? r.cost.total / totalAll : 0, 1) })
               : store.state.metric === 'tokens'
                 ? `${pct(totalTok ? r.tokens.total / totalTok : 0, 1)}`
                 : store.state.metric === 'perSess'
-                  ? `${int(r.sessions)} sessões`
+                  ? `${int(r.sessions)} ${t('common.sessions')}`
                   : store.state.metric === 'per1m'
                     ? `${tok(r.tokens.total)} tok`
-                    : `${int(r.calls)} cham.`;
+                    : `${int(r.calls)} ${t('common.callsShort')}`;
           const valMain =
             store.state.scale === 'pct' && store.state.focus
               ? pct(tot ? catVal(r, store.state.focus, store.state.metric) / tot : 0, 1)
@@ -343,23 +344,23 @@ export function renderRanking(): void {
             <div class="rgrid rgrid--cue">
               <div class="rname"><span class="m">${providerLogo(r.provider)}<span>${esc(r.model)}</span></span><span class="meta">${levelHTML(r.level)}<span>${esc(r.tools.join(' + '))}</span>${lowCacheBadge}</span></div>
               <div class="rtrack"><div class="rfill" style="width:${w.toFixed(3)}%">${barSegs}</div></div>
-              <div class="rval"><div class="v">${valMain}</div><div class="d">${sub}</div></div>
+              <div class="rval"><div class="v">${valMain}</div><div class="d">${esc(sub)}</div></div>
               <span class="row-cue" aria-hidden="true">${ic('chev-right')}</span>
             </div>
           </button>`;
         })
         .join('')
-    : `<div class="empty-msg empty-action"><span>Nenhuma variante nos filtros atuais.</span><button class="ds-btn ds-btn--secondary ds-btn--sm" type="button" data-clear-filters="1">Limpar filtros</button></div>`;
+    : `<div class="empty-msg empty-action"><span>${esc(t('overview.emptyVariants'))}</span><button class="ds-btn ds-btn--secondary ds-btn--sm" type="button" data-clear-filters="1">${esc(t('common.resetFilters'))}</button></div>`;
 
   if (prevPositions.size && visibleItems.length) {
     playFlipPositions(box, 'data-row', prevPositions);
   }
 
-  const unitWord = store.state.group === 'model' ? 'modelos' : 'variantes';
+  const unitWord = store.state.group === 'model' ? t('common.models') : t('common.variants');
   const showAllControl =
     items.length > 10
-      ? `<button class="ds-btn ds-btn--secondary ds-btn--sm" data-rank-toggle="1" type="button">${store.state.rankShowAll ? 'Mostrar top 10' : `Ver todas (${items.length})`}</button>`
+      ? `<button class="ds-btn ds-btn--secondary ds-btn--sm" data-rank-toggle="1" type="button">${esc(store.state.rankShowAll ? t('common.showTop10') : t('common.showAllCount', { count: items.length }))}</button>`
       : '';
   document.getElementById('rankFoot')!.innerHTML =
-    `<span class="meta-row"><span>Mostrando ${visibleItems.length} de ${items.length} ${unitWord}</span>${hidden ? `<span>${hidden} gratuito oculto</span>` : ''}</span>${showAllControl}`;
+    `<span class="meta-row"><span>${esc(t('overview.showingCount', { shown: visibleItems.length, total: items.length, unit: unitWord }))}</span>${hidden ? `<span>${esc(t('overview.freeHidden', { count: hidden }))}</span>` : ''}</span>${showAllControl}`;
 }

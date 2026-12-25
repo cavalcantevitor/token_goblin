@@ -1,3 +1,4 @@
+import { getLocale, getNumberLocale, t, type MessageKey } from '../i18n';
 import type { CatKey, MetricKey, PriceKey } from '../types/payload';
 
 export const CATS: { key: CatKey; label: string; price: PriceKey }[] = [
@@ -8,56 +9,75 @@ export const CATS: { key: CatKey; label: string; price: PriceKey }[] = [
   { key: 'answer',     label: 'Answer',      price: 'output' },
 ];
 
-export const LEVELS: Record<string, { label: string; dots: number | null; order: number }> = {
-  none:     { label: 'sem raciocínio', dots: 0, order: 0 },
-  low:      { label: 'low', dots: 1, order: 1 },
-  medium:   { label: 'medium', dots: 2, order: 2 },
-  high:     { label: 'high', dots: 3, order: 3 },
-  xhigh:    { label: 'xhigh', dots: 3, order: 4 },
-  thinking: { label: 'thinking', dots: null, order: 5 },
-  default:  { label: 'padrão', dots: null, order: 6 },
-  mixed:    { label: 'vários', dots: null, order: 7 },
+export const LEVELS: Record<string, { key: MessageKey; dots: number | null; order: number }> = {
+  none:     { key: 'level.none', dots: 0, order: 0 },
+  low:      { key: 'level.low', dots: 1, order: 1 },
+  medium:   { key: 'level.medium', dots: 2, order: 2 },
+  high:     { key: 'level.high', dots: 3, order: 3 },
+  xhigh:    { key: 'level.xhigh', dots: 3, order: 4 },
+  thinking: { key: 'level.thinking', dots: null, order: 5 },
+  default:  { key: 'level.default', dots: null, order: 6 },
+  mixed:    { key: 'level.mixed', dots: null, order: 7 },
 };
 
-export const SOURCE_LABELS: Record<string, string> = {
-  local: 'Chat local',
-  tui: 'Terminal',
-  cron: 'Agendado',
-  oneshot: 'Automação',
-  subagent: 'Subagente',
-  telegram: 'Telegram',
+export const levelLabel = (l: string): string => {
+  const info = LEVELS[l];
+  return info ? t(info.key) : l;
 };
 
-export const TASK_LABELS: Record<string, string> = {
-  chat: 'Chat principal',
-  background_review: 'Revisão em segundo plano',
-  approval: 'Aprovações',
-  side_question: 'Pergunta paralela',
-  title_generation: 'Geração de título',
+const SOURCE_KEYS: Record<string, MessageKey> = {
+  local: 'source.local',
+  tui: 'source.tui',
+  cron: 'source.cron',
+  oneshot: 'source.oneshot',
+  subagent: 'source.subagent',
+  telegram: 'source.telegram',
 };
 
-export const END_REASON_LABELS: Record<string, string> = {
-  cli_close: 'Encerrada no terminal',
-  user_exit: 'Encerrada pelo usuário',
-  completed: 'Concluída',
-  timeout: 'Tempo esgotado',
-  error: 'Erro na execução',
-  active: 'Em andamento',
+const TASK_KEYS: Record<string, MessageKey> = {
+  chat: 'task.chat',
+  background_review: 'task.background_review',
+  approval: 'task.approval',
+  side_question: 'task.side_question',
+  title_generation: 'task.title_generation',
 };
 
-export const labelSource = (s: string): string => SOURCE_LABELS[s] || s;
-export const labelTask = (t: string): string => TASK_LABELS[t] || t;
-export const labelEndReason = (r: string): string => END_REASON_LABELS[r] || r;
-
-const MONTH_NAMES: Record<string, string> = {
-  '01': 'Jan', '02': 'Fev', '03': 'Mar', '04': 'Abr', '05': 'Mai', '06': 'Jun',
-  '07': 'Jul', '08': 'Ago', '09': 'Set', '10': 'Out', '11': 'Nov', '12': 'Dez',
+const END_REASON_KEYS: Record<string, MessageKey> = {
+  cli_close: 'endReason.cli_close',
+  user_exit: 'endReason.user_exit',
+  completed: 'endReason.completed',
+  timeout: 'endReason.timeout',
+  error: 'endReason.error',
+  active: 'endReason.active',
 };
 
-export const PROVIDERS = ['OpenAI', 'Google', 'Anthropic', 'Outros'] as const;
+const NOTE_KEYS: Record<string, MessageKey> = {
+  'note.claudeAntigravity': 'note.claudeAntigravity',
+  'note.opencodeFree': 'note.opencodeFree',
+};
+
+export const labelSource = (s: string): string => (SOURCE_KEYS[s] ? t(SOURCE_KEYS[s]) : s);
+export const labelTask = (k: string): string => (TASK_KEYS[k] ? t(TASK_KEYS[k]) : k);
+export const labelEndReason = (r: string): string => (END_REASON_KEYS[r] ? t(END_REASON_KEYS[r]) : r);
+export const labelNote = (n: string | null): string | null => (!n ? null : NOTE_KEYS[n] ? t(NOTE_KEYS[n]) : n);
+
+const MONTH_NAMES: Record<'en' | 'pt-BR', Record<string, string>> = {
+  en: {
+    '01': 'Jan', '02': 'Feb', '03': 'Mar', '04': 'Apr', '05': 'May', '06': 'Jun',
+    '07': 'Jul', '08': 'Aug', '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Dec',
+  },
+  'pt-BR': {
+    '01': 'Jan', '02': 'Fev', '03': 'Mar', '04': 'Abr', '05': 'Mai', '06': 'Jun',
+    '07': 'Jul', '08': 'Ago', '09': 'Set', '10': 'Out', '11': 'Nov', '12': 'Dez',
+  },
+};
+
+export const PROVIDERS = ['OpenAI', 'Google', 'Anthropic', 'Other'] as const;
 
 export const providerOf = (m: string): string =>
-  m.startsWith('gpt') ? 'OpenAI' : m.startsWith('gemini') ? 'Google' : m.startsWith('claude') ? 'Anthropic' : 'Outros';
+  m.startsWith('gpt') ? 'OpenAI' : m.startsWith('gemini') ? 'Google' : m.startsWith('claude') ? 'Anthropic' : 'Other';
+
+export const providerLabel = (p: string): string => (p === 'Other' ? t('common.other') : p);
 
 export const providerLogo = (provider: string, cls = 'prov-logo'): string => {
   const id = provider === 'OpenAI' ? 'logo-openai' : provider === 'Google' ? 'logo-google' : provider === 'Anthropic' ? 'logo-anthropic' : null;
@@ -67,21 +87,44 @@ export const providerLogo = (provider: string, cls = 'prov-logo'): string => {
 
 export const fmtMonth = (ym: string): string => {
   const [y, m] = ym.split('-');
-  return `${MONTH_NAMES[m] || m}/${y.slice(2)}`;
+  const names = MONTH_NAMES[getLocale()] || MONTH_NAMES.en;
+  return `${names[m] || m}/${y.slice(2)}`;
 };
 
-export const nf = (d: number): Intl.NumberFormat =>
-  new Intl.NumberFormat('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+export const fmtHour = (hour: number): string => {
+  const hh = String(hour).padStart(2, '0');
+  return getLocale() === 'pt-BR' ? `${hh}h` : `${hh}:00`;
+};
+
+const nfCache = new Map<string, Intl.NumberFormat>();
+
+export const nf = (d: number): Intl.NumberFormat => {
+  const loc = getNumberLocale();
+  const key = `${loc}:${d}`;
+  let fmt = nfCache.get(key);
+  if (!fmt) {
+    fmt = new Intl.NumberFormat(loc, { minimumFractionDigits: d, maximumFractionDigits: d });
+    nfCache.set(key, fmt);
+  }
+  return fmt;
+};
+
+const currencyPrefix = (): string => (getLocale() === 'pt-BR' ? 'US$ ' : '$');
 
 export const usd = (v: number, d?: number): string => {
-  if (!v) return 'US$ 0';
+  const prefix = currencyPrefix();
+  if (!v) return `${prefix}0`;
   const a = Math.abs(v);
   const digits = d != null ? d : a >= 100 ? 0 : a >= 1 ? 2 : a >= 0.01 ? 3 : 4;
-  return 'US$ ' + nf(digits).format(v);
+  return `${v < 0 ? '-' : ''}${prefix}${nf(digits).format(a)}`;
 };
 
-export const usd2 = (v: number): string =>
-  !v ? 'US$ 0' : 'US$ ' + nf(Math.abs(v) >= 1 ? 2 : Math.abs(v) >= 0.01 ? 3 : 4).format(v);
+export const usd2 = (v: number): string => {
+  const prefix = currencyPrefix();
+  if (!v) return `${prefix}0`;
+  const a = Math.abs(v);
+  return `${v < 0 ? '-' : ''}${prefix}${nf(a >= 1 ? 2 : a >= 0.01 ? 3 : 4).format(a)}`;
+};
 
 export const tok = (n: number): string => {
   if (n >= 1e9) return nf(2).format(n / 1e9) + ' B';
@@ -104,10 +147,11 @@ export const infoTipBtn = (title: string, body: string, ariaLabel?: string): str
 
 export const levelHTML = (l: string): string => {
   const i = LEVELS[l] || LEVELS.default;
+  const lbl = t(i.key);
   if (i.dots) {
-    return `<span class="lvl"><span class="dots" aria-hidden="true">${[1, 2, 3].map(n => `<i class="${n <= i.dots! ? 'on' : ''}"></i>`).join('')}</span>${i.label}</span>`;
+    return `<span class="lvl"><span class="dots" aria-hidden="true">${[1, 2, 3].map(n => `<i class="${n <= i.dots! ? 'on' : ''}"></i>`).join('')}</span>${lbl}</span>`;
   }
-  return `<span class="lvl">${i.label}</span>`;
+  return `<span class="lvl">${lbl}</span>`;
 };
 
 export const segs = (values: number[], total: number, labelMin: number | null, tipPrefix = ''): string =>

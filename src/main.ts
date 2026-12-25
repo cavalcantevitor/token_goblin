@@ -10,8 +10,9 @@ import '../styles/motion.css';
 import { exportRowsToCSV } from './core/export';
 import { fmtMonth } from './core/format';
 import { levelMatch, periodMatch } from './core/metrics';
+import { initLocale, t, toggleLocale } from './i18n';
 import { TAB_ORDER, store } from './state/store';
-import { applyTheme, initTheme } from './state/theme';
+import { applyTheme, initTheme, syncThemeButtonLabel } from './state/theme';
 import type { CatKey, MetricKey, MonthMetricKey, TabId, TokenGoblinPayload } from './types/payload';
 import {
   initFilters,
@@ -59,6 +60,11 @@ function syncTabSlider(animate = true): void {
   );
 }
 
+function updateFooterTimestamp(): void {
+  const el = document.getElementById('footerUpdated');
+  if (el) el.textContent = t('footer.updatedAt', { ts: store.payload?.generatedAt || '' }).trim();
+}
+
 function renderCurrentTab(): void {
   renderFilterMeta();
   if (store.state.tab === 'overview') {
@@ -97,12 +103,12 @@ function setTab(tab: TabId, swipeDir = 0, pushHistory = true): void {
   const isSameTab = store.state.tab === tab;
   store.state.tab = tab;
 
-  TAB_ORDER.forEach(t => {
-    const p = document.getElementById(`panel-${t}`);
+  TAB_ORDER.forEach(tId => {
+    const p = document.getElementById(`panel-${tId}`);
     if (!p) return;
-    p.hidden = t !== tab;
+    p.hidden = tId !== tab;
     p.classList.remove('anim-left', 'anim-right', 'is-entering');
-    if (t === tab) {
+    if (tId === tab) {
       void p.offsetWidth;
       if (swipeDir !== 0) {
         p.classList.add(swipeDir > 0 ? 'anim-left' : 'anim-right');
@@ -135,7 +141,30 @@ function stepPeriod(dir: -1 | 1): void {
   store.state.period = seq[nextIdx];
   store.syncUrlHash();
   renderCurrentTab();
-  showToast(store.state.period === 'all' ? 'Período: Todos os meses' : `Período: ${fmtMonth(store.state.period)}`);
+  showToast(
+    store.state.period === 'all'
+      ? t('toast.periodAll')
+      : t('toast.periodSelected', { month: fmtMonth(store.state.period) }),
+  );
+}
+
+function switchLanguage(): void {
+  toggleLocale();
+  syncThemeButtonLabel();
+  populateFilterOptions();
+  renderPicker();
+  updateFooterTimestamp();
+  renderCurrentTab();
+  if (isShortcutsModalOpen()) {
+    openShortcutsModal();
+  } else if (isModalOpen()) {
+    closeDetail();
+  }
+  requestAnimationFrame(() => {
+    syncTabSlider(false);
+    syncAllSegmentedSliders();
+  });
+  showToast(t('toast.langSwitched'));
 }
 
 async function loadInitialPayload(): Promise<TokenGoblinPayload> {
@@ -158,7 +187,7 @@ async function loadInitialPayload(): Promise<TokenGoblinPayload> {
     // fallback to demo dataset
   }
   const demo = await fetch('./data/demo.v2.json', { cache: 'no-store' });
-  if (!demo.ok) throw new Error('Não foi possível carregar dados locais ou demo.');
+  if (!demo.ok) throw new Error(t('error.loadDemoFailed'));
   store.isDemo = true;
   return (await demo.json()) as TokenGoblinPayload;
 }
@@ -172,16 +201,16 @@ async function refreshLiveData(): Promise<void> {
   }
   try {
     const res = await fetch('/api/refresh', { method: 'POST' });
-    if (!res.ok) throw new Error('Falha ao atualizar');
+    if (!res.ok) throw new Error('Refresh failed');
     const next = (await res.json()) as TokenGoblinPayload;
     store.setPayload(next, true);
     populateFilterOptions();
     renderPicker();
-    document.getElementById('footerUpdated')!.textContent = `Atualizado ${next.generatedAt}`;
+    updateFooterTimestamp();
     renderCurrentTab();
-    showToast('Dados atualizados');
+    showToast(t('toast.dataUpdated'));
   } catch {
-    showToast('Servidor local indisponível para atualização');
+    showToast(t('toast.refreshUnavailable'));
   } finally {
     if (btn) {
       btn.classList.remove('is-spinning');
@@ -192,6 +221,7 @@ async function refreshLiveData(): Promise<void> {
 
 async function bootstrap(): Promise<void> {
   mountSprite();
+  initLocale();
   initTheme();
   initTooltips();
   initModal();
@@ -200,7 +230,7 @@ async function bootstrap(): Promise<void> {
   store.setPayload(payload, false);
   store.restoreFromUrlHash();
   populateFilterOptions();
-  document.getElementById('footerUpdated')!.textContent = `Atualizado ${payload.generatedAt || ''}`;
+  updateFooterTimestamp();
 
   const applyLoadedPayload = (next: TokenGoblinPayload, isDemoMode: boolean) => {
     store.isDemo = isDemoMode;
@@ -213,7 +243,7 @@ async function bootstrap(): Promise<void> {
     store.state.hermesMinAmp = 0;
     populateFilterOptions();
     renderPicker();
-    document.getElementById('footerUpdated')!.textContent = `Atualizado ${next.generatedAt || ''}`;
+    updateFooterTimestamp();
     const demoBadge = document.getElementById('demoBadge');
     if (demoBadge) demoBadge.hidden = !store.isDemo;
     const hasHermes = (next.hermes?.sessions?.length || 0) > 0;
@@ -228,12 +258,12 @@ async function bootstrap(): Promise<void> {
       const text = await file.text();
       const parsed = JSON.parse(text) as TokenGoblinPayload;
       if (!parsed || !Array.isArray(parsed.records) || typeof parsed.pricing !== 'object') {
-        throw new Error('Formato inválido');
+        throw new Error('Invalid format');
       }
       applyLoadedPayload(parsed, false);
-      showToast(`JSON carregado (${parsed.records.length} registros)`);
+      showToast(t('toast.jsonLoaded', { count: parsed.records.length }));
     } catch {
-      showToast('Arquivo JSON inválido (esperado Schema v2)');
+      showToast(t('toast.jsonInvalid'));
     }
   };
 
@@ -277,6 +307,7 @@ async function bootstrap(): Promise<void> {
   if (hermesTabBtn) hermesTabBtn.hidden = !hasHermes;
   if (!hasHermes && store.state.tab === 'hermes') store.state.tab = 'overview';
 
+  document.getElementById('langBtn')?.addEventListener('click', () => switchLanguage());
   document.getElementById('themeBtn')?.addEventListener('click', () => {
     applyTheme(store.state.theme === 'dark' ? 'light' : 'dark', true);
   });
@@ -363,7 +394,7 @@ async function bootstrap(): Promise<void> {
   document.getElementById('csvBtn')?.addEventListener('click', () => {
     const { sorted } = getTableData();
     exportRowsToCSV(sorted, store.state.period);
-    showToast(`CSV exportado (${sorted.length} linhas)`);
+    showToast(t('toast.csvExported', { count: sorted.length }));
   });
   document.getElementById('hermesShowAllBtn')?.addEventListener('click', () => {
     store.state.hermesShowAll = !store.state.hermesShowAll;
@@ -376,26 +407,26 @@ async function bootstrap(): Promise<void> {
 
   // Delegated clicks
   document.addEventListener('click', e => {
-    const t = e.target as HTMLElement;
-    const tipBtn = t.closest<HTMLElement>('.info-tip');
+    const target = e.target as HTMLElement;
+    const tipBtn = target.closest<HTMLElement>('.info-tip');
     if (tipBtn) {
       e.stopPropagation();
       showTipForEl(tipBtn);
       return;
     }
-    const clearBtn = t.closest<HTMLElement>('[data-clear-filters]');
+    const clearBtn = target.closest<HTMLElement>('[data-clear-filters]');
     if (clearBtn && !clearBtn.closest('#activeChipsBar')) {
       resetFiltersWithUndo(store.state.tab === 'hermes' ? 'hermes' : 'global', renderCurrentTab);
       return;
     }
-    const mc = t.closest<HTMLElement>('[data-month]');
+    const mc = target.closest<HTMLElement>('[data-month]');
     if (mc?.dataset.month) {
       store.state.period = store.state.period === mc.dataset.month ? 'all' : mc.dataset.month;
       store.syncUrlHash();
       renderCurrentTab();
       return;
     }
-    const cat = t.closest<HTMLElement>('[data-cat]');
+    const cat = target.closest<HTMLElement>('[data-cat]');
     if (cat?.dataset.cat) {
       const k = cat.dataset.cat as CatKey;
       store.state.focus = store.state.focus === k ? null : k;
@@ -404,20 +435,20 @@ async function bootstrap(): Promise<void> {
       renderRanking();
       return;
     }
-    const rt = t.closest<HTMLElement>('[data-rank-toggle]');
+    const rt = target.closest<HTMLElement>('[data-rank-toggle]');
     if (rt) {
       store.state.rankShowAll = !store.state.rankShowAll;
       renderRanking();
       return;
     }
-    const vp = t.closest<HTMLElement>('[data-vsa]');
+    const vp = target.closest<HTMLElement>('[data-vsa]');
     if (vp?.dataset.vsa && vp.dataset.vsb) {
       store.state.vsA = vp.dataset.vsa;
       store.state.vsB = vp.dataset.vsb;
       renderVersus();
       return;
     }
-    const sp = t.closest<HTMLElement>('[data-sim-preset]');
+    const sp = target.closest<HTMLElement>('[data-sim-preset]');
     if (sp?.dataset.simPreset) {
       const [m, pctStr] = sp.dataset.simPreset.split('|');
       if (store.payload.pricing[m]) {
@@ -429,7 +460,7 @@ async function bootstrap(): Promise<void> {
       }
       return;
     }
-    const sim = t.closest<HTMLElement>('[data-simulate]');
+    const sim = target.closest<HTMLElement>('[data-simulate]');
     if (sim?.dataset.simulate) {
       store.state.sim = sim.dataset.simulate;
       closeDetail();
@@ -437,7 +468,7 @@ async function bootstrap(): Promise<void> {
       document.getElementById('simSource')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    const sortBtn = t.closest<HTMLElement>('[data-sort]');
+    const sortBtn = target.closest<HTMLElement>('[data-sort]');
     if (sortBtn?.dataset.sort) {
       const k = sortBtn.dataset.sort;
       store.state.tSort =
@@ -447,7 +478,7 @@ async function bootstrap(): Promise<void> {
       renderTable();
       return;
     }
-    const hs = t.closest<HTMLElement>('[data-hermes-sess]');
+    const hs = target.closest<HTMLElement>('[data-hermes-sess]');
     if (hs?.dataset.hermesSess) {
       const H = store.payload.hermes;
       const list = [...H.sessions]
@@ -471,7 +502,7 @@ async function bootstrap(): Promise<void> {
       if (found) openHermesSessionDetail(found, list);
       return;
     }
-    const gs = t.closest<HTMLElement>('[data-sess-id]');
+    const gs = target.closest<HTMLElement>('[data-sess-id]');
     if (gs?.dataset.sessId) {
       const list = (store.payload.sessions || [])
         .filter(
@@ -487,8 +518,8 @@ async function bootstrap(): Promise<void> {
       if (found) openSessionDetail(found, list);
       return;
     }
-    const row = t.closest<HTMLElement>('[data-row]');
-    if (row?.dataset.row && !t.closest('.ds-modal')) {
+    const row = target.closest<HTMLElement>('[data-row]');
+    if (row?.dataset.row && !target.closest('.ds-modal')) {
       const container = row.closest('#rankRows, #tbody');
       const siblingIds = container
         ? Array.from(container.querySelectorAll<HTMLElement>('[data-row]'))
@@ -498,10 +529,10 @@ async function bootstrap(): Promise<void> {
       openModelDetail(row.dataset.row, siblingIds);
       return;
     }
-    if (document.getElementById('modelMenu')?.classList.contains('is-open') && !t.closest('#modelDropdown')) {
+    if (document.getElementById('modelMenu')?.classList.contains('is-open') && !target.closest('#modelDropdown')) {
       toggleMenu(false);
     }
-    if (!t.closest('#touchTipSheet')) hideTip();
+    if (!target.closest('#touchTipSheet')) hideTip();
   });
 
   // Keyboard shortcuts
@@ -553,12 +584,14 @@ async function bootstrap(): Promise<void> {
         store.state.group = next;
         syncGroupCtl(next);
         renderCurrentTab();
-        showToast(next === 'model' ? 'Agrupado por Modelos' : 'Agrupado por Variantes');
+        showToast(next === 'model' ? t('toast.groupedByModels') : t('toast.groupedByVariants'));
       }
     } else if (e.key === '0') {
       resetFiltersWithUndo(store.state.tab === 'hermes' ? 'hermes' : 'global', renderCurrentTab);
     } else if (e.key === 't' || e.key === 'T') {
       applyTheme(store.state.theme === 'dark' ? 'light' : 'dark', true);
+    } else if (e.key === 'l' || e.key === 'L') {
+      switchLanguage();
     } else if (e.key === '/' && store.state.tab !== 'hermes') {
       e.preventDefault();
       toggleMenu(true);
@@ -576,5 +609,5 @@ async function bootstrap(): Promise<void> {
 
 bootstrap().catch(err => {
   console.error(err);
-  document.body.innerHTML = `<div style="padding:32px;font-family:sans-serif"><h2>Erro ao carregar Token Goblin v4</h2><pre>${String(err)}</pre></div>`;
+  document.body.innerHTML = `<div style="padding:32px;font-family:sans-serif"><h2>${t('error.loadTitle')}</h2><pre>${String(err)}</pre></div>`;
 });

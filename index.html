@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Token Goblin v0.1.0</title>
+  <title>Token Goblin v0.1.1</title>
 </head>
 <body>
   <div id="svgSpriteHost" style="display:none" aria-hidden="true"></div>
@@ -13,39 +13,43 @@
       <div class="ds-topbar-inner">
         <div class="ds-brand-group" style="gap:8px">
           <span class="ds-wordmark">Token Goblin</span>
-          <span class="ds-badge ds-badge--accent" id="demoBadge" hidden>Demo</span>
+          <span class="ds-badge ds-badge--accent" id="demoBadge" hidden data-i18n="common.demo">Demo</span>
         </div>
 
-        <nav class="ds-tabs" id="mainTabs" role="tablist" aria-label="Seções do painel">
+        <nav class="ds-tabs" id="mainTabs" role="tablist" aria-label="Dashboard sections" data-i18n-aria-label="topbar.navAria">
           <button class="ds-tab" data-tab="overview" role="tab" aria-selected="true">
             <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-grid"/></svg>
-            Visão Geral
+            <span data-i18n="topbar.tabOverview">Overview</span>
           </button>
           <button class="ds-tab" data-tab="compare" role="tab" aria-selected="false">
             <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-sliders"/></svg>
-            Comparação
+            <span data-i18n="topbar.tabCompare">Compare</span>
           </button>
           <button class="ds-tab" data-tab="sessions" role="tab" aria-selected="false">
             <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-layers"/></svg>
-            Sessões &amp; Dados
+            <span data-i18n="topbar.tabSessions">Sessions &amp; Data</span>
           </button>
           <button class="ds-tab" data-tab="hermes" role="tab" aria-selected="false">
             <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-bot"/></svg>
-            Hermes
+            <span data-i18n="topbar.tabHermes">Hermes</span>
           </button>
         </nav>
 
         <div class="ds-topbar-controls">
-          <button class="ds-btn ds-btn--ghost ds-btn--sm" id="loadJsonBtn" type="button" hidden title="Carregar arquivo usage.v2.json localmente no navegador">
+          <button class="ds-btn ds-btn--ghost ds-btn--sm" id="loadJsonBtn" type="button" hidden title="Load a usage.v2.json file locally in your browser" data-i18n-title="topbar.loadJsonTitle">
             <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-upload"/></svg>
-            <span>Carregar JSON</span>
+            <span data-i18n="topbar.loadJson">Load JSON</span>
           </button>
           <input id="loadJsonInput" type="file" accept=".json,application/json" hidden />
-          <button class="ds-btn ds-btn--ghost ds-btn--sm" id="refreshBtn" type="button" hidden title="Atualizar dados locais (tecla R)">
+          <button class="ds-btn ds-btn--ghost ds-btn--sm" id="refreshBtn" type="button" hidden title="Refresh local data (key R)" data-i18n-title="topbar.refreshTitle">
             <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-refresh"/></svg>
-            <span>Atualizar</span>
+            <span data-i18n="topbar.refresh">Refresh</span>
           </button>
-          <button class="ds-btn ds-btn--ghost ds-btn--sm ds-btn--icon" id="themeBtn" type="button" aria-label="Alternar tema" title="Alternar para modo claro (tecla T)">
+          <button class="ds-btn ds-btn--ghost ds-btn--sm" id="langBtn" type="button" aria-label="Mudar para Português (key L)" title="Mudar para Português (key L)">
+            <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-globe"/></svg>
+            <span data-lang-label>EN</span>
+          </button>
+          <button class="ds-btn ds-btn--ghost ds-btn--sm ds-btn--icon" id="themeBtn" type="button" aria-label="Switch to light mode (key T)" title="Switch to light mode (key T)">
             <svg class="ds-icon" aria-hidden="true"><use id="themeIconUse" href="#ic-sun"/></svg>
           </button>
         </div>
@@ -54,49 +58,49 @@
 
     <div class="app-shell" id="appShell">
       <div class="sidebar-pane" id="sidebarPane">
-        <aside class="filter-sidebar" id="filterSidebar" aria-label="Filtros do painel">
+        <aside class="filter-sidebar" id="filterSidebar" aria-label="Dashboard filters" data-i18n-aria-label="sidebar.aria">
           <div class="sheet-handle-wrap" id="filterSheetHandle" aria-hidden="true"><span class="sheet-handle"></span></div>
           <div class="sheet-head-mob">
-            <span class="sheet-title-mob" id="sheetTitleMob">Filtros</span>
-            <button class="ds-btn ds-btn--ghost ds-btn--icon ds-btn--sm" id="sheetCloseMob" type="button" aria-label="Fechar filtros">
+            <span class="sheet-title-mob" id="sheetTitleMob" data-i18n="sidebar.filters">Filters</span>
+            <button class="ds-btn ds-btn--ghost ds-btn--icon ds-btn--sm" id="sheetCloseMob" type="button" aria-label="Close filters" data-i18n-aria-label="sidebar.closeFilters">
               <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-x"/></svg>
             </button>
           </div>
 
           <div class="sidebar-fields" id="globalFilters">
             <div class="filter-field filter-field--full">
-              <label class="filter-label" for="pickerBtn">Modelos</label>
+              <label class="filter-label" for="pickerBtn" data-i18n="sidebar.models">Models</label>
               <div class="ds-dropdown" id="modelDropdown">
                 <button class="ds-btn ds-btn--secondary" id="pickerBtn" type="button" aria-haspopup="true" aria-expanded="false">
                   <span class="picker-btn-left">
                     <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-cpu"/></svg>
-                    <span id="pickerLabel">Todos os modelos</span>
+                    <span id="pickerLabel">All models</span>
                   </span>
                   <svg class="ds-icon ds-icon--sm chev-rot" aria-hidden="true"><use href="#ic-chev-down"/></svg>
                 </button>
-                <div class="ds-menu" id="modelMenu" role="dialog" aria-label="Filtrar modelos">
+                <div class="ds-menu" id="modelMenu" role="dialog" aria-label="Filter models" data-i18n-aria-label="sidebar.filterModelsAria">
                   <div class="pop-top">
                     <div class="ds-input-group">
                       <span class="ds-input-prefix"><svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-search"/></svg></span>
-                      <input class="ds-input ds-input--sm" id="popSearch" type="search" placeholder="Buscar modelo (/)" autocomplete="off" />
+                      <input class="ds-input ds-input--sm" id="popSearch" type="search" placeholder="Search model (/)" data-i18n-placeholder="sidebar.searchPlaceholder" autocomplete="off" />
                     </div>
                     <div class="ds-select-wrap" style="width:112px;flex-shrink:0">
-                      <select class="ds-select ds-select--sm" id="popPreset" aria-label="Atalhos">
-                        <option value="">Atalhos</option>
-                        <option value="all">Todos</option>
-                        <option value="top5">Top 5</option>
-                        <option value="no55">Sem gpt-5.5</option>
+                      <select class="ds-select ds-select--sm" id="popPreset" aria-label="Presets" data-i18n-aria-label="sidebar.presetsAria">
+                        <option value="" data-i18n="sidebar.presets">Presets</option>
+                        <option value="all" data-i18n="sidebar.presetAll">All</option>
+                        <option value="top5" data-i18n="sidebar.presetTop5">Top 5</option>
+                        <option value="no55" data-i18n="sidebar.presetNo55">Exclude gpt-5.5</option>
                         <option value="OpenAI">OpenAI</option>
                         <option value="Google">Google</option>
                         <option value="Anthropic">Anthropic</option>
-                        <option value="none">Nenhum</option>
+                        <option value="none" data-i18n="sidebar.presetNone">None</option>
                       </select>
                       <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
                     </div>
                   </div>
                   <div class="mob-prov-chips" id="mobProvChips">
-                    <button class="mob-prov-chip" type="button" data-preset="all">Todos</button>
-                    <button class="mob-prov-chip" type="button" data-preset="top5">Top 5</button>
+                    <button class="mob-prov-chip" type="button" data-preset="all" data-i18n="sidebar.presetAll">All</button>
+                    <button class="mob-prov-chip" type="button" data-preset="top5" data-i18n="sidebar.presetTop5">Top 5</button>
                     <button class="mob-prov-chip" type="button" data-preset="OpenAI">OpenAI</button>
                     <button class="mob-prov-chip" type="button" data-preset="Google">Google</button>
                     <button class="mob-prov-chip" type="button" data-preset="Anthropic">Anthropic</button>
@@ -107,45 +111,45 @@
             </div>
 
             <div class="filter-field">
-              <label class="filter-label" for="periodSelect">Período</label>
+              <label class="filter-label" for="periodSelect" data-i18n="sidebar.period">Period</label>
               <div class="ds-select-wrap">
-                <select class="ds-select" id="periodSelect" aria-label="Período"></select>
+                <select class="ds-select" id="periodSelect" aria-label="Period" data-i18n-aria-label="sidebar.period"></select>
                 <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
               </div>
             </div>
 
             <div class="filter-field">
-              <label class="filter-label" for="toolSelect">Ferramenta</label>
+              <label class="filter-label" for="toolSelect" data-i18n="sidebar.tool">Tool</label>
               <div class="ds-select-wrap">
-                <select class="ds-select" id="toolSelect" aria-label="Ferramenta">
-                  <option value="all">Todas</option>
+                <select class="ds-select" id="toolSelect" aria-label="Tool" data-i18n-aria-label="sidebar.tool">
+                  <option value="all" data-i18n="common.allFem">All</option>
                 </select>
                 <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
               </div>
             </div>
 
             <div class="filter-field">
-              <label class="filter-label" for="levelSelect">Raciocínio</label>
+              <label class="filter-label" for="levelSelect" data-i18n="sidebar.reasoning">Reasoning</label>
               <div class="ds-select-wrap">
-                <select class="ds-select" id="levelSelect" aria-label="Raciocínio">
-                  <option value="all">Todos</option>
+                <select class="ds-select" id="levelSelect" aria-label="Reasoning" data-i18n-aria-label="sidebar.reasoning">
+                  <option value="all" data-i18n="common.all">All</option>
                   <option value="low">Low</option>
                   <option value="medium">Medium</option>
                   <option value="high">High</option>
                   <option value="xhigh">XHigh</option>
-                  <option value="other">Padrão / outros</option>
+                  <option value="other" data-i18n="sidebar.reasoningOther">Default / other</option>
                 </select>
                 <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
               </div>
             </div>
 
             <div class="filter-field">
-              <label class="filter-label" for="billingSelect">Cobrança</label>
+              <label class="filter-label" for="billingSelect" data-i18n="sidebar.billing">Billing</label>
               <div class="ds-select-wrap">
-                <select class="ds-select" id="billingSelect" aria-label="Cobrança">
-                  <option value="all">Todas</option>
-                  <option value="api">API (direta)</option>
-                  <option value="subscription">Assinatura</option>
+                <select class="ds-select" id="billingSelect" aria-label="Billing" data-i18n-aria-label="sidebar.billing">
+                  <option value="all" data-i18n="common.allFem">All</option>
+                  <option value="api" data-i18n="sidebar.billingApi">Direct API</option>
+                  <option value="subscription" data-i18n="sidebar.billingSub">Subscription</option>
                 </select>
                 <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
               </div>
@@ -153,53 +157,53 @@
 
             <button class="ds-btn ds-btn--secondary ds-btn--sm sidebar-reset" id="resetBtn" type="button" hidden>
               <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-x"/></svg>
-              Limpar filtros
+              <span data-i18n="common.resetFilters">Clear filters</span>
             </button>
           </div>
 
           <div class="sidebar-fields" id="hermesFilters" hidden>
             <div class="filter-field">
-              <label class="filter-label" for="hermesSourceSelect">Origem</label>
+              <label class="filter-label" for="hermesSourceSelect" data-i18n="sidebar.hermesSource">Source</label>
               <div class="ds-select-wrap">
-                <select class="ds-select" id="hermesSourceSelect" aria-label="Origem no Hermes"></select>
+                <select class="ds-select" id="hermesSourceSelect" aria-label="Hermes source" data-i18n-aria-label="sidebar.hermesSourceAria"></select>
                 <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
               </div>
             </div>
 
             <div class="filter-field">
-              <label class="filter-label" for="hermesAmpSelect">Amplificação mínima</label>
+              <label class="filter-label" for="hermesAmpSelect" data-i18n="sidebar.hermesMinAmp">Min amplification</label>
               <div class="ds-select-wrap">
-                <select class="ds-select" id="hermesAmpSelect" aria-label="Amplificação mínima">
-                  <option value="0">Todas</option>
-                  <option value="3">≥ 3× chamadas/turno</option>
-                  <option value="5">≥ 5× chamadas/turno</option>
-                  <option value="8">≥ 8× (alto loop)</option>
+                <select class="ds-select" id="hermesAmpSelect" aria-label="Min amplification" data-i18n-aria-label="sidebar.hermesMinAmp">
+                  <option value="0" data-i18n="common.allFem">All</option>
+                  <option value="3" data-i18n="sidebar.amp3">≥ 3× calls/turn</option>
+                  <option value="5" data-i18n="sidebar.amp5">≥ 5× calls/turn</option>
+                  <option value="8" data-i18n="sidebar.amp8">≥ 8× (high loop)</option>
                 </select>
                 <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
               </div>
             </div>
 
             <div class="filter-field">
-              <label class="filter-label" for="hermesSessSortSelect">Ordenar sessões</label>
+              <label class="filter-label" for="hermesSessSortSelect" data-i18n="sidebar.hermesSessSort">Sort sessions</label>
               <div class="ds-select-wrap">
-                <select class="ds-select" id="hermesSessSortSelect" aria-label="Ordenar sessões do Hermes">
-                  <option value="cost">Maior custo</option>
-                  <option value="amp">Maior amplificação</option>
-                  <option value="cpt">Maior US$ / turno</option>
-                  <option value="payload">Maior payload de tools</option>
-                  <option value="date">Mais recente</option>
+                <select class="ds-select" id="hermesSessSortSelect" aria-label="Sort Hermes sessions" data-i18n-aria-label="sidebar.hermesSessSortAria">
+                  <option value="cost" data-i18n="sidebar.sortCost">Highest cost</option>
+                  <option value="amp" data-i18n="sidebar.sortAmp">Highest amplification</option>
+                  <option value="cpt" data-i18n="sidebar.sortCpt">Highest $ / turn</option>
+                  <option value="payload" data-i18n="sidebar.sortPayload">Largest tool payload</option>
+                  <option value="date" data-i18n="sidebar.sortDate">Most recent</option>
                 </select>
                 <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
               </div>
             </div>
 
             <div class="filter-field">
-              <label class="filter-label" for="hermesToolSortSelect">Payload das tools</label>
+              <label class="filter-label" for="hermesToolSortSelect" data-i18n="sidebar.hermesToolSort">Tool payload</label>
               <div class="ds-select-wrap">
-                <select class="ds-select" id="hermesToolSortSelect" aria-label="Ordenar ferramentas do Hermes">
-                  <option value="total">Volume total</option>
-                  <option value="avg">Média / chamada</option>
-                  <option value="err">Maior taxa de erro</option>
+                <select class="ds-select" id="hermesToolSortSelect" aria-label="Sort Hermes tools" data-i18n-aria-label="sidebar.hermesToolSortAria">
+                  <option value="total" data-i18n="sidebar.toolSortTotal">Total volume</option>
+                  <option value="avg" data-i18n="sidebar.toolSortAvg">Average / call</option>
+                  <option value="err" data-i18n="sidebar.toolSortErr">Highest error rate</option>
                 </select>
                 <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
               </div>
@@ -207,22 +211,22 @@
 
             <button class="ds-btn ds-btn--secondary ds-btn--sm sidebar-reset" id="resetHermesBtn" type="button" hidden>
               <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-x"/></svg>
-              Limpar filtros
+              <span data-i18n="common.resetFilters">Clear filters</span>
             </button>
 
-            <p class="sidebar-hint">Dados locais do Hermes (chat, tarefas em segundo plano e ferramentas).</p>
+            <p class="sidebar-hint" data-i18n="sidebar.hermesHint">Local Hermes data (chat, background tasks, and tools).</p>
           </div>
 
           <div class="sheet-foot-mob">
-            <button class="ds-btn ds-btn--primary" id="sheetDoneMob" type="button">Ver resultados</button>
+            <button class="ds-btn ds-btn--primary" id="sheetDoneMob" type="button" data-i18n="sidebar.viewResults">View results</button>
           </div>
         </aside>
       </div>
 
       <div class="main-scroll" id="mainScroll">
-        <div class="active-chips-bar" id="activeChipsBar" aria-label="Filtros ativos" hidden></div>
+        <div class="active-chips-bar" id="activeChipsBar" aria-label="Active filters" data-i18n-aria-label="sidebar.activeFiltersAria" hidden></div>
 
-        <!-- TAB 1: VISÃO GERAL -->
+        <!-- TAB 1: OVERVIEW -->
         <main class="ds-workspace" id="panel-overview" role="tabpanel">
           <section class="kpi-strip kpi-strip--5" id="kpiRow"></section>
 
@@ -230,8 +234,8 @@
             <div class="anatomy" id="anatomy">
               <div class="cat-grid" id="catGrid"></div>
               <div class="anat-bars">
-                <div class="anat-row"><span class="anat-label">Custo</span><div class="stack" id="anatCost"></div></div>
-                <div class="anat-row"><span class="anat-label">Tokens</span><div class="stack stack--thin" id="anatTok"></div></div>
+                <div class="anat-row"><span class="anat-label" data-i18n="common.cost">Cost</span><div class="stack" id="anatCost"></div></div>
+                <div class="anat-row"><span class="anat-label" data-i18n="common.tokens">Tokens</span><div class="stack stack--thin" id="anatTok"></div></div>
               </div>
             </div>
           </section>
@@ -240,18 +244,18 @@
             <div class="ds-card-head">
               <div>
                 <h2 class="ds-card-title">
-                  Evolução mensal
-                  <button class="info-tip" type="button" aria-label="Sobre Evolução mensal" data-tip-wide="1" data-tip="Evolução mensal|Clique em qualquer mês para isolar o período nos filtros. A linha tracejada mostra o custo efetivo por 1M de tokens.">
+                  <span data-i18n="overview.monthlyTitle">Monthly trend</span>
+                  <button class="info-tip" type="button" aria-label="About Monthly trend" data-i18n-aria-label="overview.monthlyTipAria" data-tip-wide="1" data-i18n-tip="overview.monthlyTitle|overview.monthlyTipBody" data-tip="Monthly trend|Click any month to isolate it in the filters. The dashed line tracks effective cost per 1M tokens.">
                     <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-help"/></svg>
                   </button>
                 </h2>
               </div>
               <div class="ctl-row">
-                <button class="ds-pill" id="trendToggleBtn" type="button" aria-pressed="true">Linha US$/1M</button>
-                <div class="ds-segmented ds-segmented--sm" id="monthMetricCtl" role="group" aria-label="Métrica mensal">
-                  <button class="ds-seg-btn" data-val="cost" aria-pressed="true">Custo (US$)</button>
-                  <button class="ds-seg-btn" data-val="per1m" aria-pressed="false">US$ / 1M</button>
-                  <button class="ds-seg-btn" data-val="tokens" aria-pressed="false">Tokens</button>
+                <button class="ds-pill" id="trendToggleBtn" type="button" aria-pressed="true" data-i18n="overview.trendLineBtn">$/1M line</button>
+                <div class="ds-segmented ds-segmented--sm" id="monthMetricCtl" role="group" aria-label="Monthly metric" data-i18n-aria-label="overview.monthMetricAria">
+                  <button class="ds-seg-btn" data-val="cost" aria-pressed="true" data-i18n="overview.metricCost">Cost ($)</button>
+                  <button class="ds-seg-btn" data-val="per1m" aria-pressed="false" data-i18n="overview.metricPer1m">$ / 1M</button>
+                  <button class="ds-seg-btn" data-val="tokens" aria-pressed="false" data-i18n="overview.metricTokens">Tokens</button>
                 </div>
               </div>
             </div>
@@ -269,27 +273,27 @@
           <section class="ds-card">
             <div class="ds-card-head">
               <div>
-                <h2 class="ds-card-title">Custo por modelo</h2>
+                <h2 class="ds-card-title" data-i18n="overview.costByModel">Cost by model</h2>
                 <p class="ds-card-desc" id="rankDesc"></p>
               </div>
               <div class="ctl-row">
                 <div class="ds-select-wrap">
-                  <select class="ds-select ds-select--sm" id="rankMetricSelect" aria-label="Métrica do ranking">
-                    <option value="cost">Gasto total</option>
-                    <option value="per1m">Custo / 1M tokens</option>
-                    <option value="perCall">Custo / chamada</option>
-                    <option value="perSess">Custo / sessão</option>
-                    <option value="tokens">Tokens</option>
+                  <select class="ds-select ds-select--sm" id="rankMetricSelect" aria-label="Ranking metric" data-i18n-aria-label="overview.rankMetricAria">
+                    <option value="cost" data-i18n="overview.rankOptCost">Total spend</option>
+                    <option value="per1m" data-i18n="overview.rankOptPer1m">Cost / 1M tokens</option>
+                    <option value="perCall" data-i18n="overview.rankOptPerCall">Cost / call</option>
+                    <option value="perSess" data-i18n="overview.rankOptPerSess">Cost / session</option>
+                    <option value="tokens" data-i18n="overview.rankOptTokens">Tokens</option>
                   </select>
                   <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
                 </div>
-                <div class="ds-segmented ds-segmented--sm" id="scaleCtl" role="group" aria-label="Escala">
-                  <button class="ds-seg-btn" data-val="abs" aria-pressed="true">Absoluto</button>
+                <div class="ds-segmented ds-segmented--sm" id="scaleCtl" role="group" aria-label="Scale" data-i18n-aria-label="overview.scaleAria">
+                  <button class="ds-seg-btn" data-val="abs" aria-pressed="true" data-i18n="overview.scaleAbs">Absolute</button>
                   <button class="ds-seg-btn" data-val="pct" aria-pressed="false">100%</button>
                 </div>
-                <div class="ds-segmented ds-segmented--sm" id="groupCtl" role="group" aria-label="Agrupamento">
-                  <button class="ds-seg-btn" data-val="variant" aria-pressed="true">Variantes</button>
-                  <button class="ds-seg-btn" data-val="model" aria-pressed="false">Modelos</button>
+                <div class="ds-segmented ds-segmented--sm" id="groupCtl" role="group" aria-label="Grouping" data-i18n-aria-label="overview.groupAria">
+                  <button class="ds-seg-btn" data-val="variant" aria-pressed="true" data-i18n="overview.groupVariants">Variants</button>
+                  <button class="ds-seg-btn" data-val="model" aria-pressed="false" data-i18n="overview.groupModels">Models</button>
                 </div>
               </div>
             </div>
@@ -300,14 +304,14 @@
           </section>
         </main>
 
-        <!-- TAB 2: COMPARAÇÃO -->
+        <!-- TAB 2: COMPARE -->
         <main class="ds-workspace" id="panel-compare" role="tabpanel" hidden>
           <section class="ds-card">
             <div class="ds-card-head">
               <div>
                 <h2 class="ds-card-title">
-                  Preço × Volume
-                  <button class="info-tip" type="button" aria-label="Sobre Preço × Volume" data-tip-wide="1" data-tip="Preço × Volume|Cruza o volume de tokens (escala log) contra o custo efetivo por 1M de tokens. O quadrante superior direito destaca onde está o maior potencial de economia.">
+                  <span data-i18n="compare.priceVolumeTitle">Price × Volume</span>
+                  <button class="info-tip" type="button" aria-label="About Price × Volume" data-i18n-aria-label="compare.priceVolumeTipAria" data-tip-wide="1" data-i18n-tip="compare.priceVolumeTitle|compare.priceVolumeTipBody" data-tip="Price × Volume|Plots token volume (log scale) against effective cost per 1M tokens. The upper-right quadrant highlights the biggest savings opportunities.">
                     <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-help"/></svg>
                   </button>
                 </h2>
@@ -323,7 +327,7 @@
           <section class="ds-card">
             <div class="ds-card-head">
               <div>
-                <h2 class="ds-card-title">Comparador 1×1 e raciocínio</h2>
+                <h2 class="ds-card-title" data-i18n="compare.versusTitle">1×1 comparison &amp; reasoning</h2>
               </div>
             </div>
             <div id="reasoningMatrix"></div>
@@ -334,19 +338,19 @@
             <div class="ds-card-head">
               <div>
                 <h2 class="ds-card-title">
-                  Simulador de custo
-                  <button class="info-tip" type="button" aria-label="Sobre Simulador de custo" data-tip-wide="1" data-tip="Simulador de custo|Reprecifica o mesmo volume real de tokens em outro modelo ou em um mix de roteamento entre dois modelos.">
+                  <span data-i18n="compare.simTitle">Cost simulator</span>
+                  <button class="info-tip" type="button" aria-label="About Cost simulator" data-i18n-aria-label="compare.simTipAria" data-tip-wide="1" data-i18n-tip="compare.simTitle|compare.simTipBody" data-tip="Cost simulator|Reprices the exact same token volume onto another model or a routing mix between two models.">
                     <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-help"/></svg>
                   </button>
                 </h2>
               </div>
               <div class="ctl-row">
-                <div class="ds-segmented ds-segmented--sm" id="simModeCtl" role="group" aria-label="Modo do simulador">
-                  <button class="ds-seg-btn" data-val="all" aria-pressed="true">100% em 1 modelo</button>
-                  <button class="ds-seg-btn" data-val="mix" aria-pressed="false">Mix de roteamento</button>
+                <div class="ds-segmented ds-segmented--sm" id="simModeCtl" role="group" aria-label="Simulator mode" data-i18n-aria-label="compare.simModeAria">
+                  <button class="ds-seg-btn" data-val="all" aria-pressed="true" data-i18n="compare.simModeAll">100% on 1 model</button>
+                  <button class="ds-seg-btn" data-val="mix" aria-pressed="false" data-i18n="compare.simModeMix">Routing mix</button>
                 </div>
                 <div class="ds-select-wrap" style="min-width:210px">
-                  <select class="ds-select ds-select--sm" id="simSource" aria-label="Trabalho base"></select>
+                  <select class="ds-select ds-select--sm" id="simSource" aria-label="Base workload" data-i18n-aria-label="compare.simSourceAria"></select>
                   <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
                 </div>
               </div>
@@ -358,18 +362,18 @@
               <div class="mix-grid">
                 <div class="mix-controls">
                   <div>
-                    <div class="mix-label"><span>Modelo secundário</span></div>
+                    <div class="mix-label"><span data-i18n="compare.secondaryModel">Secondary model</span></div>
                     <div class="ds-select-wrap" style="width:100%">
-                      <select class="ds-select" id="mixSecSel" aria-label="Modelo secundário"></select>
+                      <select class="ds-select" id="mixSecSel" aria-label="Secondary model" data-i18n-aria-label="compare.secondaryModel"></select>
                       <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
                     </div>
                   </div>
                   <div>
                     <div class="mix-label">
-                      <span>Parcela roteada para <b id="mixSecName"></b></span>
+                      <span><span data-i18n="compare.routedShareTo">Share routed to</span> <b id="mixSecName"></b></span>
                       <span class="ds-mono" id="mixPctVal" style="color:var(--text-primary);font-weight:600">70%</span>
                     </div>
-                    <input class="mix-range" id="mixSlider" type="range" min="0" max="100" step="5" value="70" aria-label="Percentual roteado" />
+                    <input class="mix-range" id="mixSlider" type="range" min="0" max="100" step="5" value="70" aria-label="Routed percentage" data-i18n-aria-label="compare.routedPctAria" />
                     <div class="mix-ticks" id="mixTicks">
                       <button class="mix-tick" data-pct="0">0%</button>
                       <button class="mix-tick" data-pct="25">25%</button>
@@ -381,7 +385,7 @@
                   </div>
                 </div>
                 <div class="mix-result">
-                  <div class="kpi-label">Custo estimado com roteamento</div>
+                  <div class="kpi-label" data-i18n="compare.estimatedRoutingCost">Estimated cost with routing</div>
                   <div class="mix-result-val" id="mixCostVal"></div>
                   <div class="mix-result-diff" id="mixDiffVal"></div>
                   <div class="mix-result-sub" id="mixDetailVal"></div>
@@ -391,7 +395,7 @@
           </section>
         </main>
 
-        <!-- TAB 3: SESSÕES & DADOS -->
+        <!-- TAB 3: SESSIONS & DATA -->
         <main class="ds-workspace" id="panel-sessions" role="tabpanel" hidden>
           <div class="two-col">
             <section class="ds-card" id="ctxCard"></section>
@@ -404,8 +408,8 @@
             <div class="ds-card-head">
               <div>
                 <h2 class="ds-card-title">
-                  Maiores sessões
-                  <button class="info-tip" type="button" aria-label="O que é uma sessão?" data-tip-wide="1" data-tip="O que é uma sessão?|Cada sessão é uma conversa individual gravada pela ferramenta. Mostra as 10 conversas de maior custo nos filtros ativos.">
+                  <span data-i18n="sessions.topSessionsTitle">Largest sessions</span>
+                  <button class="info-tip" type="button" aria-label="What is a session?" data-i18n-aria-label="sessions.topSessionsTipAria" data-tip-wide="1" data-i18n-tip="sessions.topSessionsTipTitle|sessions.topSessionsTipBody" data-tip="What is a session?|Each session is an individual conversation recorded by a tool. Shows the top 10 highest-cost conversations matching the active filters.">
                     <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-help"/></svg>
                   </button>
                 </h2>
@@ -415,14 +419,14 @@
               <table class="ds-table">
                 <thead>
                   <tr>
-                    <th>Data</th>
-                    <th>Sessão</th>
-                    <th>Ferramenta</th>
-                    <th>Modelo</th>
-                    <th class="is-num">Chamadas</th>
-                    <th class="is-num">Pico prompt</th>
-                    <th class="is-num">Cache %</th>
-                    <th class="is-num">Custo</th>
+                    <th data-i18n="sessions.colDate">Date</th>
+                    <th data-i18n="sessions.colSession">Session</th>
+                    <th data-i18n="sessions.colTool">Tool</th>
+                    <th data-i18n="sessions.colModel">Model</th>
+                    <th class="is-num" data-i18n="sessions.colCalls">Calls</th>
+                    <th class="is-num" data-i18n="sessions.colPeakPrompt">Peak prompt</th>
+                    <th class="is-num" data-i18n="sessions.colCachePct">Cache %</th>
+                    <th class="is-num" data-i18n="sessions.colCost">Cost</th>
                     <th class="col-cue" aria-hidden="true"></th>
                   </tr>
                 </thead>
@@ -435,17 +439,17 @@
           <section class="ds-card">
             <div class="ds-card-head">
               <div>
-                <h2 class="ds-card-title">Detalhamento</h2>
+                <h2 class="ds-card-title" data-i18n="sessions.breakdownTitle">Breakdown</h2>
               </div>
               <div class="ctl-row">
                 <button class="ds-btn ds-btn--ghost ds-btn--sm" id="zeroColsBtn" type="button" hidden></button>
-                <div class="ds-segmented ds-segmented--sm" id="unitCtl" role="group" aria-label="Unidade">
-                  <button class="ds-seg-btn" data-val="cost" aria-pressed="true">Custo</button>
-                  <button class="ds-seg-btn" data-val="tokens" aria-pressed="false">Tokens</button>
+                <div class="ds-segmented ds-segmented--sm" id="unitCtl" role="group" aria-label="Unit" data-i18n-aria-label="sessions.unitAria">
+                  <button class="ds-seg-btn" data-val="cost" aria-pressed="true" data-i18n="common.cost">Cost</button>
+                  <button class="ds-seg-btn" data-val="tokens" aria-pressed="false" data-i18n="common.tokens">Tokens</button>
                 </div>
                 <button class="ds-btn ds-btn--secondary ds-btn--sm" id="csvBtn" type="button">
                   <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-download"/></svg>
-                  Exportar CSV
+                  <span data-i18n="sessions.exportCsv">Export CSV</span>
                 </button>
               </div>
             </div>
@@ -462,16 +466,16 @@
             <summary class="ds-details-summary">
               <span class="ds-details-title">
                 <svg class="ds-icon ds-icon--sm ds-details-chev" aria-hidden="true"><use href="#ic-chev-right"/></svg>
-                Saúde das fontes e atualização local
+                <span data-i18n="sessions.sourcesHealthTitle">Source health &amp; local refresh</span>
               </span>
               <span id="sourcesTag"></span>
             </summary>
             <div class="ds-details-body">
               <div id="sourcesStatusBox"></div>
               <ul style="margin-top:14px">
-                <li><b>Servidor local:</b> rode <code class="ds-code-inline">token-goblin</code> (ou <code class="ds-code-inline">python3 -m collector.cli --serve</code>) e abra <code class="ds-code-inline">http://127.0.0.1:4173</code>.</li>
-                <li><b>Privacidade:</b> todos os dados ficam na sua máquina; o carregamento de JSON roda 100% no navegador sem envio para servidores.</li>
-                <li><b>Atalhos (desktop):</b> pressione <code class="ds-code-inline">?</code> para ver todos os atalhos (<code class="ds-code-inline">1–4</code> abas, <code class="ds-code-inline">[</code>/<code class="ds-code-inline">]</code> meses, <code class="ds-code-inline">/</code> modelos, <code class="ds-code-inline">G</code> agrupar, <code class="ds-code-inline">0</code> limpar, <code class="ds-code-inline">T</code> tema).</li>
+                <li data-i18n-html="sessions.helpLocalServerHtml"><b>Local server:</b> run <code class="ds-code-inline">token-goblin</code> (or <code class="ds-code-inline">python3 -m collector.cli --serve</code>) and open <code class="ds-code-inline">http://127.0.0.1:4173</code>.</li>
+                <li data-i18n-html="sessions.helpPrivacyHtml"><b>Privacy:</b> all data stays on your machine; JSON loading runs 100% in the browser with nothing uploaded.</li>
+                <li data-i18n-html="sessions.helpShortcutsHtml"><b>Shortcuts (desktop):</b> press <code class="ds-code-inline">?</code> for all shortcuts (<code class="ds-code-inline">1–4</code> tabs, <code class="ds-code-inline">[</code>/<code class="ds-code-inline">]</code> months, <code class="ds-code-inline">/</code> models, <code class="ds-code-inline">G</code> group, <code class="ds-code-inline">0</code> reset, <code class="ds-code-inline">T</code> theme, <code class="ds-code-inline">L</code> language).</li>
               </ul>
             </div>
           </details>
@@ -490,8 +494,8 @@
             <div class="ds-card-head">
               <div>
                 <h2 class="ds-card-title">
-                  Execução por origem
-                  <button class="info-tip" type="button" aria-label="Sobre Execução por origem" data-tip-wide="1" data-tip="Execução por origem|Separa sessões interativas (chat local e terminal) das automações em segundo plano (agendamentos, disparos únicos e subagentes).">
+                  <span data-i18n="hermes.execBySource">Execution by source</span>
+                  <button class="info-tip" type="button" aria-label="About Execution by source" data-i18n-aria-label="hermes.execBySourceTipAria" data-tip-wide="1" data-i18n-tip="hermes.execBySource|hermes.execBySourceTipBody" data-tip="Execution by source|Separates interactive sessions (local chat and terminal) from background automations (schedules, one-shots, and subagents).">
                     <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-help"/></svg>
                   </button>
                 </h2>
@@ -501,20 +505,20 @@
               <table class="ds-table">
                 <thead>
                   <tr>
-                    <th>Origem</th>
-                    <th class="is-num">Sessões</th>
-                    <th class="is-num">Turnos</th>
-                    <th class="is-num">Chamadas</th>
-                    <th class="is-num">Ferramentas</th>
+                    <th data-i18n="hermes.colOrigin">Source</th>
+                    <th class="is-num" data-i18n="hermes.colSessions">Sessions</th>
+                    <th class="is-num" data-i18n="hermes.colTurns">Turns</th>
+                    <th class="is-num" data-i18n="sessions.colCalls">Calls</th>
+                    <th class="is-num" data-i18n="hermes.colTools">Tools</th>
                     <th class="is-num">
-                      <span class="th-with-tip">Amplif.
-                        <button class="info-tip" type="button" aria-label="O que é Amplificação?" data-tip-wide="1" data-tip="O que é Amplificação?|Razão entre chamadas de API e mensagens suas (Chamadas ÷ Turnos). Ex.: 10,5× significa que, para cada mensagem sua, o agente fez 10,5 chamadas em loop até responder.">
+                      <span class="th-with-tip"><span data-i18n="hermes.colAmp">Amp.</span>
+                        <button class="info-tip" type="button" aria-label="What is Amplification?" data-i18n-aria-label="hermes.ampTipTitle" data-tip-wide="1" data-i18n-tip="hermes.ampTipTitle|hermes.ampTableTipBody" data-tip="What is Amplification?|Ratio of API calls to user messages (Calls ÷ Turns). E.g. 10.5× means the agent averaged 10.5 loop calls per user message.">
                           <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-help"/></svg>
                         </button>
                       </span>
                     </th>
-                    <th class="is-num">Cache %</th>
-                    <th class="is-num">Custo</th>
+                    <th class="is-num" data-i18n="sessions.colCachePct">Cache %</th>
+                    <th class="is-num" data-i18n="sessions.colCost">Cost</th>
                   </tr>
                 </thead>
                 <tbody id="hermesSourceBody"></tbody>
@@ -527,8 +531,8 @@
             <div class="ds-card-head">
               <div>
                 <h2 class="ds-card-title">
-                  Amplificação por sessão
-                  <button class="info-tip" type="button" aria-label="Explicação de Amplificação por sessão" data-tip-wide="1" data-tip="Amplificação por sessão|Razão entre chamadas de API e mensagens enviadas. Clique em uma sessão para abrir o crescimento de contexto e as ferramentas usadas.">
+                  <span data-i18n="hermes.ampBySession">Amplification by session</span>
+                  <button class="info-tip" type="button" aria-label="About Amplification by session" data-i18n-aria-label="hermes.ampBySessionTipAria" data-tip-wide="1" data-i18n-tip="hermes.ampBySession|hermes.ampBySessionTipBody" data-tip="Amplification by session|Ratio of API calls to messages sent. Click any session to inspect its context growth curve and tool usage.">
                     <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-help"/></svg>
                   </button>
                 </h2>
@@ -539,16 +543,16 @@
               <table class="ds-table">
                 <thead>
                   <tr>
-                    <th>Data</th>
-                    <th>Sessão</th>
-                    <th>Origem</th>
-                    <th class="is-num">Turnos</th>
-                    <th class="is-num">Chamadas</th>
-                    <th class="is-num">Ferramentas</th>
-                    <th class="is-num">Amplif.</th>
-                    <th class="is-num">Cache %</th>
-                    <th class="is-num">US$ / turno</th>
-                    <th class="is-num">Total</th>
+                    <th data-i18n="sessions.colDate">Date</th>
+                    <th data-i18n="sessions.colSession">Session</th>
+                    <th data-i18n="hermes.colOrigin">Source</th>
+                    <th class="is-num" data-i18n="hermes.colTurns">Turns</th>
+                    <th class="is-num" data-i18n="sessions.colCalls">Calls</th>
+                    <th class="is-num" data-i18n="hermes.colTools">Tools</th>
+                    <th class="is-num" data-i18n="hermes.colAmp">Amp.</th>
+                    <th class="is-num" data-i18n="sessions.colCachePct">Cache %</th>
+                    <th class="is-num" data-i18n="hermes.colPerTurn">$ / turn</th>
+                    <th class="is-num" data-i18n="common.total">Total</th>
                     <th class="col-cue" aria-hidden="true"></th>
                   </tr>
                 </thead>
@@ -562,8 +566,8 @@
             <div class="ds-card-head">
               <div>
                 <h2 class="ds-card-title">
-                  Volume por ferramenta
-                  <button class="info-tip" type="button" aria-label="Sobre Volume por ferramenta" data-tip-wide="1" data-tip="Volume por ferramenta|Quantidade estimada de tokens (chars ÷ 4) devolvida por cada ferramenta e re-lida no contexto nos turnos seguintes, junto com a taxa real de erro.">
+                  <span data-i18n="hermes.volumeByTool">Volume by tool</span>
+                  <button class="info-tip" type="button" aria-label="About Volume by tool" data-i18n-aria-label="hermes.volumeByToolTipAria" data-tip-wide="1" data-i18n-tip="hermes.volumeByTool|hermes.volumeByToolTipBody" data-tip="Volume by tool|Estimated tokens (chars ÷ 4) returned by each tool and re-read into context on later turns, alongside the actual error rate.">
                     <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-help"/></svg>
                   </button>
                 </h2>
@@ -578,10 +582,10 @@
 
     <footer class="ds-footer">
       <div class="footer-left">
-        <span>Token Goblin v0.1.0</span>
-        <button class="footer-shortcuts-btn" id="footerShortcutsBtn" type="button" title="Ver atalhos de teclado (tecla ?)">
+        <span>Token Goblin v0.1.1</span>
+        <button class="footer-shortcuts-btn" id="footerShortcutsBtn" type="button" title="View keyboard shortcuts (key ?)" data-i18n-title="footer.shortcutsTitle">
           <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-keyboard"/></svg>
-          <span>Atalhos (?)</span>
+          <span data-i18n="footer.shortcutsBtn">Shortcuts (?)</span>
         </button>
       </div>
       <span class="ds-mono" id="footerUpdated"></span>
@@ -590,14 +594,14 @@
 
   <div class="ptr-pill" id="ptrPill" aria-hidden="true">
     <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-refresh"/></svg>
-    <span>Puxe para atualizar</span>
+    <span data-i18n="gestures.pullToRefresh">Pull to refresh</span>
   </div>
 
   <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
 
-  <button class="filter-fab" id="mobileFilterBtn" type="button" aria-label="Abrir filtros" aria-expanded="false">
+  <button class="filter-fab" id="mobileFilterBtn" type="button" aria-label="Filters" data-i18n-aria-label="sidebar.filters" aria-expanded="false">
     <svg class="ds-icon" aria-hidden="true"><use href="#ic-sliders"/></svg>
-    <span class="fab-label">Filtros</span>
+    <span class="fab-label" data-i18n="sidebar.filters">Filters</span>
     <span class="fab-badge" id="activeFilterCountMob" hidden>0</span>
   </button>
 
@@ -611,15 +615,15 @@
         </div>
         <div class="modal-head-actions">
           <div class="modal-nav-group" id="modalNavGroup" hidden>
-            <button class="ds-btn ds-btn--ghost ds-btn--icon ds-btn--sm" id="modalPrev" type="button" aria-label="Item anterior" title="Anterior (←)">
+            <button class="ds-btn ds-btn--ghost ds-btn--icon ds-btn--sm" id="modalPrev" type="button" aria-label="Previous item" data-i18n-aria-label="modal.prevAria" title="Previous (←)" data-i18n-title="modal.prevTitle">
               <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-chev-left"/></svg>
             </button>
             <span class="modal-nav-count" id="modalNavCount"></span>
-            <button class="ds-btn ds-btn--ghost ds-btn--icon ds-btn--sm" id="modalNext" type="button" aria-label="Próximo item" title="Próximo (→)">
+            <button class="ds-btn ds-btn--ghost ds-btn--icon ds-btn--sm" id="modalNext" type="button" aria-label="Next item" data-i18n-aria-label="modal.nextAria" title="Next (→)" data-i18n-title="modal.nextTitle">
               <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-chev-right"/></svg>
             </button>
           </div>
-          <button class="ds-btn ds-btn--ghost ds-btn--icon ds-btn--sm" id="dClose" type="button" aria-label="Fechar">
+          <button class="ds-btn ds-btn--ghost ds-btn--icon ds-btn--sm" id="dClose" type="button" aria-label="Close" data-i18n-aria-label="modal.closeAria">
             <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-x"/></svg>
           </button>
         </div>
@@ -631,7 +635,7 @@
 
   <div class="touch-tip-sheet" id="touchTipSheet" role="status">
     <div><b id="touchTipTitle"></b><p id="touchTipBody"></p></div>
-    <button class="ds-btn ds-btn--ghost ds-btn--icon ds-btn--sm" id="touchTipClose" type="button" aria-label="Fechar explicação">
+    <button class="ds-btn ds-btn--ghost ds-btn--icon ds-btn--sm" id="touchTipClose" type="button" aria-label="Close explanation" data-i18n-aria-label="modal.closeTipAria">
       <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-x"/></svg>
     </button>
   </div>

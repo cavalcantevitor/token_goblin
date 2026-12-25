@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { TAB_ORDER, store } from '../state/store';
 import type { TabId } from '../types/payload';
 import { prefersReducedMotion } from './motion';
@@ -201,7 +202,7 @@ export function initPullToRefresh(
       pill.style.transform = `translate(-50%, ${Math.round(pull - 36)}px)`;
       ready = dy >= 76;
       const lbl = pill.querySelector('span');
-      if (lbl) lbl.textContent = ready ? 'Solte para atualizar' : 'Puxe para atualizar';
+      if (lbl) lbl.textContent = ready ? t('gestures.releaseToRefresh') : t('gestures.pullToRefresh');
     },
     { passive: true },
   );
@@ -212,7 +213,7 @@ export function initPullToRefresh(
     if (ready && !busy) {
       busy = true;
       const lbl = pill.querySelector('span');
-      if (lbl) lbl.textContent = 'Atualizando…';
+      if (lbl) lbl.textContent = t('gestures.refreshing');
       pill.style.transform = 'translate(-50%, 6px)';
       try {
         await onRefresh();

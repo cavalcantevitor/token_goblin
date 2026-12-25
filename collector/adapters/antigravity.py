@@ -251,7 +251,7 @@ def collect_antigravity(
             total_calls += 1
 
     warnings = [
-        f"Enum Antigravity não mapeado: {en} ({cnt} chamadas)"
+        f"Unmapped Antigravity enum: {en} ({cnt} calls)"
         for en, cnt in sorted(unknown_enums.items(), key=lambda x: -x[1])
     ]
     status = {
