@@ -14,7 +14,7 @@ from pathlib import Path
 from collector.aggregator import extract_all
 from collector.server import run_server
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = PACKAGE_DIR.parent
