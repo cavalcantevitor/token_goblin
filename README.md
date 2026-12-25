@@ -3,7 +3,8 @@
 > **100% local AI token & cost analytics dashboard.**  
 > Audit where your LLM budget actually goes — across **Input**, **Cache Hit**, **Cache Write**, **Reasoning**, and **Answer** tokens — without ever sending your logs to a server.
 
-[![CI](https://img.shields.io/github/actions/workflow/status/YOUR_USER/token-goblin/ci.yml?branch=main&label=CI)](./.github/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/cavalcantevitor/token_goblin/ci.yml?branch=main&label=CI)](https://github.com/cavalcantevitor/token_goblin/actions/workflows/ci.yml)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-FE5196.svg)](https://cavalcantevitor.github.io/token_goblin/)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196.svg)](https://www.conventionalcommits.org/en/v1.0.0/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
@@ -58,8 +59,8 @@ Missing tools are silently ignored, and the **Hermes** tab hides automatically i
 Requires **Node.js 20+** (to build the frontend once) and **Python 3.10+** (standard library only).
 
 ```bash
-git clone https://github.com/YOUR_USER/token-goblin.git
-cd token-goblin
+git clone https://github.com/cavalcantevitor/token_goblin.git
+cd token_goblin
 
 npm install
 npm run build
