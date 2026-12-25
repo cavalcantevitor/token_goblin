@@ -1,0 +1,388 @@
+import { esc, ic, infoTipBtn, int, labelSource, labelTask, nf, pct, tok, usd, usd2 } from '../core/format';
+import { store } from '../state/store';
+import { attachScrubber } from '../ui/tooltip';
+
+const HOUR_TICKS = new Set([0, 3, 6, 9, 12, 15, 18, 21, 23]);
+
+export function renderHermes(): void {
+  const H = store.payload.hermes;
+  if (!H) return;
+
+  const filteredSessions = H.sessions.filter(
+    s => (store.state.hermesSource === 'all' || s.source === store.state.hermesSource) && s.amplification >= store.state.hermesMinAmp,
+  );
+  const filteredSources =
+    store.state.hermesSource === 'all' ? H.sources : H.sources.filter(s => s.source === store.state.hermesSource);
+
+  const isFiltered = store.state.hermesSource !== 'all' || store.state.hermesMinAmp > 0;
+  const chatCost = isFiltered ? filteredSessions.reduce((s, x) => s + x.cost, 0) : H.totals.chatCost;
+  const bgCost = isFiltered ? 0 : H.totals.backgroundCost;
+  const totCost = isFiltered ? chatCost : H.totals.totalCost;
+  const totTurns = isFiltered ? filteredSessions.reduce((s, x) => s + x.userTurns, 0) : H.totals.userTurns;
+  const totCalls = isFiltered ? filteredSessions.reduce((s, x) => s + x.apiCalls, 0) : H.totals.apiCalls;
+  const totTools = isFiltered ? filteredSessions.reduce((s, x) => s + x.toolCalls, 0) : H.totals.toolCalls;
+  const avgAmp = totTurns ? totCalls / totTurns : 0;
+
+  const loc = H.sources.find(s => s.source === 'local');
+  const crn = H.sources.find(s => s.source === 'cron');
+  const locHr = loc && loc.input + loc.cacheHit ? loc.cacheHit / (loc.input + loc.cacheHit) : 0;
+  const crnHr = crn && crn.input + crn.cacheHit ? crn.cacheHit / (crn.input + crn.cacheHit) : 0;
+
+  const ampTip = infoTipBtn(
+    'O que é Amplificação?',
+    'Razão entre chamadas de API e mensagens suas (Chamadas ÷ Turnos). Indica quantas vezes o agente chamou a API em loop para responder cada mensagem.',
+    'O que é Amplificação média?',
+  );
+  const spTip = infoTipBtn(
+    'Peso do system prompt',
+    'Tamanho estimado (chars ÷ 4) do system prompt gravado pelo Hermes (instruções, memória e skills). Em agendamentos frios sem cache, esse bloco é pago integralmente a cada disparo.',
+    'O que é Peso do system prompt?',
+  );
+
+  const chatShare = totCost > 0 ? chatCost / totCost : 1;
+  const bgShare = totCost > 0 ? bgCost / totCost : 0;
+
+  document.getElementById('hermesKpis')!.innerHTML = `
+    <div class="ds-card">
+      <div class="kpi-head"><span class="kpi-label">${isFiltered ? 'Gasto filtrado' : 'Gasto total API'}</span></div>
+      <div class="kpi-val">${usd(totCost, 2)}</div>
+      <div class="kpi-sub kpi-sub-row">${isFiltered ? `<span>${int(filteredSessions.length)} sessões</span>` : `<span>Chat ${usd(chatCost, 2)} (${pct(chatShare)})</span><span>Segundo plano ${usd(bgCost, 2)} (${pct(bgShare)})</span>`}</div>
+    </div>
+    <div class="ds-card">
+      <div class="kpi-head"><span class="kpi-label">Amplificação média ${ampTip}</span></div>
+      <div class="kpi-val">${nf(2).format(avgAmp)}×</div>
+      <div class="kpi-sub kpi-sub-row"><span>${int(totCalls)} chamadas</span><span>${int(totTurns)} turnos</span><span>${int(totTools)} tools</span></div>
+    </div>
+    <div class="ds-card">
+      <div class="kpi-head"><span class="kpi-label">Peso do system prompt ${spTip}</span></div>
+      <div class="kpi-val">~${tok(H.systemPrompt.estAvgTokens)} <span style="font-size:13px;color:var(--text-muted)">tok</span></div>
+      <div class="kpi-sub kpi-sub-row"><span>Pico ~${tok(H.systemPrompt.estMaxTokens)} tok</span><span>${int(H.systemPrompt.versions)} versões</span></div>
+    </div>
+    <div class="ds-card">
+      <div class="kpi-head"><span class="kpi-label">Cache: chat vs agendado</span></div>
+      <div class="kpi-val">${pct(locHr)} <span style="font-size:14px;color:var(--text-muted)">vs ${pct(crnHr)}</span></div>
+      <div class="kpi-sub kpi-sub-row"><span>Compactações: ${int(H.totals.compactions)}</span><span>${usd2(totTurns ? chatCost / totTurns : 0)}/turno</span></div>
+    </div>`;
+
+  // Gasto por atividade
+  const tasks = H.tasks || [];
+  const taskTip = infoTipBtn(
+    'Gasto por atividade',
+    'Soma o chat principal com tarefas internas em segundo plano registradas pelo Hermes (revisão, aprovações, títulos e perguntas paralelas), reconciliando 100% da fatura de API.',
+    'Sobre Gasto por atividade',
+  );
+  const taskBarSegs = tasks
+    .map(t => {
+      if (t.share <= 0) return '';
+      const bg = t.task === 'chat' ? 'var(--c-cacheHit)' : t.task === 'background_review' ? 'var(--c-answer)' : 'var(--c-reasoning)';
+      const lbl = t.share >= 0.12 ? `${t.task === 'chat' ? 'Chat ' : ''}${pct(t.share)}` : '';
+      return `<div class="s" style="flex:${(t.share * 100).toFixed(2)};background:${bg}" data-tip="${esc(labelTask(t.task) + '|' + usd(t.cost, 2) + ' — ' + int(t.calls) + ' cham.')}">${lbl}</div>`;
+    })
+    .join('');
+
+  document.getElementById('hermesTasksCard')!.innerHTML = `
+    <div class="ds-card-head" style="margin-bottom:12px">
+      <div>
+        <h2 class="ds-card-title">Gasto por atividade ${taskTip}</h2>
+      </div>
+    </div>
+    <div class="stack" style="margin-bottom:14px">${taskBarSegs}</div>
+    <div class="ds-table-wrap">
+      <table class="ds-table">
+        <thead><tr><th>Atividade</th><th class="is-num">Cham.</th><th class="is-num">% Conta</th><th class="is-num">Custo</th></tr></thead>
+        <tbody>${tasks
+          .map(
+            t => `<tr>
+              <td>${t.task === 'chat' ? `<b>${esc(labelTask(t.task))}</b>` : esc(labelTask(t.task))}</td>
+              <td class="is-num">${int(t.calls)}</td>
+              <td class="is-num">${pct(t.share, 1)}</td>
+              <td class="is-num" style="font-weight:600">${usd(t.cost, 2)}</td>
+            </tr>`,
+          )
+          .join('')}</tbody>
+      </table>
+    </div>`;
+
+  // Consumo por horário — Real 24h Chronological Axis (00–23) + Quiet Zone + Live Scrubbing
+  const hourly = H.hourly || [];
+  const byHour = Array.from({ length: 24 }, (_, hr) => {
+    const found = hourly.find(x => x.hour === hr);
+    return { hour: hr, cost: found?.cost || 0, sessions: found?.sessions || 0 };
+  });
+  const activeHours = byHour.filter(h => h.cost > 0 || h.sessions > 0);
+  const maxHrCost = Math.max(...byHour.map(h => h.cost), 1e-6);
+  const totHrCost = byHour.reduce((s, h) => s + h.cost, 0) || 1;
+  const peakHr = activeHours.length ? activeHours.reduce((best, h) => (h.cost > best.cost ? h : best), activeHours[0]) : null;
+
+  // Longest contiguous inactive stretch (00..23) for subtle quiet-zone band
+  let qStart = -1;
+  let qLen = 0;
+  let curStart = -1;
+  let curLen = 0;
+  for (let hr = 0; hr < 24; hr++) {
+    if (byHour[hr].cost === 0 && byHour[hr].sessions === 0) {
+      if (curStart === -1) curStart = hr;
+      curLen += 1;
+      if (curLen > qLen) {
+        qStart = curStart;
+        qLen = curLen;
+      }
+    } else {
+      curStart = -1;
+      curLen = 0;
+    }
+  }
+  const hasQuietBand = qStart >= 0 && qLen >= 3;
+  const quietLabel = hasQuietBand
+    ? `${String(qStart).padStart(2, '0')}h–${String(qStart + qLen - 1).padStart(2, '0')}h inativo`
+    : 'Eixo 00h–23h';
+
+  // Best contiguous 6-hour window
+  let bestWinStart = 13;
+  let bestWinCost = 0;
+  for (let start = 0; start < 24; start++) {
+    let sum = 0;
+    for (let k = 0; k < 6; k++) sum += byHour[(start + k) % 24].cost;
+    if (sum > bestWinCost) {
+      bestWinCost = sum;
+      bestWinStart = start;
+    }
+  }
+  const bestWinEnd = (bestWinStart + 5) % 24;
+  const offHoursCost = byHour.filter(h => h.hour <= 8 || h.hour >= 22).reduce((s, h) => s + h.cost, 0);
+  const offHoursSess = byHour.filter(h => h.hour <= 8 || h.hour >= 22).reduce((s, h) => s + h.sessions, 0);
+
+  const hrTip = infoTipBtn(
+    'Consumo por horário',
+    'Eixo cronológico completo de 24 horas (00h–23h) conforme a hora local de início de cada sessão. Arraste ou passe o cursor para inspecionar cada hora.',
+    'Sobre Consumo por horário',
+  );
+  const quietBandHtml = hasQuietBand
+    ? `<div class="quiet-band" style="left:${((qStart / 24) * 100).toFixed(2)}%;width:${((qLen / 24) * 100).toFixed(2)}%" aria-hidden="true"></div>`
+    : '';
+
+  document.getElementById('hermesHourlyCard')!.innerHTML = `
+    <div class="ds-card-head" style="margin-bottom:8px">
+      <div>
+        <h2 class="ds-card-title">Consumo por horário ${hrTip}</h2>
+      </div>
+      <span class="scrub-readout" id="hourlyScrubReadout">${esc(quietLabel)}</span>
+    </div>
+    ${
+      activeHours.length
+        ? `<div class="hourly-chart-wrap">
+            <div class="hourly-guides" aria-hidden="true">
+              <div class="hourly-guide"><span>${usd(maxHrCost, 2)}</span></div>
+              <div class="hourly-guide"><span>${usd(maxHrCost / 2, 2)}</span></div>
+            </div>
+            ${quietBandHtml}
+            <div class="hourly-bars hourly-bars--24" id="hourlyBars24">${byHour
+              .map(h => {
+                const isPeak = peakHr && h.hour === peakHr.hour;
+                const isActive = h.cost > 0 || h.sessions > 0;
+                const showTick = HOUR_TICKS.has(h.hour);
+                const hh = String(h.hour).padStart(2, '0');
+                const tip = isActive
+                  ? `${hh}h|${usd(h.cost, 2)} — ${int(h.sessions)} ${h.sessions === 1 ? 'sessão' : 'sessões'}`
+                  : `${hh}h|Sem sessões registradas`;
+                return `<div class="hbar-col hbar-col--24 ${isPeak ? 'is-peak' : ''}" data-hour="${h.hour}" data-tip="${esc(tip)}">
+                  ${isPeak ? `<span class="hbar-peak-val">${usd(h.cost, 2)}</span>` : ''}
+                  ${isActive ? `<div class="hbar hbar--24" style="height:${Math.max(5, (h.cost / maxHrCost) * 78).toFixed(1)}%"></div>` : '<div class="hbar--empty"></div>'}
+                  <span class="hbar-lbl ${showTick ? 'hbar-lbl--tick' : 'hbar-lbl--muted'}">${hh}</span>
+                </div>`;
+              })
+              .join('')}</div>
+          </div>
+          <div class="hourly-stats">
+            <div class="hourly-stat">
+              <div class="hourly-stat-k">Horário de pico</div>
+              <div class="hourly-stat-v">${peakHr ? `${String(peakHr.hour).padStart(2, '0')}h` : '—'}</div>
+              <div class="hourly-stat-s">${peakHr ? `${usd(peakHr.cost, 2)} (${int(peakHr.sessions)} sess.)` : '—'}</div>
+            </div>
+            <div class="hourly-stat">
+              <div class="hourly-stat-k">Janela mais ativa</div>
+              <div class="hourly-stat-v">${String(bestWinStart).padStart(2, '0')}h–${String(bestWinEnd).padStart(2, '0')}h</div>
+              <div class="hourly-stat-s">${pct(bestWinCost / totHrCost)} do gasto</div>
+            </div>
+            <div class="hourly-stat">
+              <div class="hourly-stat-k">Noite / madrugada</div>
+              <div class="hourly-stat-v">${usd(offHoursCost, 2)}</div>
+              <div class="hourly-stat-s">${int(offHoursSess)} sessões (22h–08h)</div>
+            </div>
+          </div>`
+        : '<div class="empty-msg">Sem dados horários.</div>'
+    }`;
+
+  // Attach touch + mouse scrubbing across all 24 hours
+  const bars24 = document.getElementById('hourlyBars24');
+  const readout = document.getElementById('hourlyScrubReadout');
+  if (bars24 && readout) {
+    attachScrubber(
+      bars24,
+      '.hbar-col',
+      (idx, el) => {
+        bars24.querySelectorAll('.hbar-col.is-scrub').forEach(x => x.classList.remove('is-scrub'));
+        el.classList.add('is-scrub');
+        const h = byHour[idx];
+        const hh = String(h.hour).padStart(2, '0');
+        readout.classList.add('is-live');
+        readout.textContent =
+          h.cost > 0 || h.sessions > 0
+            ? `${hh}h — ${usd(h.cost, 2)} (${int(h.sessions)} ${h.sessions === 1 ? 'sess.' : 'sess.'})`
+            : `${hh}h — sem sessões`;
+      },
+      () => {
+        bars24.querySelectorAll('.hbar-col.is-scrub').forEach(x => x.classList.remove('is-scrub'));
+        readout.classList.remove('is-live');
+        readout.textContent = quietLabel;
+      },
+    );
+  }
+
+  // Execução por origem
+  const emptyHermes = `<div class="empty-action"><span>Nenhum dado corresponde aos filtros do Hermes.</span><button class="ds-btn ds-btn--secondary ds-btn--sm" type="button" data-clear-filters="1">Limpar filtros</button></div>`;
+
+  document.getElementById('hermesSourceBody')!.innerHTML = filteredSources.length
+    ? filteredSources
+        .map(s => {
+          const hr = s.input + s.cacheHit ? s.cacheHit / (s.input + s.cacheHit) : 0;
+          const amp = s.userTurns ? s.apiCalls / s.userTurns : 0;
+          return `<tr>
+            <td><b>${esc(labelSource(s.source))}</b></td>
+            <td class="is-num">${int(s.sessions)}</td>
+            <td class="is-num">${int(s.userTurns)}</td>
+            <td class="is-num">${int(s.apiCalls)}</td>
+            <td class="is-num">${int(s.toolCalls)}</td>
+            <td class="is-num">${amp ? nf(1).format(amp) + '×' : '—'}</td>
+            <td class="is-num" style="font-weight:600">${pct(hr, 1)}</td>
+            <td class="is-num" style="font-weight:600">${usd(s.cost, 2)}</td>
+          </tr>`;
+        })
+        .join('')
+    : `<tr><td colspan="8" class="empty-msg">${emptyHermes}</td></tr>`;
+
+  document.getElementById('hermesSourceMobCards')!.innerHTML = filteredSources.length
+    ? filteredSources
+        .map(s => {
+          const hr = s.input + s.cacheHit ? s.cacheHit / (s.input + s.cacheHit) : 0;
+          const amp = s.userTurns ? s.apiCalls / s.userTurns : 0;
+          return `<div class="mob-card" style="cursor:default">
+            <div class="mob-card-top"><span class="mob-card-title">${esc(labelSource(s.source))}</span><span class="mob-card-cost">${usd(s.cost, 2)}</span></div>
+            <div class="mob-card-meta">
+              <span class="ds-mono">${int(s.sessions)} sess.</span>
+              <span class="ds-mono">${int(s.apiCalls)} cham.</span>
+              <span class="ds-mono">${amp ? nf(1).format(amp) + '×' : '—'}</span>
+              <span class="ds-mono">cache ${pct(hr, 1)}</span>
+            </div>
+          </div>`;
+        })
+        .join('')
+    : `<div class="empty-msg">${emptyHermes}</div>`;
+
+  // Amplificação por sessão
+  const sortedSess = [...filteredSessions].sort((a, b) =>
+    store.state.hermesSessSort === 'amp'
+      ? b.amplification - a.amplification
+      : store.state.hermesSessSort === 'cpt'
+        ? b.costPerTurn - a.costPerTurn
+        : store.state.hermesSessSort === 'payload'
+          ? b.toolPayloadChars - a.toolPayloadChars
+          : store.state.hermesSessSort === 'date'
+            ? b.date.localeCompare(a.date)
+            : b.cost - a.cost,
+  );
+
+  const showAllBtn = document.getElementById('hermesShowAllBtn')!;
+  if (sortedSess.length > 10) {
+    showAllBtn.hidden = false;
+    showAllBtn.textContent = store.state.hermesShowAll ? 'Mostrar top 10' : `Ver todas (${sortedSess.length})`;
+  } else {
+    showAllBtn.hidden = true;
+  }
+  const visibleSess = store.state.hermesShowAll ? sortedSess : sortedSess.slice(0, 10);
+
+  const renderAmpCell = (amp: number) => {
+    if (amp >= 8) return `<span class="ds-badge ds-badge--crit ds-mono">${nf(1).format(amp)}×</span>`;
+    if (amp >= 4) return `<span class="ds-badge ds-badge--warn ds-mono">${nf(1).format(amp)}×</span>`;
+    return `<span class="ds-mono">${nf(1).format(amp)}×</span>`;
+  };
+
+  document.getElementById('hermesSessBody')!.innerHTML = visibleSess.length
+    ? visibleSess
+        .map(s => {
+          return `<tr class="clickable-row" data-hermes-sess="${esc(s.id)}">
+            <td class="ds-mono" style="color:var(--text-muted)">${esc(s.date)}</td>
+            <td class="trunc" title="${esc(s.title)}"><b>${esc(s.title)}</b></td>
+            <td style="color:var(--text-secondary)">${esc(labelSource(s.source))}</td>
+            <td class="is-num">${int(s.userTurns)}</td>
+            <td class="is-num">${int(s.apiCalls)}</td>
+            <td class="is-num">${int(s.toolCalls)}</td>
+            <td class="is-num">${renderAmpCell(s.amplification)}</td>
+            <td class="is-num">${pct(s.cacheHitRate)}</td>
+            <td class="is-num">${usd2(s.costPerTurn)}</td>
+            <td class="is-num" style="font-weight:600">${usd(s.cost, 2)}</td>
+            <td class="col-cue"><span class="row-cue" aria-hidden="true">${ic('chev-right')}</span></td>
+          </tr>`;
+        })
+        .join('')
+    : `<tr><td colspan="11" class="empty-msg">${emptyHermes}</td></tr>`;
+
+  document.getElementById('hermesSessMobCards')!.innerHTML = visibleSess.length
+    ? visibleSess
+        .map(s => {
+          return `<button class="mob-card" data-hermes-sess="${esc(s.id)}" type="button">
+            <div class="mob-card-top">
+              <span class="mob-card-title">${esc(s.title)}</span>
+              <span class="mob-card-cost">${usd(s.cost, 2)}</span>
+            </div>
+            <div class="mob-card-meta">
+              <span>${esc(labelSource(s.source))}</span>
+              ${renderAmpCell(s.amplification)}
+              <span>${int(s.userTurns)} turnos</span>
+              <span>${int(s.toolCalls)} tools</span>
+              <span>${pct(s.cacheHitRate)} cache</span>
+            </div>
+          </button>`;
+        })
+        .join('')
+    : `<div class="empty-msg">${emptyHermes}</div>`;
+
+  // Volume por ferramenta
+  const allTools = [...H.tools].sort((a, b) =>
+    store.state.hermesToolSort === 'avg'
+      ? b.avgChars - a.avgChars
+      : store.state.hermesToolSort === 'err'
+        ? b.errorRate - a.errorRate || b.errorCount - a.errorCount
+        : b.totalChars - a.totalChars,
+  );
+  const toolsBtn = document.getElementById('hermesToolsShowAllBtn')!;
+  if (allTools.length > 10) {
+    toolsBtn.hidden = false;
+    toolsBtn.textContent = store.state.hermesToolsShowAll ? 'Mostrar top 10' : `Ver todas (${allTools.length})`;
+  } else {
+    toolsBtn.hidden = true;
+  }
+  const tools = store.state.hermesToolsShowAll ? allTools : allTools.slice(0, 10);
+  const valOfTool = (x: (typeof tools)[number]) =>
+    store.state.hermesToolSort === 'avg' ? x.avgChars : store.state.hermesToolSort === 'err' ? x.errorRate : x.totalChars;
+  const maxT = Math.max(...tools.map(valOfTool), 1e-6);
+
+  document.getElementById('hermesToolBox')!.innerHTML =
+    tools
+      .map(x => {
+        const val = valOfTool(x);
+        const w = (val / maxT) * 100;
+        const errBadge =
+          x.errorCount > 0 && x.errorRate >= 0.05
+            ? `<span class="ds-badge ${x.errorRate >= 0.15 ? 'ds-badge--crit' : 'ds-badge--warn'} ds-mono" style="height:18px;font-size:10px;padding:0 5px">erro ${pct(x.errorRate)}</span>`
+            : '';
+        const tipStr = `${x.tool}|~${tok(x.estTokens)} tok total — média ~${tok(x.estAvgTokens)} tok/cham. — ${int(x.errorCount)} erros (${pct(x.errorRate, 1)})`;
+        return `<div class="rgrid" style="padding:7px 0;border-top:1px solid var(--border-subtle)" data-tip="${esc(tipStr)}">
+          <div class="rname"><span class="m ds-mono">${esc(x.tool)}</span><span class="meta"><span>${int(x.calls)} cham.</span><span>pico ${tok(x.maxChars)} ch</span>${errBadge}</span></div>
+          <div class="rtrack"><div class="rfill" style="width:${w.toFixed(2)}%"><div class="s ${store.state.hermesToolSort === 'err' ? 'c-answer' : 'c-input'}" style="flex:1"></div></div></div>
+          <div class="rval"><div class="v">${store.state.hermesToolSort === 'err' ? pct(x.errorRate, 1) : '~' + tok(store.state.hermesToolSort === 'avg' ? x.estAvgTokens : x.estTokens) + ' tok'}</div><div class="d">${store.state.hermesToolSort === 'err' ? `${int(x.errorCount)}/${int(x.calls)} erros` : tok(store.state.hermesToolSort === 'avg' ? x.avgChars : x.totalChars) + ' chars'}</div></div>
+        </div>`;
+      })
+      .join('') +
+    `<div class="card-foot"><span>Mostrando ${tools.length} de ${allTools.length} ferramentas</span><span>Estimativa: 1 token ≈ 4 caracteres</span></div>`;
+}

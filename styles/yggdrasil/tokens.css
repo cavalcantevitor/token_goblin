@@ -1,0 +1,269 @@
+/* ==========================================================================
+   Yggdrasil Design System — Tokens (tokens.css)
+   Perceptually uniform OKLCH palette, 4-level surface ladder, alpha borders,
+   Geist + Geist Mono typography, 4px spacing grid, softer concentric radii.
+   ========================================================================== */
+
+@layer ds.tokens {
+  :root {
+    /* ----------------------------------------------------------------------
+       1. Typography
+       ---------------------------------------------------------------------- */
+    --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --text-xs: 0.75rem;      /* 12px — badges, table headers, kbd, micro metadata */
+    --text-sm: 0.8125rem;    /* 13px — secondary labels, controls, compact cells */
+    --text-base: 0.875rem;   /* 14px — primary body text, inputs, default rows */
+    --text-md: 1.0625rem;    /* 17px — card & panel titles */
+    --text-lg: 1.25rem;      /* 20px — section headings, modal titles */
+    --text-xl: 1.75rem;      /* 28px — page hero headings, KPI primary readings */
+
+    --leading-tight: 1.15;
+    --leading-snug: 1.3;
+    --leading-normal: 1.5;
+
+    --tracking-tighter: -0.035em;
+    --tracking-tight: -0.02em;
+    --tracking-normal: -0.006em;
+    --tracking-mono: -0.015em;
+
+    /* ----------------------------------------------------------------------
+       2. Spacing Scale (Strict 4px base grid)
+       ---------------------------------------------------------------------- */
+    --space-0: 0px;
+    --space-0-5: 2px;
+    --space-1: 4px;
+    --space-1-5: 6px;
+    --space-2: 8px;
+    --space-2-5: 10px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-12: 48px;
+
+    /* Control Heights (unified across buttons, inputs, selects, segmented) */
+    --control-sm: 28px;
+    --control-md: 34px;
+    --control-lg: 40px;
+
+    /* Icon Sizes */
+    --icon-sm: 14px;
+    --icon-md: 16px;
+    --icon-lg: 20px;
+
+    /* Layout Max-Width */
+    --container-max: 1380px;
+
+    /* ----------------------------------------------------------------------
+       3. Corner Radii (Softer, Concentric Geometry)
+          Rule: inner_radius = outer_radius - padding
+          e.g. segmented track (8px) - 2px padding = 6px inner item
+               dropdown menu (12px) - 4px padding = 8px menu item
+       ---------------------------------------------------------------------- */
+    --radius-xs: 6px;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-full: 9999px;
+
+    /* ----------------------------------------------------------------------
+       4. Motion & Elevation
+       ---------------------------------------------------------------------- */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+    --dur-fast: 120ms;
+    --dur-base: 180ms;
+    --dur-slow: 280ms;
+
+    /* Z-Index Scale */
+    --z-base: 0;
+    --z-sticky: 20;
+    --z-dropdown: 40;
+    --z-modal: 60;
+    --z-toast: 80;
+
+    /* ----------------------------------------------------------------------
+       5. Accent Hue (Single-token override for future server apps)
+          Default 352 = Yggdrasil Rose-Berry
+       ---------------------------------------------------------------------- */
+    --accent-hue: 352;
+    --neutral-hue: 295;
+
+    /* ----------------------------------------------------------------------
+       6. Light Theme Color Tokens (Default)
+       ---------------------------------------------------------------------- */
+    color-scheme: light;
+
+    /* 4-level surface ladder */
+    --bg-page: oklch(0.972 0.004 var(--neutral-hue));
+    --bg-surface: oklch(1 0 0);
+    --bg-subtle: oklch(0.946 0.006 var(--neutral-hue));
+    --bg-elevated: oklch(1 0 0);
+
+    /* Translucent interaction overlays (work on any surface) */
+    --surface-hover: oklch(0.18 0.015 var(--neutral-hue) / 0.045);
+    --surface-active: oklch(0.18 0.015 var(--neutral-hue) / 0.085);
+
+    /* Translucent alpha borders */
+    --border-subtle: oklch(0.20 0.015 var(--neutral-hue) / 0.06);
+    --border: oklch(0.20 0.015 var(--neutral-hue) / 0.11);
+    --border-strong: oklch(0.20 0.015 var(--neutral-hue) / 0.21);
+
+    /* Text hierarchy */
+    --text-primary: oklch(0.185 0.012 var(--neutral-hue));
+    --text-secondary: oklch(0.415 0.018 var(--neutral-hue));
+    --text-muted: oklch(0.515 0.018 var(--neutral-hue));
+    --text-disabled: oklch(0.68 0.01 var(--neutral-hue));
+
+    /* Accent (Interactive & selected elements only) */
+    --accent: oklch(0.51 0.195 var(--accent-hue));
+    --accent-hover: oklch(0.45 0.195 var(--accent-hue));
+    --accent-solid: oklch(0.51 0.195 var(--accent-hue));
+    --accent-solid-hover: oklch(0.45 0.195 var(--accent-hue));
+    --accent-fg: oklch(0.99 0.004 var(--accent-hue));
+    --accent-soft: oklch(0.51 0.195 var(--accent-hue) / 0.10);
+    --accent-soft-hover: oklch(0.51 0.195 var(--accent-hue) / 0.16);
+    --accent-border: oklch(0.51 0.195 var(--accent-hue) / 0.28);
+    --focus-ring: oklch(0.51 0.195 var(--accent-hue) / 0.34);
+
+    /* Semantic Status Colors (Reserved for exceptions & live states) */
+    --status-ok: oklch(0.50 0.14 158);
+    --status-ok-bg: oklch(0.50 0.14 158 / 0.10);
+    --status-ok-border: oklch(0.50 0.14 158 / 0.26);
+
+    --status-warn: oklch(0.55 0.16 62);
+    --status-warn-bg: oklch(0.55 0.16 62 / 0.11);
+    --status-warn-border: oklch(0.55 0.16 62 / 0.28);
+
+    --status-crit: oklch(0.52 0.205 25);
+    --status-crit-solid: oklch(0.52 0.205 25);
+    --status-crit-solid-hover: oklch(0.46 0.205 25);
+    --status-crit-fg: oklch(0.99 0.004 25);
+    --status-crit-bg: oklch(0.52 0.205 25 / 0.10);
+    --status-crit-border: oklch(0.52 0.205 25 / 0.26);
+
+    --status-info: oklch(0.51 0.165 250);
+    --status-info-bg: oklch(0.51 0.165 250 / 0.10);
+    --status-info-border: oklch(0.51 0.165 250 / 0.26);
+
+    /* Calm Neutral Data-Viz Tokens */
+    --data-stroke: oklch(0.46 0.018 var(--neutral-hue));
+    --data-fill: oklch(0.46 0.018 var(--neutral-hue) / 0.11);
+    --comfort-band: oklch(0.46 0.018 var(--neutral-hue) / 0.06);
+    --bar-neutral: oklch(0.67 0.018 var(--neutral-hue));
+    --tick-neutral: oklch(0.77 0.014 var(--neutral-hue));
+
+    /* 5-step Heatmap Intensity Scale (tracks --accent-hue) */
+    --hm-0: oklch(0.925 0.008 var(--neutral-hue));
+    --hm-1: oklch(0.83 0.055 var(--accent-hue));
+    --hm-2: oklch(0.72 0.11 var(--accent-hue));
+    --hm-3: oklch(0.61 0.16 var(--accent-hue));
+    --hm-4: oklch(0.51 0.195 var(--accent-hue));
+
+    /* Shadows & Edge Highlights */
+    --shadow-xs: 0 1px 2px oklch(0.15 0.01 var(--neutral-hue) / 0.07);
+    --shadow-sm: 0 2px 6px oklch(0.15 0.01 var(--neutral-hue) / 0.08),
+                 0 1px 2px oklch(0.15 0.01 var(--neutral-hue) / 0.05);
+    --shadow-md: 0 10px 28px oklch(0.15 0.01 var(--neutral-hue) / 0.12),
+                 0 2px 6px oklch(0.15 0.01 var(--neutral-hue) / 0.06);
+    --shadow-lg: 0 22px 54px oklch(0.15 0.01 var(--neutral-hue) / 0.18),
+                 0 4px 12px oklch(0.15 0.01 var(--neutral-hue) / 0.08);
+    --edge-highlight: inset 0 1px 0 oklch(1 0 0 / 0.65);
+    --backdrop-scrim: oklch(0.12 0.01 var(--neutral-hue) / 0.42);
+  }
+
+  /* ------------------------------------------------------------------------
+     7. Dark Theme Color Tokens ([data-theme="dark"])
+     ------------------------------------------------------------------------ */
+  [data-theme="dark"] {
+    color-scheme: dark;
+
+    /* 4-level obsidian ladder (subtle cool-plum tint) */
+    --bg-page: oklch(0.135 0.008 var(--neutral-hue));
+    --bg-surface: oklch(0.174 0.009 var(--neutral-hue));
+    --bg-subtle: oklch(0.214 0.011 var(--neutral-hue));
+    --bg-elevated: oklch(0.232 0.012 var(--neutral-hue));
+
+    /* Translucent interaction overlays */
+    --surface-hover: oklch(1 0 0 / 0.048);
+    --surface-active: oklch(1 0 0 / 0.088);
+
+    /* Translucent alpha borders */
+    --border-subtle: oklch(1 0 0 / 0.055);
+    --border: oklch(1 0 0 / 0.095);
+    --border-strong: oklch(1 0 0 / 0.175);
+
+    /* Text hierarchy */
+    --text-primary: oklch(0.955 0.006 var(--neutral-hue));
+    --text-secondary: oklch(0.755 0.014 var(--neutral-hue));
+    --text-muted: oklch(0.625 0.015 var(--neutral-hue));
+    --text-disabled: oklch(0.45 0.01 var(--neutral-hue));
+
+    /* Accent: vibrant ink (--accent) + AA-safe solid fill (--accent-solid) */
+    --accent: oklch(0.67 0.20 var(--accent-hue));
+    --accent-hover: oklch(0.73 0.19 var(--accent-hue));
+    --accent-solid: oklch(0.55 0.205 var(--accent-hue));
+    --accent-solid-hover: oklch(0.60 0.205 var(--accent-hue));
+    --accent-fg: oklch(0.99 0.004 var(--accent-hue));
+    --accent-soft: oklch(0.67 0.20 var(--accent-hue) / 0.14);
+    --accent-soft-hover: oklch(0.67 0.20 var(--accent-hue) / 0.22);
+    --accent-border: oklch(0.67 0.20 var(--accent-hue) / 0.34);
+    --focus-ring: oklch(0.67 0.20 var(--accent-hue) / 0.42);
+
+    /* Semantic Status Colors */
+    --status-ok: oklch(0.76 0.155 158);
+    --status-ok-bg: oklch(0.76 0.155 158 / 0.13);
+    --status-ok-border: oklch(0.76 0.155 158 / 0.28);
+
+    --status-warn: oklch(0.78 0.165 72);
+    --status-warn-bg: oklch(0.78 0.165 72 / 0.14);
+    --status-warn-border: oklch(0.78 0.165 72 / 0.30);
+
+    --status-crit: oklch(0.71 0.185 24);
+    --status-crit-solid: oklch(0.54 0.20 25);
+    --status-crit-solid-hover: oklch(0.59 0.20 25);
+    --status-crit-fg: oklch(0.99 0.004 25);
+    --status-crit-bg: oklch(0.71 0.185 24 / 0.15);
+    --status-crit-border: oklch(0.71 0.185 24 / 0.30);
+
+    --status-info: oklch(0.74 0.145 248);
+    --status-info-bg: oklch(0.74 0.145 248 / 0.14);
+    --status-info-border: oklch(0.74 0.145 248 / 0.28);
+
+    /* Calm Neutral Data-Viz Tokens */
+    --data-stroke: oklch(0.71 0.015 var(--neutral-hue));
+    --data-fill: oklch(0.71 0.015 var(--neutral-hue) / 0.10);
+    --comfort-band: oklch(1 0 0 / 0.032);
+    --bar-neutral: oklch(0.46 0.014 var(--neutral-hue));
+    --tick-neutral: oklch(0.32 0.012 var(--neutral-hue));
+
+    /* 5-step Heatmap Intensity Scale */
+    --hm-0: oklch(0.22 0.01 var(--neutral-hue));
+    --hm-1: oklch(0.30 0.065 var(--accent-hue));
+    --hm-2: oklch(0.41 0.12 var(--accent-hue));
+    --hm-3: oklch(0.54 0.17 var(--accent-hue));
+    --hm-4: oklch(0.67 0.20 var(--accent-hue));
+
+    /* Shadows & Subtle Dark Glass-Edge Highlight */
+    --shadow-xs: 0 1px 2px oklch(0 0 0 / 0.32);
+    --shadow-sm: 0 2px 8px oklch(0 0 0 / 0.36),
+                 0 1px 2px oklch(0 0 0 / 0.24);
+    --shadow-md: 0 12px 32px oklch(0 0 0 / 0.48),
+                 0 2px 8px oklch(0 0 0 / 0.30);
+    --shadow-lg: 0 24px 60px oklch(0 0 0 / 0.62),
+                 0 6px 16px oklch(0 0 0 / 0.36);
+    --edge-highlight: inset 0 1px 0 oklch(1 0 0 / 0.06);
+    --backdrop-scrim: oklch(0.05 0.008 var(--neutral-hue) / 0.66);
+  }
+
+  /* Optional Compact Density Mode (add data-density="compact" on html/section) */
+  [data-density="compact"] {
+    --control-sm: 24px;
+    --control-md: 30px;
+    --control-lg: 36px;
+  }
+}

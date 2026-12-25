@@ -1,0 +1,2547 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20 14:00 UTC (Demo)",
+  "sourcesStatus": [
+    {
+      "tool": "Codex",
+      "billing": "subscription",
+      "lastActivityAt": "2026-12-18",
+      "sessions": 162,
+      "calls": 3380,
+      "warnings": []
+    },
+    {
+      "tool": "Claude Code",
+      "billing": "subscription",
+      "lastActivityAt": "2026-12-18",
+      "sessions": 114,
+      "calls": 1765,
+      "warnings": []
+    },
+    {
+      "tool": "Antigravity",
+      "billing": "subscription",
+      "lastActivityAt": "2026-12-18",
+      "sessions": 212,
+      "calls": 3960,
+      "warnings": []
+    },
+    {
+      "tool": "Hermes",
+      "billing": "api",
+      "lastActivityAt": "2026-12-18",
+      "sessions": 41,
+      "calls": 835,
+      "warnings": []
+    },
+    {
+      "tool": "OpenCode",
+      "billing": "free",
+      "lastActivityAt": "2026-12-16",
+      "sessions": 22,
+      "calls": 258,
+      "warnings": []
+    }
+  ],
+  "records": [
+    {
+      "month": "2026-07",
+      "model": "gpt-5.5",
+      "level": "medium",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 142,
+      "sessions": 7,
+      "longCalls": 3,
+      "longExtraCost": 1.15,
+      "ctxBuckets": {
+        "<50k": 55,
+        "50k-150k": 96,
+        "150k-200k": 29,
+        ">200k": 16
+      },
+      "tokens": {
+        "input": 1874880,
+        "cacheHit": 17186400,
+        "cacheWrite": 0,
+        "reasoning": 80352,
+        "answer": 183024
+      },
+      "pricing": {
+        "input": 5.0,
+        "output": 30.0,
+        "cache_read": 0.5,
+        "cache_write": 5.0,
+        "long_threshold": 272000
+      }
+    },
+    {
+      "month": "2026-07",
+      "model": "gpt-5.5",
+      "level": "high",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 48,
+      "sessions": 2,
+      "longCalls": 2,
+      "longExtraCost": 0.88,
+      "ctxBuckets": {
+        "<50k": 13,
+        "50k-150k": 34,
+        "150k-200k": 12,
+        ">200k": 8
+      },
+      "tokens": {
+        "input": 870480,
+        "cacheHit": 7231680,
+        "cacheWrite": 0,
+        "reasoning": 93744,
+        "answer": 84816
+      },
+      "pricing": {
+        "input": 5.0,
+        "output": 30.0,
+        "cache_read": 0.5,
+        "cache_write": 5.0,
+        "long_threshold": 272000
+      }
+    },
+    {
+      "month": "2026-07",
+      "model": "claude-sonnet-4-5",
+      "level": "high",
+      "tool": "Claude Code",
+      "billing": "subscription",
+      "calls": 106,
+      "sessions": 6,
+      "longCalls": 5,
+      "longExtraCost": 1.33,
+      "ctxBuckets": {
+        "<50k": 46,
+        "50k-150k": 69,
+        "150k-200k": 21,
+        ">200k": 11
+      },
+      "tokens": {
+        "input": 513360,
+        "cacheHit": 11784960,
+        "cacheWrite": 1517760,
+        "reasoning": 62496,
+        "answer": 174096
+      },
+      "pricing": {
+        "input": 3.0,
+        "output": 15.0,
+        "cache_read": 0.3,
+        "cache_write": 3.75,
+        "long_threshold": 200000
+      }
+    },
+    {
+      "month": "2026-07",
+      "model": "claude-opus-4-6",
+      "level": "high",
+      "tool": "Claude Code",
+      "billing": "subscription",
+      "calls": 28,
+      "sessions": 2,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 11,
+        "50k-150k": 19,
+        "150k-200k": 6,
+        ">200k": 3
+      },
+      "tokens": {
+        "input": 276768,
+        "cacheHit": 4106880,
+        "cacheWrite": 513360,
+        "reasoning": 37944,
+        "answer": 71424
+      },
+      "pricing": {
+        "input": 5.0,
+        "output": 25.0,
+        "cache_read": 0.5,
+        "cache_write": 6.25,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-07",
+      "model": "gemini-4-neon",
+      "level": "high",
+      "tool": "Antigravity",
+      "billing": "subscription",
+      "calls": 162,
+      "sessions": 7,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 32,
+        "50k-150k": 57,
+        "150k-200k": 22,
+        ">200k": 18
+      },
+      "tokens": {
+        "input": 2015000,
+        "cacheHit": 26970000,
+        "cacheWrite": 0,
+        "reasoning": 147250,
+        "answer": 248000
+      },
+      "pricing": {
+        "input": 3.0,
+        "output": 15.0,
+        "cache_read": 0.15,
+        "cache_write": 3.0,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-07",
+      "model": "gemini-3.8-flash",
+      "level": "medium",
+      "tool": "Antigravity",
+      "billing": "subscription",
+      "calls": 371,
+      "sessions": 20,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 114,
+        "50k-150k": 130,
+        "150k-200k": 34,
+        ">200k": 18
+      },
+      "tokens": {
+        "input": 4495000,
+        "cacheHit": 49600000,
+        "cacheWrite": 0,
+        "reasoning": 186000,
+        "answer": 527000
+      },
+      "pricing": {
+        "input": 0.75,
+        "output": 3.75,
+        "cache_read": 0.075,
+        "cache_write": 0.75,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-07",
+      "model": "gemini-3.8-flash",
+      "level": "medium",
+      "tool": "Hermes",
+      "billing": "api",
+      "calls": 111,
+      "sessions": 7,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 50,
+        "50k-150k": 33,
+        "150k-200k": 4,
+        ">200k": 1
+      },
+      "tokens": {
+        "input": 868000,
+        "cacheHit": 6045000,
+        "cacheWrite": 0,
+        "reasoning": 50375,
+        "answer": 143375
+      },
+      "pricing": {
+        "input": 0.75,
+        "output": 3.75,
+        "cache_read": 0.075,
+        "cache_write": 0.75,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-07",
+      "model": "gpt-5.4-mini",
+      "level": "low",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 123,
+      "sessions": 8,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 74,
+        "50k-150k": 22,
+        "150k-200k": 2,
+        ">200k": 0
+      },
+      "tokens": {
+        "input": 1085000,
+        "cacheHit": 7362500,
+        "cacheWrite": 0,
+        "reasoning": 27125,
+        "answer": 162750
+      },
+      "pricing": {
+        "input": 0.75,
+        "output": 4.5,
+        "cache_read": 0.075,
+        "cache_write": 0.75,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-07",
+      "model": "big-pickle",
+      "level": "default",
+      "tool": "OpenCode",
+      "billing": "free",
+      "calls": 33,
+      "sessions": 2,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 24,
+        "50k-150k": 3,
+        "150k-200k": 0,
+        ">200k": 0
+      },
+      "tokens": {
+        "input": 325500,
+        "cacheHit": 852500,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "answer": 73625
+      },
+      "pricing": {
+        "input": 0.0,
+        "output": 0.0,
+        "cache_read": 0.0,
+        "cache_write": 0.0,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-08",
+      "model": "gpt-5.5",
+      "level": "medium",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 323,
+      "sessions": 17,
+      "longCalls": 5,
+      "longExtraCost": 1.63,
+      "ctxBuckets": {
+        "<50k": 79,
+        "50k-150k": 136,
+        "150k-200k": 42,
+        ">200k": 23
+      },
+      "tokens": {
+        "input": 4250400,
+        "cacheHit": 38962000,
+        "cacheWrite": 0,
+        "reasoning": 182160,
+        "answer": 414919
+      },
+      "pricing": {
+        "input": 5.0,
+        "output": 30.0,
+        "cache_read": 0.5,
+        "cache_write": 5.0,
+        "long_threshold": 272000
+      }
+    },
+    {
+      "month": "2026-08",
+      "model": "gpt-5.5",
+      "level": "high",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 110,
+      "sessions": 6,
+      "longCalls": 3,
+      "longExtraCost": 1.25,
+      "ctxBuckets": {
+        "<50k": 19,
+        "50k-150k": 48,
+        "150k-200k": 17,
+        ">200k": 11
+      },
+      "tokens": {
+        "input": 1973399,
+        "cacheHit": 16394399,
+        "cacheWrite": 0,
+        "reasoning": 212519,
+        "answer": 192279
+      },
+      "pricing": {
+        "input": 5.0,
+        "output": 30.0,
+        "cache_read": 0.5,
+        "cache_write": 5.0,
+        "long_threshold": 272000
+      }
+    },
+    {
+      "month": "2026-08",
+      "model": "claude-sonnet-4-5",
+      "level": "high",
+      "tool": "Claude Code",
+      "billing": "subscription",
+      "calls": 242,
+      "sessions": 14,
+      "longCalls": 7,
+      "longExtraCost": 1.89,
+      "ctxBuckets": {
+        "<50k": 66,
+        "50k-150k": 98,
+        "150k-200k": 29,
+        ">200k": 16
+      },
+      "tokens": {
+        "input": 1163800,
+        "cacheHit": 26716799,
+        "cacheWrite": 3440799,
+        "reasoning": 141680,
+        "answer": 394679
+      },
+      "pricing": {
+        "input": 3.0,
+        "output": 15.0,
+        "cache_read": 0.3,
+        "cache_write": 3.75,
+        "long_threshold": 200000
+      }
+    },
+    {
+      "month": "2026-08",
+      "model": "claude-opus-4-6",
+      "level": "high",
+      "tool": "Claude Code",
+      "billing": "subscription",
+      "calls": 65,
+      "sessions": 4,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 15,
+        "50k-150k": 27,
+        "150k-200k": 8,
+        ">200k": 5
+      },
+      "tokens": {
+        "input": 627440,
+        "cacheHit": 9310400,
+        "cacheWrite": 1163800,
+        "reasoning": 86020,
+        "answer": 161920
+      },
+      "pricing": {
+        "input": 5.0,
+        "output": 25.0,
+        "cache_read": 0.5,
+        "cache_write": 6.25,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-08",
+      "model": "gemini-4-neon",
+      "level": "high",
+      "tool": "Antigravity",
+      "billing": "subscription",
+      "calls": 156,
+      "sessions": 7,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 45,
+        "50k-150k": 80,
+        "150k-200k": 31,
+        ">200k": 26
+      },
+      "tokens": {
+        "input": 1944800,
+        "cacheHit": 26030400,
+        "cacheWrite": 0,
+        "reasoning": 142120,
+        "answer": 239360
+      },
+      "pricing": {
+        "input": 3.0,
+        "output": 15.0,
+        "cache_read": 0.15,
+        "cache_write": 3.0,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-08",
+      "model": "gemini-3.8-flash",
+      "level": "medium",
+      "tool": "Antigravity",
+      "billing": "subscription",
+      "calls": 358,
+      "sessions": 18,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 162,
+        "50k-150k": 184,
+        "150k-200k": 48,
+        ">200k": 26
+      },
+      "tokens": {
+        "input": 4338400,
+        "cacheHit": 47872000,
+        "cacheWrite": 0,
+        "reasoning": 179520,
+        "answer": 508640
+      },
+      "pricing": {
+        "input": 0.75,
+        "output": 3.75,
+        "cache_read": 0.075,
+        "cache_write": 0.75,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-08",
+      "model": "gemini-3.8-flash",
+      "level": "medium",
+      "tool": "Hermes",
+      "billing": "api",
+      "calls": 107,
+      "sessions": 6,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 72,
+        "50k-150k": 47,
+        "150k-200k": 6,
+        ">200k": 1
+      },
+      "tokens": {
+        "input": 837760,
+        "cacheHit": 5834400,
+        "cacheWrite": 0,
+        "reasoning": 48620,
+        "answer": 138380
+      },
+      "pricing": {
+        "input": 0.75,
+        "output": 3.75,
+        "cache_read": 0.075,
+        "cache_write": 0.75,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-08",
+      "model": "gpt-5.4-mini",
+      "level": "low",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 119,
+      "sessions": 8,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 105,
+        "50k-150k": 31,
+        "150k-200k": 3,
+        ">200k": 0
+      },
+      "tokens": {
+        "input": 1047200,
+        "cacheHit": 7106000,
+        "cacheWrite": 0,
+        "reasoning": 26180,
+        "answer": 157080
+      },
+      "pricing": {
+        "input": 0.75,
+        "output": 4.5,
+        "cache_read": 0.075,
+        "cache_write": 0.75,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-08",
+      "model": "big-pickle",
+      "level": "default",
+      "tool": "OpenCode",
+      "billing": "free",
+      "calls": 33,
+      "sessions": 2,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 35,
+        "50k-150k": 4,
+        "150k-200k": 0,
+        ">200k": 0
+      },
+      "tokens": {
+        "input": 314160,
+        "cacheHit": 822800,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "answer": 71060
+      },
+      "pricing": {
+        "input": 0.0,
+        "output": 0.0,
+        "cache_read": 0.0,
+        "cache_write": 0.0,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-09",
+      "model": "gpt-5.5",
+      "level": "medium",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 472,
+      "sessions": 26,
+      "longCalls": 6,
+      "longExtraCost": 2.07,
+      "ctxBuckets": {
+        "<50k": 100,
+        "50k-150k": 173,
+        "150k-200k": 53,
+        ">200k": 30
+      },
+      "tokens": {
+        "input": 6209280,
+        "cacheHit": 56918400,
+        "cacheWrite": 0,
+        "reasoning": 266112,
+        "answer": 606144
+      },
+      "pricing": {
+        "input": 5.0,
+        "output": 30.0,
+        "cache_read": 0.5,
+        "cache_write": 5.0,
+        "long_threshold": 272000
+      }
+    },
+    {
+      "month": "2026-09",
+      "model": "gpt-5.5",
+      "level": "high",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 162,
+      "sessions": 9,
+      "longCalls": 4,
+      "longExtraCost": 1.59,
+      "ctxBuckets": {
+        "<50k": 24,
+        "50k-150k": 61,
+        "150k-200k": 22,
+        ">200k": 14
+      },
+      "tokens": {
+        "input": 2882880,
+        "cacheHit": 23950080,
+        "cacheWrite": 0,
+        "reasoning": 310464,
+        "answer": 280896
+      },
+      "pricing": {
+        "input": 5.0,
+        "output": 30.0,
+        "cache_read": 0.5,
+        "cache_write": 5.0,
+        "long_threshold": 272000
+      }
+    },
+    {
+      "month": "2026-09",
+      "model": "claude-sonnet-4-5",
+      "level": "high",
+      "tool": "Claude Code",
+      "billing": "subscription",
+      "calls": 353,
+      "sessions": 21,
+      "longCalls": 10,
+      "longExtraCost": 2.41,
+      "ctxBuckets": {
+        "<50k": 84,
+        "50k-150k": 125,
+        "150k-200k": 38,
+        ">200k": 21
+      },
+      "tokens": {
+        "input": 1700160,
+        "cacheHit": 39029760,
+        "cacheWrite": 5026560,
+        "reasoning": 206976,
+        "answer": 576576
+      },
+      "pricing": {
+        "input": 3.0,
+        "output": 15.0,
+        "cache_read": 0.3,
+        "cache_write": 3.75,
+        "long_threshold": 200000
+      }
+    },
+    {
+      "month": "2026-09",
+      "model": "claude-opus-4-6",
+      "level": "high",
+      "tool": "Claude Code",
+      "billing": "subscription",
+      "calls": 95,
+      "sessions": 6,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 20,
+        "50k-150k": 34,
+        "150k-200k": 11,
+        ">200k": 6
+      },
+      "tokens": {
+        "input": 916608,
+        "cacheHit": 13601280,
+        "cacheWrite": 1700160,
+        "reasoning": 125664,
+        "answer": 236544
+      },
+      "pricing": {
+        "input": 5.0,
+        "output": 25.0,
+        "cache_read": 0.5,
+        "cache_write": 6.25,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-09",
+      "model": "gemini-4-neon",
+      "level": "high",
+      "tool": "Antigravity",
+      "billing": "subscription",
+      "calls": 183,
+      "sessions": 9,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 58,
+        "50k-150k": 103,
+        "150k-200k": 40,
+        ">200k": 33
+      },
+      "tokens": {
+        "input": 2271360,
+        "cacheHit": 30401280,
+        "cacheWrite": 0,
+        "reasoning": 165984,
+        "answer": 279552
+      },
+      "pricing": {
+        "input": 3.0,
+        "output": 15.0,
+        "cache_read": 0.15,
+        "cache_write": 3.0,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-09",
+      "model": "gemini-3.8-flash",
+      "level": "medium",
+      "tool": "Antigravity",
+      "billing": "subscription",
+      "calls": 418,
+      "sessions": 22,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 207,
+        "50k-150k": 235,
+        "150k-200k": 61,
+        ">200k": 33
+      },
+      "tokens": {
+        "input": 5066880,
+        "cacheHit": 55910400,
+        "cacheWrite": 0,
+        "reasoning": 209664,
+        "answer": 594048
+      },
+      "pricing": {
+        "input": 0.75,
+        "output": 3.75,
+        "cache_read": 0.075,
+        "cache_write": 0.75,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-09",
+      "model": "gemini-3.8-flash",
+      "level": "medium",
+      "tool": "Hermes",
+      "billing": "api",
+      "calls": 126,
+      "sessions": 8,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 91,
+        "50k-150k": 60,
+        "150k-200k": 7,
+        ">200k": 2
+      },
+      "tokens": {
+        "input": 978432,
+        "cacheHit": 6814080,
+        "cacheWrite": 0,
+        "reasoning": 56784,
+        "answer": 161616
+      },
+      "pricing": {
+        "input": 0.75,
+        "output": 3.75,
+        "cache_read": 0.075,
+        "cache_write": 0.75,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-09",
+      "model": "gpt-5.4-mini",
+      "level": "low",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 139,
+      "sessions": 10,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 134,
+        "50k-150k": 40,
+        "150k-200k": 4,
+        ">200k": 0
+      },
+      "tokens": {
+        "input": 1223040,
+        "cacheHit": 8299200,
+        "cacheWrite": 0,
+        "reasoning": 30576,
+        "answer": 183456
+      },
+      "pricing": {
+        "input": 0.75,
+        "output": 4.5,
+        "cache_read": 0.075,
+        "cache_write": 0.75,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-09",
+      "model": "big-pickle",
+      "level": "default",
+      "tool": "OpenCode",
+      "billing": "free",
+      "calls": 39,
+      "sessions": 3,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 44,
+        "50k-150k": 5,
+        "150k-200k": 0,
+        ">200k": 0
+      },
+      "tokens": {
+        "input": 366912,
+        "cacheHit": 960960,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "answer": 82992
+      },
+      "pricing": {
+        "input": 0.0,
+        "output": 0.0,
+        "cache_read": 0.0,
+        "cache_write": 0.0,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-10",
+      "model": "gpt-5.5",
+      "level": "medium",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 195,
+      "sessions": 10,
+      "longCalls": 5,
+      "longExtraCost": 1.74,
+      "ctxBuckets": {
+        "<50k": 84,
+        "50k-150k": 145,
+        "150k-200k": 45,
+        ">200k": 25
+      },
+      "tokens": {
+        "input": 2566200,
+        "cacheHit": 23523500,
+        "cacheWrite": 0,
+        "reasoning": 109980,
+        "answer": 250510
+      },
+      "pricing": {
+        "input": 5.0,
+        "output": 30.0,
+        "cache_read": 0.5,
+        "cache_write": 5.0,
+        "long_threshold": 272000
+      }
+    },
+    {
+      "month": "2026-10",
+      "model": "gpt-5.5",
+      "level": "high",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 66,
+      "sessions": 3,
+      "longCalls": 3,
+      "longExtraCost": 1.33,
+      "ctxBuckets": {
+        "<50k": 20,
+        "50k-150k": 51,
+        "150k-200k": 18,
+        ">200k": 12
+      },
+      "tokens": {
+        "input": 1191450,
+        "cacheHit": 9898200,
+        "cacheWrite": 0,
+        "reasoning": 128310,
+        "answer": 116090
+      },
+      "pricing": {
+        "input": 5.0,
+        "output": 30.0,
+        "cache_read": 0.5,
+        "cache_write": 5.0,
+        "long_threshold": 272000
+      }
+    },
+    {
+      "month": "2026-10",
+      "model": "claude-sonnet-4-5",
+      "level": "high",
+      "tool": "Claude Code",
+      "billing": "subscription",
+      "calls": 146,
+      "sessions": 9,
+      "longCalls": 8,
+      "longExtraCost": 2.02,
+      "ctxBuckets": {
+        "<50k": 70,
+        "50k-150k": 105,
+        "150k-200k": 31,
+        ">200k": 17
+      },
+      "tokens": {
+        "input": 702650,
+        "cacheHit": 16130400,
+        "cacheWrite": 2077400,
+        "reasoning": 85540,
+        "answer": 238290
+      },
+      "pricing": {
+        "input": 3.0,
+        "output": 15.0,
+        "cache_read": 0.3,
+        "cache_write": 3.75,
+        "long_threshold": 200000
+      }
+    },
+    {
+      "month": "2026-10",
+      "model": "claude-opus-4-6",
+      "level": "high",
+      "tool": "Claude Code",
+      "billing": "subscription",
+      "calls": 39,
+      "sessions": 2,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 16,
+        "50k-150k": 29,
+        "150k-200k": 9,
+        ">200k": 5
+      },
+      "tokens": {
+        "input": 378820,
+        "cacheHit": 5621200,
+        "cacheWrite": 702650,
+        "reasoning": 51935,
+        "answer": 97760
+      },
+      "pricing": {
+        "input": 5.0,
+        "output": 25.0,
+        "cache_read": 0.5,
+        "cache_write": 6.25,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-10",
+      "model": "gemini-4-neon",
+      "level": "high",
+      "tool": "Antigravity",
+      "billing": "subscription",
+      "calls": 291,
+      "sessions": 14,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 48,
+        "50k-150k": 86,
+        "150k-200k": 33,
+        ">200k": 28
+      },
+      "tokens": {
+        "input": 3617120,
+        "cacheHit": 48413760,
+        "cacheWrite": 0,
+        "reasoning": 264328,
+        "answer": 445184
+      },
+      "pricing": {
+        "input": 3.0,
+        "output": 15.0,
+        "cache_read": 0.15,
+        "cache_write": 3.0,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-10",
+      "model": "gemini-3.8-flash",
+      "level": "medium",
+      "tool": "Antigravity",
+      "billing": "subscription",
+      "calls": 667,
+      "sessions": 35,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 173,
+        "50k-150k": 197,
+        "150k-200k": 51,
+        ">200k": 28
+      },
+      "tokens": {
+        "input": 8068960,
+        "cacheHit": 89036800,
+        "cacheWrite": 0,
+        "reasoning": 333888,
+        "answer": 946016
+      },
+      "pricing": {
+        "input": 0.75,
+        "output": 3.75,
+        "cache_read": 0.075,
+        "cache_write": 0.75,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-10",
+      "model": "gemini-3.8-flash",
+      "level": "medium",
+      "tool": "Hermes",
+      "billing": "api",
+      "calls": 201,
+      "sessions": 13,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 77,
+        "50k-150k": 50,
+        "150k-200k": 6,
+        ">200k": 1
+      },
+      "tokens": {
+        "input": 1558144,
+        "cacheHit": 10851360,
+        "cacheWrite": 0,
+        "reasoning": 90428,
+        "answer": 257372
+      },
+      "pricing": {
+        "input": 0.75,
+        "output": 3.75,
+        "cache_read": 0.075,
+        "cache_write": 0.75,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-10",
+      "model": "gpt-5.4-mini",
+      "level": "low",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 222,
+      "sessions": 16,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 112,
+        "50k-150k": 33,
+        "150k-200k": 3,
+        ">200k": 0
+      },
+      "tokens": {
+        "input": 1947680,
+        "cacheHit": 13216400,
+        "cacheWrite": 0,
+        "reasoning": 48692,
+        "answer": 292152
+      },
+      "pricing": {
+        "input": 0.75,
+        "output": 4.5,
+        "cache_read": 0.075,
+        "cache_write": 0.75,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-10",
+      "model": "big-pickle",
+      "level": "default",
+      "tool": "OpenCode",
+      "billing": "free",
+      "calls": 62,
+      "sessions": 4,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 37,
+        "50k-150k": 4,
+        "150k-200k": 0,
+        ">200k": 0
+      },
+      "tokens": {
+        "input": 584304,
+        "cacheHit": 1530318,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "answer": 132164
+      },
+      "pricing": {
+        "input": 0.0,
+        "output": 0.0,
+        "cache_read": 0.0,
+        "cache_write": 0.0,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-11",
+      "model": "gpt-5.5",
+      "level": "medium",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 506,
+      "sessions": 28,
+      "longCalls": 7,
+      "longExtraCost": 2.29,
+      "ctxBuckets": {
+        "<50k": 111,
+        "50k-150k": 192,
+        "150k-200k": 59,
+        ">200k": 33
+      },
+      "tokens": {
+        "input": 6666240,
+        "cacheHit": 61107200,
+        "cacheWrite": 0,
+        "reasoning": 285696,
+        "answer": 650752
+      },
+      "pricing": {
+        "input": 5.0,
+        "output": 30.0,
+        "cache_read": 0.5,
+        "cache_write": 5.0,
+        "long_threshold": 272000
+      }
+    },
+    {
+      "month": "2026-11",
+      "model": "gpt-5.5",
+      "level": "high",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 174,
+      "sessions": 10,
+      "longCalls": 4,
+      "longExtraCost": 1.76,
+      "ctxBuckets": {
+        "<50k": 27,
+        "50k-150k": 68,
+        "150k-200k": 24,
+        ">200k": 16
+      },
+      "tokens": {
+        "input": 3095040,
+        "cacheHit": 25712640,
+        "cacheWrite": 0,
+        "reasoning": 333312,
+        "answer": 301568
+      },
+      "pricing": {
+        "input": 5.0,
+        "output": 30.0,
+        "cache_read": 0.5,
+        "cache_write": 5.0,
+        "long_threshold": 272000
+      }
+    },
+    {
+      "month": "2026-11",
+      "model": "claude-sonnet-4-5",
+      "level": "high",
+      "tool": "Claude Code",
+      "billing": "subscription",
+      "calls": 380,
+      "sessions": 23,
+      "longCalls": 11,
+      "longExtraCost": 2.67,
+      "ctxBuckets": {
+        "<50k": 93,
+        "50k-150k": 138,
+        "150k-200k": 42,
+        ">200k": 23
+      },
+      "tokens": {
+        "input": 1825280,
+        "cacheHit": 41902080,
+        "cacheWrite": 5396480,
+        "reasoning": 222208,
+        "answer": 619008
+      },
+      "pricing": {
+        "input": 3.0,
+        "output": 15.0,
+        "cache_read": 0.3,
+        "cache_write": 3.75,
+        "long_threshold": 200000
+      }
+    },
+    {
+      "month": "2026-11",
+      "model": "claude-opus-4-6",
+      "level": "high",
+      "tool": "Claude Code",
+      "billing": "subscription",
+      "calls": 102,
+      "sessions": 7,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 22,
+        "50k-150k": 38,
+        "150k-200k": 12,
+        ">200k": 7
+      },
+      "tokens": {
+        "input": 984064,
+        "cacheHit": 14602240,
+        "cacheWrite": 1825280,
+        "reasoning": 134912,
+        "answer": 253952
+      },
+      "pricing": {
+        "input": 5.0,
+        "output": 25.0,
+        "cache_read": 0.5,
+        "cache_write": 6.25,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-11",
+      "model": "gemini-4-neon",
+      "level": "high",
+      "tool": "Antigravity",
+      "billing": "subscription",
+      "calls": 291,
+      "sessions": 14,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 64,
+        "50k-150k": 114,
+        "150k-200k": 44,
+        ">200k": 37
+      },
+      "tokens": {
+        "input": 3610880,
+        "cacheHit": 48330240,
+        "cacheWrite": 0,
+        "reasoning": 263872,
+        "answer": 444416
+      },
+      "pricing": {
+        "input": 3.0,
+        "output": 15.0,
+        "cache_read": 0.15,
+        "cache_write": 3.0,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-11",
+      "model": "gemini-3.8-flash",
+      "level": "medium",
+      "tool": "Antigravity",
+      "billing": "subscription",
+      "calls": 666,
+      "sessions": 35,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 229,
+        "50k-150k": 260,
+        "150k-200k": 68,
+        ">200k": 37
+      },
+      "tokens": {
+        "input": 8055040,
+        "cacheHit": 88883200,
+        "cacheWrite": 0,
+        "reasoning": 333312,
+        "answer": 944384
+      },
+      "pricing": {
+        "input": 0.75,
+        "output": 3.75,
+        "cache_read": 0.075,
+        "cache_write": 0.75,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-11",
+      "model": "gemini-3.8-flash",
+      "level": "medium",
+      "tool": "Hermes",
+      "billing": "api",
+      "calls": 200,
+      "sessions": 13,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 101,
+        "50k-150k": 66,
+        "150k-200k": 8,
+        ">200k": 2
+      },
+      "tokens": {
+        "input": 1555456,
+        "cacheHit": 10832640,
+        "cacheWrite": 0,
+        "reasoning": 90272,
+        "answer": 256928
+      },
+      "pricing": {
+        "input": 0.75,
+        "output": 3.75,
+        "cache_read": 0.075,
+        "cache_write": 0.75,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-11",
+      "model": "gpt-5.4-mini",
+      "level": "low",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 221,
+      "sessions": 15,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 148,
+        "50k-150k": 44,
+        "150k-200k": 4,
+        ">200k": 0
+      },
+      "tokens": {
+        "input": 1944320,
+        "cacheHit": 13193600,
+        "cacheWrite": 0,
+        "reasoning": 48608,
+        "answer": 291648
+      },
+      "pricing": {
+        "input": 0.75,
+        "output": 4.5,
+        "cache_read": 0.075,
+        "cache_write": 0.75,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-11",
+      "model": "big-pickle",
+      "level": "default",
+      "tool": "OpenCode",
+      "billing": "free",
+      "calls": 61,
+      "sessions": 4,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 49,
+        "50k-150k": 6,
+        "150k-200k": 0,
+        ">200k": 0
+      },
+      "tokens": {
+        "input": 583296,
+        "cacheHit": 1527680,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "answer": 131936
+      },
+      "pricing": {
+        "input": 0.0,
+        "output": 0.0,
+        "cache_read": 0.0,
+        "cache_write": 0.0,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-12",
+      "model": "gpt-5.5",
+      "level": "medium",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 296,
+      "sessions": 16,
+      "longCalls": 6,
+      "longExtraCost": 2.0,
+      "ctxBuckets": {
+        "<50k": 97,
+        "50k-150k": 167,
+        "150k-200k": 51,
+        ">200k": 29
+      },
+      "tokens": {
+        "input": 3900960,
+        "cacheHit": 40765032,
+        "cacheWrite": 0,
+        "reasoning": 140434,
+        "answer": 380808
+      },
+      "pricing": {
+        "input": 5.0,
+        "output": 30.0,
+        "cache_read": 0.5,
+        "cache_write": 5.0,
+        "long_threshold": 272000
+      }
+    },
+    {
+      "month": "2026-12",
+      "model": "gpt-5.5",
+      "level": "high",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 101,
+      "sessions": 6,
+      "longCalls": 4,
+      "longExtraCost": 1.53,
+      "ctxBuckets": {
+        "<50k": 23,
+        "50k-150k": 59,
+        "150k-200k": 21,
+        ">200k": 14
+      },
+      "tokens": {
+        "input": 1811160,
+        "cacheHit": 17153078,
+        "cacheWrite": 0,
+        "reasoning": 163840,
+        "answer": 176472
+      },
+      "pricing": {
+        "input": 5.0,
+        "output": 30.0,
+        "cache_read": 0.5,
+        "cache_write": 5.0,
+        "long_threshold": 272000
+      }
+    },
+    {
+      "month": "2026-12",
+      "model": "claude-sonnet-4-5",
+      "level": "high",
+      "tool": "Claude Code",
+      "billing": "subscription",
+      "calls": 222,
+      "sessions": 13,
+      "longCalls": 9,
+      "longExtraCost": 2.32,
+      "ctxBuckets": {
+        "<50k": 81,
+        "50k-150k": 120,
+        "150k-200k": 36,
+        ">200k": 20
+      },
+      "tokens": {
+        "input": 1068120,
+        "cacheHit": 27953164,
+        "cacheWrite": 3157920,
+        "reasoning": 109226,
+        "answer": 362232
+      },
+      "pricing": {
+        "input": 3.0,
+        "output": 15.0,
+        "cache_read": 0.3,
+        "cache_write": 3.75,
+        "long_threshold": 200000
+      }
+    },
+    {
+      "month": "2026-12",
+      "model": "claude-opus-4-6",
+      "level": "high",
+      "tool": "Claude Code",
+      "billing": "subscription",
+      "calls": 60,
+      "sessions": 4,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 19,
+        "50k-150k": 33,
+        "150k-200k": 10,
+        ">200k": 6
+      },
+      "tokens": {
+        "input": 575856,
+        "cacheHit": 9741254,
+        "cacheWrite": 1068120,
+        "reasoning": 66316,
+        "answer": 148608
+      },
+      "pricing": {
+        "input": 5.0,
+        "output": 25.0,
+        "cache_read": 0.5,
+        "cache_write": 6.25,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-12",
+      "model": "gemini-4-neon",
+      "level": "high",
+      "tool": "Antigravity",
+      "billing": "subscription",
+      "calls": 307,
+      "sessions": 14,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 56,
+        "50k-150k": 99,
+        "150k-200k": 38,
+        ">200k": 32
+      },
+      "tokens": {
+        "input": 3818880,
+        "cacheHit": 58270233,
+        "cacheWrite": 0,
+        "reasoning": 234420,
+        "answer": 470016
+      },
+      "pricing": {
+        "input": 3.0,
+        "output": 15.0,
+        "cache_read": 0.15,
+        "cache_write": 3.0,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-12",
+      "model": "gemini-3.8-flash",
+      "level": "medium",
+      "tool": "Antigravity",
+      "billing": "subscription",
+      "calls": 704,
+      "sessions": 38,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 199,
+        "50k-150k": 226,
+        "150k-200k": 59,
+        ">200k": 32
+      },
+      "tokens": {
+        "input": 8519040,
+        "cacheHit": 107163647,
+        "cacheWrite": 0,
+        "reasoning": 296110,
+        "answer": 998784
+      },
+      "pricing": {
+        "input": 0.75,
+        "output": 3.75,
+        "cache_read": 0.075,
+        "cache_write": 0.75,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-12",
+      "model": "gemini-3.8-flash",
+      "level": "medium",
+      "tool": "Hermes",
+      "billing": "api",
+      "calls": 212,
+      "sessions": 13,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 88,
+        "50k-150k": 58,
+        "150k-200k": 7,
+        ">200k": 2
+      },
+      "tokens": {
+        "input": 1645056,
+        "cacheHit": 13060569,
+        "cacheWrite": 0,
+        "reasoning": 80196,
+        "answer": 271728
+      },
+      "pricing": {
+        "input": 0.75,
+        "output": 3.75,
+        "cache_read": 0.075,
+        "cache_write": 0.75,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-12",
+      "model": "gpt-5.4-mini",
+      "level": "low",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 233,
+      "sessions": 16,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 129,
+        "50k-150k": 38,
+        "150k-200k": 4,
+        ">200k": 0
+      },
+      "tokens": {
+        "input": 2056320,
+        "cacheHit": 15907103,
+        "cacheWrite": 0,
+        "reasoning": 43182,
+        "answer": 308448
+      },
+      "pricing": {
+        "input": 0.75,
+        "output": 4.5,
+        "cache_read": 0.075,
+        "cache_write": 0.75,
+        "long_threshold": 0
+      }
+    },
+    {
+      "month": "2026-12",
+      "model": "big-pickle",
+      "level": "default",
+      "tool": "OpenCode",
+      "billing": "free",
+      "calls": 65,
+      "sessions": 5,
+      "longCalls": 0,
+      "longExtraCost": 0.0,
+      "ctxBuckets": {
+        "<50k": 43,
+        "50k-150k": 5,
+        "150k-200k": 0,
+        ">200k": 0
+      },
+      "tokens": {
+        "input": 616896,
+        "cacheHit": 1841875,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "answer": 139536
+      },
+      "pricing": {
+        "input": 0.0,
+        "output": 0.0,
+        "cache_read": 0.0,
+        "cache_write": 0.0,
+        "long_threshold": 0
+      }
+    }
+  ],
+  "sessions": [
+    {
+      "id": "demo:s1",
+      "title": "checkout-refactor",
+      "date": "2026-12-18",
+      "month": "2026-12",
+      "tool": "Claude Code",
+      "billing": "subscription",
+      "model": "claude-opus-4-6",
+      "level": "high",
+      "calls": 84,
+      "maxPrompt": 248000,
+      "tokens": 14200000,
+      "input": 820000,
+      "cacheHit": 12100000,
+      "reasoning": 140000,
+      "answer": 290000,
+      "cost": 26.85,
+      "longExtraCost": 0.0
+    },
+    {
+      "id": "demo:s2",
+      "title": "design-system-migration",
+      "date": "2026-12-14",
+      "month": "2026-12",
+      "tool": "Codex",
+      "billing": "subscription",
+      "model": "gpt-5.5",
+      "level": "high",
+      "calls": 112,
+      "maxPrompt": 312000,
+      "tokens": 18450000,
+      "input": 1180000,
+      "cacheHit": 16750000,
+      "reasoning": 230000,
+      "answer": 290000,
+      "cost": 24.1,
+      "longExtraCost": 1.95
+    },
+    {
+      "id": "demo:s3",
+      "title": "billing-webhook-worker",
+      "date": "2026-11-28",
+      "month": "2026-11",
+      "tool": "Antigravity",
+      "billing": "subscription",
+      "model": "gemini-4-neon",
+      "level": "high",
+      "calls": 164,
+      "maxPrompt": 415000,
+      "tokens": 24900000,
+      "input": 1420000,
+      "cacheHit": 22950000,
+      "reasoning": 210000,
+      "answer": 320000,
+      "cost": 19.72,
+      "longExtraCost": 0.0
+    },
+    {
+      "id": "demo:s4",
+      "title": "search-index-pipeline",
+      "date": "2026-11-21",
+      "month": "2026-11",
+      "tool": "Claude Code",
+      "billing": "subscription",
+      "model": "claude-sonnet-4-5",
+      "level": "high",
+      "calls": 138,
+      "maxPrompt": 224000,
+      "tokens": 19600000,
+      "input": 760000,
+      "cacheHit": 17400000,
+      "reasoning": 110000,
+      "answer": 330000,
+      "cost": 17.44,
+      "longExtraCost": 1.18
+    },
+    {
+      "id": "demo:s5",
+      "title": "e2e-playwright-suite",
+      "date": "2026-12-09",
+      "month": "2026-12",
+      "tool": "Codex",
+      "billing": "subscription",
+      "model": "gpt-5.5",
+      "level": "medium",
+      "calls": 96,
+      "maxPrompt": 198000,
+      "tokens": 13800000,
+      "input": 790000,
+      "cacheHit": 12650000,
+      "reasoning": 140000,
+      "answer": 220000,
+      "cost": 16.25,
+      "longExtraCost": 0.0
+    },
+    {
+      "id": "demo:s6",
+      "title": "telemetry-aggregator",
+      "date": "2026-10-19",
+      "month": "2026-10",
+      "tool": "Antigravity",
+      "billing": "subscription",
+      "model": "gemini-3.8-flash",
+      "level": "medium",
+      "calls": 412,
+      "maxPrompt": 186000,
+      "tokens": 39100000,
+      "input": 2400000,
+      "cacheHit": 35900000,
+      "reasoning": 180000,
+      "answer": 620000,
+      "cost": 11.8,
+      "longExtraCost": 0.0
+    },
+    {
+      "id": "demo:s7",
+      "title": "release-notes-automation",
+      "date": "2026-12-04",
+      "month": "2026-12",
+      "tool": "Hermes",
+      "billing": "api",
+      "model": "gemini-3.8-flash",
+      "level": "medium",
+      "calls": 94,
+      "maxPrompt": 118000,
+      "tokens": 6450000,
+      "input": 680000,
+      "cacheHit": 5510000,
+      "reasoning": 45000,
+      "answer": 215000,
+      "cost": 2.18,
+      "longExtraCost": 0.0
+    }
+  ],
+  "hermes": {
+    "totals": {
+      "totalCost": 16.4,
+      "chatCost": 14.0,
+      "backgroundCost": 2.4,
+      "userTurns": 268,
+      "apiCalls": 835,
+      "toolCalls": 612,
+      "compactions": 2
+    },
+    "systemPrompt": {
+      "estAvgTokens": 4150,
+      "estMaxTokens": 9800,
+      "versions": 14
+    },
+    "tasks": [
+      {
+        "task": "chat",
+        "calls": 835,
+        "cost": 14.0,
+        "share": 0.854
+      },
+      {
+        "task": "background_review",
+        "calls": 164,
+        "cost": 2.24,
+        "share": 0.137
+      },
+      {
+        "task": "approval",
+        "calls": 42,
+        "cost": 0.09,
+        "share": 0.005
+      },
+      {
+        "task": "title_generation",
+        "calls": 38,
+        "cost": 0.07,
+        "share": 0.004
+      }
+    ],
+    "sources": [
+      {
+        "source": "local",
+        "sessions": 24,
+        "userTurns": 192,
+        "apiCalls": 540,
+        "toolCalls": 398,
+        "input": 3120000,
+        "cacheHit": 24800000,
+        "cost": 9.85
+      },
+      {
+        "source": "telegram",
+        "sessions": 9,
+        "userTurns": 68,
+        "apiCalls": 265,
+        "toolCalls": 194,
+        "input": 1240000,
+        "cacheHit": 7600000,
+        "cost": 3.55
+      },
+      {
+        "source": "cron",
+        "sessions": 8,
+        "userTurns": 8,
+        "apiCalls": 30,
+        "toolCalls": 20,
+        "input": 620000,
+        "cacheHit": 195000,
+        "cost": 0.6
+      }
+    ],
+    "hourly": [
+      {
+        "hour": 0,
+        "cost": 0.22,
+        "sessions": 1
+      },
+      {
+        "hour": 8,
+        "cost": 0.14,
+        "sessions": 1
+      },
+      {
+        "hour": 9,
+        "cost": 0.45,
+        "sessions": 2
+      },
+      {
+        "hour": 10,
+        "cost": 0.88,
+        "sessions": 3
+      },
+      {
+        "hour": 11,
+        "cost": 1.12,
+        "sessions": 4
+      },
+      {
+        "hour": 12,
+        "cost": 0.42,
+        "sessions": 2
+      },
+      {
+        "hour": 13,
+        "cost": 1.65,
+        "sessions": 4
+      },
+      {
+        "hour": 14,
+        "cost": 2.34,
+        "sessions": 6
+      },
+      {
+        "hour": 15,
+        "cost": 2.08,
+        "sessions": 5
+      },
+      {
+        "hour": 16,
+        "cost": 1.72,
+        "sessions": 4
+      },
+      {
+        "hour": 17,
+        "cost": 1.24,
+        "sessions": 3
+      },
+      {
+        "hour": 18,
+        "cost": 0.76,
+        "sessions": 2
+      },
+      {
+        "hour": 19,
+        "cost": 0.31,
+        "sessions": 1
+      },
+      {
+        "hour": 21,
+        "cost": 0.48,
+        "sessions": 2
+      },
+      {
+        "hour": 22,
+        "cost": 0.19,
+        "sessions": 1
+      }
+    ],
+    "sessions": [
+      {
+        "id": "hdemo:1",
+        "title": "Release checklist & dependency audit",
+        "source": "local",
+        "date": "2026-12-18",
+        "month": "2026-12",
+        "model": "gemini-3.8-flash",
+        "endReason": "cli_exit",
+        "userTurns": 22,
+        "apiCalls": 86,
+        "toolCalls": 64,
+        "amplification": 3.91,
+        "cacheHitRate": 0.89,
+        "compactions": 1,
+        "cost": 2.18,
+        "costPerTurn": 0.099,
+        "toolPayloadChars": 248000,
+        "turnTimeline": [
+          {
+            "turn": 1,
+            "estTokens": 6500
+          },
+          {
+            "turn": 2,
+            "estTokens": 11250
+          },
+          {
+            "turn": 3,
+            "estTokens": 16223
+          },
+          {
+            "turn": 4,
+            "estTokens": 21329
+          },
+          {
+            "turn": 5,
+            "estTokens": 26537
+          },
+          {
+            "turn": 6,
+            "estTokens": 31831
+          },
+          {
+            "turn": 7,
+            "estTokens": 37200
+          },
+          {
+            "turn": 8,
+            "estTokens": 42635
+          },
+          {
+            "turn": 9,
+            "estTokens": 48132
+          },
+          {
+            "turn": 10,
+            "estTokens": 53685
+          },
+          {
+            "turn": 11,
+            "estTokens": 59291
+          },
+          {
+            "turn": 12,
+            "estTokens": 64946
+          },
+          {
+            "turn": 13,
+            "estTokens": 70648
+          },
+          {
+            "turn": 14,
+            "estTokens": 76393
+          },
+          {
+            "turn": 15,
+            "estTokens": 82181
+          },
+          {
+            "turn": 16,
+            "estTokens": 88009
+          },
+          {
+            "turn": 17,
+            "estTokens": 93876
+          },
+          {
+            "turn": 18,
+            "estTokens": 99779
+          }
+        ],
+        "topTools": [
+          {
+            "tool": "read_file",
+            "calls": 21,
+            "errors": 1,
+            "errorRate": 0.048,
+            "chars": 96000,
+            "maxChars": 14200
+          },
+          {
+            "tool": "terminal",
+            "calls": 18,
+            "errors": 2,
+            "errorRate": 0.111,
+            "chars": 74000,
+            "maxChars": 18600
+          },
+          {
+            "tool": "web_extract",
+            "calls": 9,
+            "errors": 0,
+            "errorRate": 0.0,
+            "chars": 51000,
+            "maxChars": 12400
+          },
+          {
+            "tool": "search_files",
+            "calls": 16,
+            "errors": 0,
+            "errorRate": 0.0,
+            "chars": 27000,
+            "maxChars": 4800
+          }
+        ]
+      },
+      {
+        "id": "hdemo:2",
+        "title": "Browser test triage on staging",
+        "source": "telegram",
+        "date": "2026-12-15",
+        "month": "2026-12",
+        "model": "gemini-3.8-flash",
+        "endReason": "idle_timeout",
+        "userTurns": 11,
+        "apiCalls": 94,
+        "toolCalls": 78,
+        "amplification": 8.55,
+        "cacheHitRate": 0.86,
+        "compactions": 0,
+        "cost": 1.94,
+        "costPerTurn": 0.176,
+        "toolPayloadChars": 312000,
+        "turnTimeline": [
+          {
+            "turn": 1,
+            "estTokens": 8200
+          },
+          {
+            "turn": 2,
+            "estTokens": 16000
+          },
+          {
+            "turn": 3,
+            "estTokens": 23800
+          },
+          {
+            "turn": 4,
+            "estTokens": 31600
+          },
+          {
+            "turn": 5,
+            "estTokens": 39400
+          },
+          {
+            "turn": 6,
+            "estTokens": 47200
+          },
+          {
+            "turn": 7,
+            "estTokens": 55000
+          },
+          {
+            "turn": 8,
+            "estTokens": 62800
+          },
+          {
+            "turn": 9,
+            "estTokens": 70600
+          },
+          {
+            "turn": 10,
+            "estTokens": 78400
+          },
+          {
+            "turn": 11,
+            "estTokens": 86200
+          }
+        ],
+        "topTools": [
+          {
+            "tool": "browser_exec",
+            "calls": 32,
+            "errors": 6,
+            "errorRate": 0.188,
+            "chars": 198000,
+            "maxChars": 42000
+          },
+          {
+            "tool": "terminal",
+            "calls": 24,
+            "errors": 3,
+            "errorRate": 0.125,
+            "chars": 68000,
+            "maxChars": 11200
+          },
+          {
+            "tool": "read_file",
+            "calls": 22,
+            "errors": 0,
+            "errorRate": 0.0,
+            "chars": 46000,
+            "maxChars": 8400
+          }
+        ]
+      },
+      {
+        "id": "hdemo:3",
+        "title": "Weekly changelog digest",
+        "source": "cron",
+        "date": "2026-12-14",
+        "month": "2026-12",
+        "model": "gemini-3.8-flash",
+        "endReason": "completed",
+        "userTurns": 1,
+        "apiCalls": 5,
+        "toolCalls": 4,
+        "amplification": 5.0,
+        "cacheHitRate": 0.24,
+        "compactions": 0,
+        "cost": 0.19,
+        "costPerTurn": 0.19,
+        "toolPayloadChars": 24000,
+        "turnTimeline": [
+          {
+            "turn": 1,
+            "estTokens": 11200
+          }
+        ],
+        "topTools": [
+          {
+            "tool": "web_search",
+            "calls": 2,
+            "errors": 0,
+            "errorRate": 0.0,
+            "chars": 14000,
+            "maxChars": 8200
+          },
+          {
+            "tool": "send_message",
+            "calls": 2,
+            "errors": 0,
+            "errorRate": 0.0,
+            "chars": 10000,
+            "maxChars": 6100
+          }
+        ]
+      },
+      {
+        "id": "hdemo:4",
+        "title": "Incident log correlation",
+        "source": "local",
+        "date": "2026-12-10",
+        "month": "2026-12",
+        "model": "gemini-3.8-flash",
+        "endReason": "cli_exit",
+        "userTurns": 16,
+        "apiCalls": 52,
+        "toolCalls": 39,
+        "amplification": 3.25,
+        "cacheHitRate": 0.91,
+        "compactions": 0,
+        "cost": 1.42,
+        "costPerTurn": 0.089,
+        "toolPayloadChars": 146000,
+        "turnTimeline": [
+          {
+            "turn": 1,
+            "estTokens": 5400
+          },
+          {
+            "turn": 2,
+            "estTokens": 9200
+          },
+          {
+            "turn": 3,
+            "estTokens": 13000
+          },
+          {
+            "turn": 4,
+            "estTokens": 16800
+          },
+          {
+            "turn": 5,
+            "estTokens": 20600
+          },
+          {
+            "turn": 6,
+            "estTokens": 24400
+          },
+          {
+            "turn": 7,
+            "estTokens": 28200
+          },
+          {
+            "turn": 8,
+            "estTokens": 32000
+          },
+          {
+            "turn": 9,
+            "estTokens": 35800
+          },
+          {
+            "turn": 10,
+            "estTokens": 39600
+          },
+          {
+            "turn": 11,
+            "estTokens": 43400
+          },
+          {
+            "turn": 12,
+            "estTokens": 47200
+          },
+          {
+            "turn": 13,
+            "estTokens": 51000
+          },
+          {
+            "turn": 14,
+            "estTokens": 54800
+          },
+          {
+            "turn": 15,
+            "estTokens": 58600
+          },
+          {
+            "turn": 16,
+            "estTokens": 62400
+          }
+        ],
+        "topTools": [
+          {
+            "tool": "terminal",
+            "calls": 19,
+            "errors": 1,
+            "errorRate": 0.053,
+            "chars": 82000,
+            "maxChars": 15200
+          },
+          {
+            "tool": "search_files",
+            "calls": 12,
+            "errors": 0,
+            "errorRate": 0.0,
+            "chars": 41000,
+            "maxChars": 7600
+          },
+          {
+            "tool": "read_file",
+            "calls": 8,
+            "errors": 0,
+            "errorRate": 0.0,
+            "chars": 23000,
+            "maxChars": 6200
+          }
+        ]
+      }
+    ],
+    "tools": [
+      {
+        "tool": "browser_exec",
+        "calls": 118,
+        "errorCount": 19,
+        "errorRate": 0.161,
+        "totalChars": 712000,
+        "avgChars": 6034,
+        "maxChars": 42000,
+        "estTokens": 178000,
+        "estAvgTokens": 1508
+      },
+      {
+        "tool": "read_file",
+        "calls": 164,
+        "errorCount": 3,
+        "errorRate": 0.018,
+        "totalChars": 548000,
+        "avgChars": 3341,
+        "maxChars": 18400,
+        "estTokens": 137000,
+        "estAvgTokens": 835
+      },
+      {
+        "tool": "terminal",
+        "calls": 142,
+        "errorCount": 11,
+        "errorRate": 0.077,
+        "totalChars": 462000,
+        "avgChars": 3254,
+        "maxChars": 21000,
+        "estTokens": 115500,
+        "estAvgTokens": 813
+      },
+      {
+        "tool": "web_extract",
+        "calls": 54,
+        "errorCount": 2,
+        "errorRate": 0.037,
+        "totalChars": 312000,
+        "avgChars": 5778,
+        "maxChars": 19200,
+        "estTokens": 78000,
+        "estAvgTokens": 1444
+      },
+      {
+        "tool": "search_files",
+        "calls": 88,
+        "errorCount": 0,
+        "errorRate": 0.0,
+        "totalChars": 194000,
+        "avgChars": 2205,
+        "maxChars": 8400,
+        "estTokens": 48500,
+        "estAvgTokens": 551
+      },
+      {
+        "tool": "web_search",
+        "calls": 46,
+        "errorCount": 1,
+        "errorRate": 0.022,
+        "totalChars": 142000,
+        "avgChars": 3087,
+        "maxChars": 9600,
+        "estTokens": 35500,
+        "estAvgTokens": 772
+      }
+    ]
+  },
+  "pricing": {
+    "gpt-5.5": {
+      "input": 5.0,
+      "output": 30.0,
+      "cache_read": 0.5,
+      "cache_write": 5.0,
+      "long_threshold": 272000,
+      "long_input": 10.0,
+      "long_output": 45.0,
+      "long_cache_read": 1.0,
+      "long_cache_write": 10.0
+    },
+    "gpt-5.4-mini": {
+      "input": 0.75,
+      "output": 4.5,
+      "cache_read": 0.075,
+      "cache_write": 0.75,
+      "long_threshold": 0,
+      "long_input": 0.0,
+      "long_output": 0.0,
+      "long_cache_read": 0.0,
+      "long_cache_write": 0.0
+    },
+    "claude-sonnet-4-5": {
+      "input": 3.0,
+      "output": 15.0,
+      "cache_read": 0.3,
+      "cache_write": 3.75,
+      "long_threshold": 200000,
+      "long_input": 6.0,
+      "long_output": 22.5,
+      "long_cache_read": 0.6,
+      "long_cache_write": 7.5
+    },
+    "claude-opus-4-6": {
+      "input": 5.0,
+      "output": 25.0,
+      "cache_read": 0.5,
+      "cache_write": 6.25,
+      "long_threshold": 0,
+      "long_input": 0.0,
+      "long_output": 0.0,
+      "long_cache_read": 0.0,
+      "long_cache_write": 0.0
+    },
+    "gemini-4-neon": {
+      "input": 3.0,
+      "output": 15.0,
+      "cache_read": 0.15,
+      "cache_write": 3.0,
+      "long_threshold": 0,
+      "long_input": 0.0,
+      "long_output": 0.0,
+      "long_cache_read": 0.0,
+      "long_cache_write": 0.0
+    },
+    "gemini-3.8-flash": {
+      "input": 0.75,
+      "output": 3.75,
+      "cache_read": 0.075,
+      "cache_write": 0.75,
+      "long_threshold": 0,
+      "long_input": 0.0,
+      "long_output": 0.0,
+      "long_cache_read": 0.0,
+      "long_cache_write": 0.0
+    },
+    "gemini-3.1-flash-lite": {
+      "input": 0.25,
+      "output": 1.5,
+      "cache_read": 0.025,
+      "cache_write": 0.25,
+      "long_threshold": 0,
+      "long_input": 0.0,
+      "long_output": 0.0,
+      "long_cache_read": 0.0,
+      "long_cache_write": 0.0
+    },
+    "gemini-4-hydrogen": {
+      "input": 1.5,
+      "output": 7.5,
+      "cache_read": 0.075,
+      "cache_write": 1.5,
+      "long_threshold": 0,
+      "long_input": 0.0,
+      "long_output": 0.0,
+      "long_cache_read": 0.0,
+      "long_cache_write": 0.0
+    },
+    "big-pickle": {
+      "input": 0.0,
+      "output": 0.0,
+      "cache_read": 0.0,
+      "cache_write": 0.0,
+      "long_threshold": 0,
+      "long_input": 0.0,
+      "long_output": 0.0,
+      "long_cache_read": 0.0,
+      "long_cache_write": 0.0
+    }
+  }
+}
