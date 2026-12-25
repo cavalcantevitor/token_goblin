@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Token Goblin v0.1.2</title>
+  <title>Token Goblin v0.1.3</title>
 </head>
 <body>
   <div id="svgSpriteHost" style="display:none" aria-hidden="true"></div>
@@ -36,22 +36,39 @@
         </nav>
 
         <div class="ds-topbar-controls">
-          <button class="ds-btn ds-btn--ghost ds-btn--sm" id="loadJsonBtn" type="button" hidden title="Load a usage.v2.json file locally in your browser" data-i18n-title="topbar.loadJsonTitle">
-            <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-upload"/></svg>
-            <span data-i18n="topbar.loadJson">Load JSON</span>
+          <button class="ds-btn ds-btn--ghost ds-btn--sm ds-btn--icon topbar-icon-btn" id="loadJsonBtn" type="button" hidden aria-label="Load JSON" data-i18n-aria-label="topbar.loadJson" title="Load a usage.v2.json file locally in your browser" data-i18n-title="topbar.loadJsonTitle">
+            <svg class="ds-icon" aria-hidden="true"><use href="#ic-upload"/></svg>
           </button>
           <input id="loadJsonInput" type="file" accept=".json,application/json" hidden />
-          <button class="ds-btn ds-btn--ghost ds-btn--sm" id="refreshBtn" type="button" hidden title="Refresh local data (key R)" data-i18n-title="topbar.refreshTitle">
-            <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-refresh"/></svg>
-            <span data-i18n="topbar.refresh">Refresh</span>
+          <button class="ds-btn ds-btn--ghost ds-btn--sm ds-btn--icon topbar-icon-btn" id="refreshBtn" type="button" hidden aria-label="Refresh" data-i18n-aria-label="topbar.refresh" title="Refresh local data (key R)" data-i18n-title="topbar.refreshTitle">
+            <svg class="ds-icon" aria-hidden="true"><use href="#ic-refresh"/></svg>
           </button>
-          <button class="ds-btn ds-btn--ghost ds-btn--sm" id="langBtn" type="button" aria-label="Mudar para Português (key L)" title="Mudar para Português (key L)">
-            <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-globe"/></svg>
-            <span data-lang-label>EN</span>
-          </button>
-          <button class="ds-btn ds-btn--ghost ds-btn--sm ds-btn--icon" id="themeBtn" type="button" aria-label="Switch to light mode (key T)" title="Switch to light mode (key T)">
-            <svg class="ds-icon" aria-hidden="true"><use id="themeIconUse" href="#ic-sun"/></svg>
-          </button>
+          <div class="ds-dropdown settings-dropdown" id="settingsDropdown">
+            <button class="ds-btn ds-btn--ghost ds-btn--sm ds-btn--icon topbar-icon-btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Settings" data-i18n-aria-label="topbar.settings" title="Settings" data-i18n-title="topbar.settings">
+              <svg class="ds-icon" aria-hidden="true"><use href="#ic-settings"/></svg>
+            </button>
+            <div class="ds-menu settings-menu" id="settingsMenu" role="dialog" aria-label="Settings" data-i18n-aria-label="topbar.settings">
+              <div class="settings-row">
+                <span class="settings-label" data-i18n="topbar.themeLabel">Theme</span>
+                <div class="ds-segmented ds-segmented--sm" id="themeSettingCtl" role="group" aria-label="Theme" data-i18n-aria-label="topbar.themeLabel">
+                  <button class="ds-seg-btn" data-val="dark" type="button" aria-pressed="true"><svg class="ds-icon ds-icon--xs" aria-hidden="true"><use href="#ic-moon"/></svg><span data-i18n="topbar.themeDark">Dark</span></button>
+                  <button class="ds-seg-btn" data-val="light" type="button" aria-pressed="false"><svg class="ds-icon ds-icon--xs" aria-hidden="true"><use href="#ic-sun"/></svg><span data-i18n="topbar.themeLight">Light</span></button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <span class="settings-label" data-i18n="topbar.langSettingLabel">Language</span>
+                <div class="ds-segmented ds-segmented--sm" id="langSettingCtl" role="group" aria-label="Language" data-i18n-aria-label="topbar.langSettingLabel">
+                  <button class="ds-seg-btn" data-val="en" type="button" aria-pressed="true">EN</button>
+                  <button class="ds-seg-btn" data-val="pt-BR" type="button" aria-pressed="false">PT-BR</button>
+                </div>
+              </div>
+              <button class="settings-action" id="settingsShortcutsBtn" type="button">
+                <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-keyboard"/></svg>
+                <span data-i18n="modal.shortcutsTitle">Keyboard shortcuts</span>
+                <kbd class="kbd-key">?</kbd>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </header>
@@ -71,7 +88,7 @@
             <div class="filter-field filter-field--full">
               <label class="filter-label" for="pickerBtn" data-i18n="sidebar.models">Models</label>
               <div class="ds-dropdown" id="modelDropdown">
-                <button class="ds-btn ds-btn--secondary" id="pickerBtn" type="button" aria-haspopup="true" aria-expanded="false">
+                <button class="ds-btn ds-btn--secondary filter-trigger" id="pickerBtn" type="button" aria-haspopup="true" aria-expanded="false">
                   <span class="picker-btn-left">
                     <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-cpu"/></svg>
                     <span id="pickerLabel">All models</span>
@@ -111,47 +128,72 @@
             </div>
 
             <div class="filter-field">
-              <label class="filter-label" for="periodSelect" data-i18n="sidebar.period">Period</label>
-              <div class="ds-select-wrap">
-                <select class="ds-select" id="periodSelect" aria-label="Period" data-i18n-aria-label="sidebar.period"></select>
-                <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
+              <label class="filter-label" for="periodBtn" data-i18n="sidebar.period">Period</label>
+              <div class="ds-dropdown" id="periodDropdown">
+                <button class="ds-btn ds-btn--secondary filter-trigger" id="periodBtn" type="button" aria-haspopup="true" aria-expanded="false">
+                  <span class="picker-btn-left"><span id="periodLabel">All periods</span></span>
+                  <svg class="ds-icon ds-icon--sm chev-rot" aria-hidden="true"><use href="#ic-chev-down"/></svg>
+                </button>
+                <div class="ds-menu ds-menu--compact" id="periodMenu" role="dialog" aria-label="Filter period" data-i18n-aria-label="sidebar.filterPeriodAria">
+                  <div class="pop-pills" id="periodPills">
+                    <button class="ds-pill" type="button" data-period-preset="all" aria-pressed="true" data-i18n="common.all">All</button>
+                    <button class="ds-pill" type="button" data-period-preset="ytd" aria-pressed="false" data-i18n="sidebar.periodYtd">YTD</button>
+                    <button class="ds-pill" type="button" data-period-preset="30d" aria-pressed="false" data-i18n="sidebar.period30d">30 days</button>
+                    <button class="ds-pill" type="button" data-period-preset="90d" aria-pressed="false" data-i18n="sidebar.period90d">90 days</button>
+                  </div>
+                  <div class="pop-list" id="periodList"></div>
+                </div>
               </div>
             </div>
 
             <div class="filter-field">
-              <label class="filter-label" for="toolSelect" data-i18n="sidebar.tool">Tool</label>
-              <div class="ds-select-wrap">
-                <select class="ds-select" id="toolSelect" aria-label="Tool" data-i18n-aria-label="sidebar.tool">
-                  <option value="all" data-i18n="common.allFem">All</option>
-                </select>
-                <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
+              <label class="filter-label" for="harnessBtn" data-i18n="sidebar.tool">Harness</label>
+              <div class="ds-dropdown" id="harnessDropdown">
+                <button class="ds-btn ds-btn--secondary filter-trigger" id="harnessBtn" type="button" aria-haspopup="true" aria-expanded="false">
+                  <span class="picker-btn-left"><span id="harnessLabel">All</span></span>
+                  <svg class="ds-icon ds-icon--sm chev-rot" aria-hidden="true"><use href="#ic-chev-down"/></svg>
+                </button>
+                <div class="ds-menu ds-menu--compact" id="harnessMenu" role="dialog" aria-label="Filter harness" data-i18n-aria-label="sidebar.filterHarnessAria">
+                  <div class="pop-actions">
+                    <button class="pop-act-btn" type="button" data-multi-act="harness:all" data-i18n="common.all">All</button>
+                    <button class="pop-act-btn" type="button" data-multi-act="harness:none" data-i18n="common.none">None</button>
+                  </div>
+                  <div class="pop-list" id="harnessList"></div>
+                </div>
               </div>
             </div>
 
             <div class="filter-field">
-              <label class="filter-label" for="levelSelect" data-i18n="sidebar.reasoning">Reasoning</label>
-              <div class="ds-select-wrap">
-                <select class="ds-select" id="levelSelect" aria-label="Reasoning" data-i18n-aria-label="sidebar.reasoning">
-                  <option value="all" data-i18n="common.all">All</option>
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                  <option value="xhigh">XHigh</option>
-                  <option value="other" data-i18n="sidebar.reasoningOther">Default / other</option>
-                </select>
-                <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
+              <label class="filter-label" for="levelBtn" data-i18n="sidebar.reasoning">Reasoning</label>
+              <div class="ds-dropdown" id="levelDropdown">
+                <button class="ds-btn ds-btn--secondary filter-trigger" id="levelBtn" type="button" aria-haspopup="true" aria-expanded="false">
+                  <span class="picker-btn-left"><span id="levelLabel">All</span></span>
+                  <svg class="ds-icon ds-icon--sm chev-rot" aria-hidden="true"><use href="#ic-chev-down"/></svg>
+                </button>
+                <div class="ds-menu ds-menu--compact" id="levelMenu" role="dialog" aria-label="Filter reasoning" data-i18n-aria-label="sidebar.filterReasoningAria">
+                  <div class="pop-actions">
+                    <button class="pop-act-btn" type="button" data-multi-act="level:all" data-i18n="common.all">All</button>
+                    <button class="pop-act-btn" type="button" data-multi-act="level:none" data-i18n="common.none">None</button>
+                  </div>
+                  <div class="pop-list" id="levelList"></div>
+                </div>
               </div>
             </div>
 
             <div class="filter-field">
-              <label class="filter-label" for="billingSelect" data-i18n="sidebar.billing">Billing</label>
-              <div class="ds-select-wrap">
-                <select class="ds-select" id="billingSelect" aria-label="Billing" data-i18n-aria-label="sidebar.billing">
-                  <option value="all" data-i18n="common.allFem">All</option>
-                  <option value="api" data-i18n="sidebar.billingApi">Direct API</option>
-                  <option value="subscription" data-i18n="sidebar.billingSub">Subscription</option>
-                </select>
-                <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
+              <label class="filter-label" for="billingBtn" data-i18n="sidebar.billing">Billing</label>
+              <div class="ds-dropdown" id="billingDropdown">
+                <button class="ds-btn ds-btn--secondary filter-trigger" id="billingBtn" type="button" aria-haspopup="true" aria-expanded="false">
+                  <span class="picker-btn-left"><span id="billingLabel">All</span></span>
+                  <svg class="ds-icon ds-icon--sm chev-rot" aria-hidden="true"><use href="#ic-chev-down"/></svg>
+                </button>
+                <div class="ds-menu ds-menu--compact" id="billingMenu" role="dialog" aria-label="Filter billing" data-i18n-aria-label="sidebar.filterBillingAria">
+                  <div class="pop-actions">
+                    <button class="pop-act-btn" type="button" data-multi-act="billing:all" data-i18n="common.all">All</button>
+                    <button class="pop-act-btn" type="button" data-multi-act="billing:none" data-i18n="common.none">None</button>
+                  </div>
+                  <div class="pop-list" id="billingList"></div>
+                </div>
               </div>
             </div>
 
@@ -324,74 +366,20 @@
             <div class="scatter-mob-list" id="scatterMob"></div>
           </section>
 
-          <section class="ds-card">
+          <section class="ds-card" id="versusCard">
             <div class="ds-card-head">
               <div>
                 <h2 class="ds-card-title" data-i18n="compare.versusTitle">1×1 comparison &amp; reasoning</h2>
-              </div>
-            </div>
-            <div id="reasoningMatrix"></div>
-            <div id="vsBody"></div>
-          </section>
-
-          <section class="ds-card">
-            <div class="ds-card-head">
-              <div>
-                <h2 class="ds-card-title">
-                  <span data-i18n="compare.simTitle">Cost simulator</span>
-                  <button class="info-tip" type="button" aria-label="About Cost simulator" data-i18n-aria-label="compare.simTipAria" data-tip-wide="1" data-i18n-tip="compare.simTitle|compare.simTipBody" data-tip="Cost simulator|Reprices the exact same token volume onto another model or a routing mix between two models.">
-                    <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-help"/></svg>
-                  </button>
-                </h2>
+                <p class="ds-card-desc" data-i18n="compare.versusDesc">Compare reasoning tiers within the same model or inspect any two variants side by side.</p>
               </div>
               <div class="ctl-row">
-                <div class="ds-segmented ds-segmented--sm" id="simModeCtl" role="group" aria-label="Simulator mode" data-i18n-aria-label="compare.simModeAria">
-                  <button class="ds-seg-btn" data-val="all" aria-pressed="true" data-i18n="compare.simModeAll">100% on 1 model</button>
-                  <button class="ds-seg-btn" data-val="mix" aria-pressed="false" data-i18n="compare.simModeMix">Routing mix</button>
-                </div>
-                <div class="ds-select-wrap" style="min-width:210px">
-                  <select class="ds-select ds-select--sm" id="simSource" aria-label="Base workload" data-i18n-aria-label="compare.simSourceAria"></select>
-                  <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
+                <div class="ds-segmented ds-segmented--sm" id="vsModeCtl" role="group" aria-label="Comparison mode" data-i18n-aria-label="compare.modeAria">
+                  <button class="ds-seg-btn" data-val="reasoning" aria-pressed="true" data-i18n="compare.modeReasoning">Reasoning jump</button>
+                  <button class="ds-seg-btn" data-val="free" aria-pressed="false" data-i18n="compare.modeFree">Any 2 variants</button>
                 </div>
               </div>
             </div>
-            <div class="sim-presets" id="simPresets"></div>
-            <div class="sim-head" id="simHead"></div>
-            <div id="simAllBox"></div>
-            <div id="simMixBox" hidden>
-              <div class="mix-grid">
-                <div class="mix-controls">
-                  <div>
-                    <div class="mix-label"><span data-i18n="compare.secondaryModel">Secondary model</span></div>
-                    <div class="ds-select-wrap" style="width:100%">
-                      <select class="ds-select" id="mixSecSel" aria-label="Secondary model" data-i18n-aria-label="compare.secondaryModel"></select>
-                      <svg class="ds-icon ds-icon--sm ds-select-chevron" aria-hidden="true"><use href="#ic-chev-down"/></svg>
-                    </div>
-                  </div>
-                  <div>
-                    <div class="mix-label">
-                      <span><span data-i18n="compare.routedShareTo">Share routed to</span> <b id="mixSecName"></b></span>
-                      <span class="ds-mono" id="mixPctVal" style="color:var(--text-primary);font-weight:600">70%</span>
-                    </div>
-                    <input class="mix-range" id="mixSlider" type="range" min="0" max="100" step="5" value="70" aria-label="Routed percentage" data-i18n-aria-label="compare.routedPctAria" />
-                    <div class="mix-ticks" id="mixTicks">
-                      <button class="mix-tick" data-pct="0">0%</button>
-                      <button class="mix-tick" data-pct="25">25%</button>
-                      <button class="mix-tick" data-pct="50">50%</button>
-                      <button class="mix-tick" data-pct="70">70%</button>
-                      <button class="mix-tick" data-pct="80">80%</button>
-                      <button class="mix-tick" data-pct="100">100%</button>
-                    </div>
-                  </div>
-                </div>
-                <div class="mix-result">
-                  <div class="kpi-label" data-i18n="compare.estimatedRoutingCost">Estimated cost with routing</div>
-                  <div class="mix-result-val" id="mixCostVal"></div>
-                  <div class="mix-result-diff" id="mixDiffVal"></div>
-                  <div class="mix-result-sub" id="mixDetailVal"></div>
-                </div>
-              </div>
-            </div>
+            <div id="vsBody"></div>
           </section>
         </main>
 
@@ -421,7 +409,7 @@
                   <tr>
                     <th data-i18n="sessions.colDate">Date</th>
                     <th data-i18n="sessions.colSession">Session</th>
-                    <th data-i18n="sessions.colTool">Tool</th>
+                    <th data-i18n="sessions.colTool">Harness</th>
                     <th data-i18n="sessions.colModel">Model</th>
                     <th class="is-num" data-i18n="sessions.colCalls">Calls</th>
                     <th class="is-num" data-i18n="sessions.colPeakPrompt">Peak prompt</th>
@@ -582,7 +570,7 @@
 
     <footer class="ds-footer">
       <div class="footer-left">
-        <span>Token Goblin v0.1.2</span>
+        <span>Token Goblin v0.1.3</span>
         <button class="footer-shortcuts-btn" id="footerShortcutsBtn" type="button" title="View keyboard shortcuts (key ?)" data-i18n-title="footer.shortcutsTitle">
           <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-keyboard"/></svg>
           <span data-i18n="footer.shortcutsBtn">Shortcuts (?)</span>
@@ -640,6 +628,7 @@
     </button>
   </div>
 
+  <div class="popover-portal" id="popoverPortal"></div>
   <div class="ds-toast-stack" id="toastStack" aria-live="polite"></div>
   <div class="tip" id="tip" role="tooltip"></div>
 

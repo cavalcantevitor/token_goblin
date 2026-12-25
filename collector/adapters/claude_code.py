@@ -128,6 +128,7 @@ def collect_claude_code(
                 rec["cw"],
                 0,
                 rec["out"],
+                date_str,
             )
             total_calls += 1
             sa = sess_acc[(rec["model"], rec["level"])]

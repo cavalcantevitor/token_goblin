@@ -3,6 +3,7 @@ export type PriceKey = 'input' | 'cache_read' | 'cache_write' | 'output';
 export type TabId = 'overview' | 'compare' | 'sessions' | 'hermes';
 export type MetricKey = 'cost' | 'per1m' | 'perCall' | 'perSess' | 'tokens';
 export type MonthMetricKey = 'cost' | 'per1m' | 'tokens';
+export type PeriodPreset = 'all' | 'ytd' | '30d' | '90d';
 
 export interface ModelPricing {
   input: number;
@@ -25,6 +26,7 @@ export interface TokenBreakdown {
 }
 
 export interface UsageRecord {
+  date?: string;
   month: string;
   model: string;
   level: string;

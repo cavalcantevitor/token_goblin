@@ -45,7 +45,8 @@ export function renderOverview(): void {
   let dPer1mHtml = '';
   let dOutHtml = '';
   let dHitHtml = '';
-  const monthIdx = store.allMonths.indexOf(store.state.period);
+  const selectedSingleMonth = store.singleSelectedMonth();
+  const monthIdx = selectedSingleMonth ? store.allMonths.indexOf(selectedSingleMonth) : -1;
   if (monthIdx > 0) {
     const prevMonth = store.allMonths[monthIdx - 1];
     const prevA = agg(store.filteredRaw(true).filter(r => r.month === prevMonth));
@@ -171,7 +172,8 @@ export function renderMonthly(): void {
       const prev = idx > 0 ? byM[idx - 1] : null;
       const mom = prev && prev.per1m > 0 && x.per1m > 0 ? ` (${x.per1m >= prev.per1m ? '+' : ''}${pct(x.per1m / prev.per1m - 1)} ${t('overview.vsPrevMonth')})` : '';
       const tipStr = `${fmtMonth(x.month)}|${usd(x.a.cost.total, 2)} — ${usd2(x.per1m)}/1M${mom} — ${tok(x.a.tokens.total)} tok`;
-      return `<button class="mcol ${store.state.period === x.month ? 'is-selected' : ''}" data-month="${x.month}" data-tip="${esc(tipStr)}">
+      const isSelected = store.state.periodPreset === null && store.state.periodMonths.has(x.month);
+      return `<button class="mcol ${isSelected ? 'is-selected' : ''}" data-month="${x.month}" data-tip="${esc(tipStr)}">
         <span class="mval">${v > 0 ? lblVal : '—'}</span>
         <div class="mbar-wrap"><div class="mbar" data-mbar="${x.month}" style="height:${hPct.toFixed(1)}%">${inner}</div></div>
         <span class="mlbl">${fmtMonth(x.month)}</span>
@@ -236,10 +238,10 @@ export function renderMonthly(): void {
   }
 
   const activeMonths = byM.filter(x => x.a.tokens.total > 0);
-  const focusIdx =
-    store.state.period !== 'all' && store.state.period !== 'last3'
-      ? activeMonths.findIndex(x => x.month === store.state.period)
-      : activeMonths.length - 1;
+  const singleMonth = store.singleSelectedMonth();
+  const focusIdx = singleMonth
+    ? activeMonths.findIndex(x => x.month === singleMonth)
+    : activeMonths.length - 1;
   const cur = focusIdx >= 0 ? activeMonths[focusIdx] : activeMonths[activeMonths.length - 1];
   const prev = focusIdx > 0 ? activeMonths[focusIdx - 1] : null;
   const last3 = activeMonths.slice(-3);
@@ -254,7 +256,7 @@ export function renderMonthly(): void {
     note = `<span class="meta-row"><span><b>${fmtMonth(cur.month)}:</b> ${usd2(cur.per1m)}/1M</span><span>${tok(cur.a.tokens.total)} tokens</span></span>`;
   }
   const rightLbl =
-    store.state.period !== 'all'
+    store.state.periodPreset !== 'all'
       ? t('overview.monthFilterActive')
       : store.state.showTrendLine && m !== 'per1m'
         ? t('overview.dashedLinePer1m')

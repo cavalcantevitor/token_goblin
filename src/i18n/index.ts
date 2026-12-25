@@ -78,14 +78,9 @@ export function setLocale(locale: Locale, persist = true): void {
   if (typeof document !== 'undefined') {
     document.documentElement.lang = locale;
     applyDomTranslations(document);
-    const langBtn = document.getElementById('langBtn');
-    if (langBtn) {
-      const title = t('topbar.switchLangTitle');
-      langBtn.title = title;
-      langBtn.setAttribute('aria-label', title);
-      const lbl = langBtn.querySelector('[data-lang-label]');
-      if (lbl) lbl.textContent = t('topbar.langLabel');
-    }
+    document.querySelectorAll<HTMLButtonElement>('#langSettingCtl .ds-seg-btn').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.val === locale));
+    });
   }
   if (persist) {
     try {

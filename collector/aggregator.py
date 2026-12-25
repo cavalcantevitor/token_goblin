@@ -22,7 +22,7 @@ def extract_all(
 ) -> dict[str, Any]:
     prices = load_pricing(home, custom_pricing=custom_pricing)
 
-    rows: dict[tuple[str, str, str, str, str], dict[str, Any]] = defaultdict(
+    rows: dict[tuple[str, str, str, str, str, str], dict[str, Any]] = defaultdict(
         lambda: {
             "input": 0, "cacheHit": 0, "cacheWrite": 0, "reasoning": 0, "answer": 0,
             "calls": 0, "sessions": set(), "longCalls": 0, "longExtraCost": 0.0,
@@ -42,8 +42,10 @@ def extract_all(
         cw: int,
         reas: int,
         ans: int,
+        date_str: str | None = None,
     ) -> float:
-        r = rows[(month, model, level, tool, billing)]
+        day = date_str if (date_str and len(date_str) == 10) else f"{month}-01"
+        r = rows[(day, month, model, level, tool, billing)]
         r["input"] += inp
         r["cacheHit"] += cr
         r["cacheWrite"] += cw
@@ -85,9 +87,10 @@ def extract_all(
     sources_status.append(cc_st)
 
     records: list[dict[str, Any]] = []
-    for (month, model, level, tool, billing), r in sorted(rows.items()):
+    for (day, month, model, level, tool, billing), r in sorted(rows.items()):
         p = prices.get(model, ZERO_PRICING)
         records.append({
+            "date": day,
             "month": month,
             "model": model,
             "level": level,

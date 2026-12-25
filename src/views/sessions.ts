@@ -153,10 +153,10 @@ export function renderTopSessions(): void {
     .filter(
       s =>
         store.state.models.has(s.model) &&
-        periodMatch(s.month, store.state.period, store.allMonths) &&
-        (store.state.tool === 'all' || s.tool === store.state.tool) &&
-        levelMatch(s.level, store.state.level) &&
-        (store.state.billing === 'all' || s.billing === store.state.billing),
+        periodMatch(s.month, s.date, store.state.periodPreset, store.state.periodMonths, store.periodCtx()) &&
+        store.state.tools.has(s.tool) &&
+        levelMatch(s.level, store.state.levels) &&
+        store.state.billings.has(s.billing),
     )
     .slice(0, 10);
 

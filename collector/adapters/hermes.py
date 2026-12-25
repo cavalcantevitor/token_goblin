@@ -242,11 +242,11 @@ def collect_hermes(
             calls = max(1, int(r["api_call_count"] or 1))
             if inp + cr + cw + out_t > 0:
                 # Add aggregated tokens once, then adjust calls count cleanly
-                add_call(month, model, "default", "Hermes", "api", "hermes:" + sid, inp, cr, cw, reas, ans)
+                add_call(month, model, "default", "Hermes", "api", "hermes:" + sid, inp, cr, cw, reas, ans, date_str)
                 if calls > 1:
                     # add_call increments calls by 1; record extra calls on the same bucket
                     for _ in range(calls - 1):
-                        add_call(month, model, "default", "Hermes", "api", "hermes:" + sid, 0, 0, 0, 0, 0)
+                        add_call(month, model, "default", "Hermes", "api", "hermes:" + sid, 0, 0, 0, 0, 0, date_str)
                 total_overview_calls += calls
 
             p = prices.get(model)

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  LEVEL_FILTER_KEYS,
   agg,
   collapseBy,
+  computeReasoningGroups,
   computeReasoningMatrix,
   enrichRecords,
   filterRecords,
@@ -30,6 +32,7 @@ const SAMPLE_RECORDS: UsageRecord[] = [
     tool: 'Codex',
     model: 'gpt-5.4',
     level: 'medium',
+    date: '2026-11-10',
     month: '2026-11',
     billing: 'subscription',
     calls: 100,
@@ -50,6 +53,7 @@ const SAMPLE_RECORDS: UsageRecord[] = [
     tool: 'Codex',
     model: 'gpt-5.4',
     level: 'high',
+    date: '2026-11-28',
     month: '2026-11',
     billing: 'subscription',
     calls: 50,
@@ -70,6 +74,7 @@ const SAMPLE_RECORDS: UsageRecord[] = [
     tool: 'Hermes',
     model: 'gemini-3-flash',
     level: 'default',
+    date: '2026-12-18',
     month: '2026-12',
     billing: 'api',
     calls: 200,
@@ -107,22 +112,72 @@ describe('core/metrics', () => {
     expect(r0.tokens.total).toBe(10_500_000);
   });
 
-  it('filters records by tool, period, level, billing, and models without mutation', () => {
+  it('filters records by multi-select harness, period presets (30d/90d/ytd), months, levels, and billing', () => {
     const rows = enrichRecords(SAMPLE_RECORDS);
     const allModels = new Set(['gpt-5.4', 'gemini-3-flash']);
-    const allMonths = ['2026-11', '2026-12'];
+    const allTools = new Set(['Codex', 'Hermes']);
+    const allLevels = new Set<string>(LEVEL_FILTER_KEYS);
+    const allBillings = new Set(['subscription', 'api']);
+    const ctx = { allMonths: ['2026-11', '2026-12'], anchorDate: '2026-12-18' };
 
+    // Exact month + harness + billing
     const filtered = filterRecords(
       rows,
-      { models: allModels, period: '2026-11', tool: 'Codex', level: 'all', billing: 'subscription' },
-      allMonths,
+      {
+        models: allModels,
+        periodPreset: null,
+        periodMonths: new Set(['2026-11']),
+        tools: new Set(['Codex']),
+        levels: allLevels,
+        billings: new Set(['subscription']),
+      },
+      ctx,
     );
     expect(filtered).toHaveLength(2);
 
+    // Rolling 30 days from 2026-12-18 includes 2026-11-28 and 2026-12-18, excludes 2026-11-10!
+    const last30 = filterRecords(
+      rows,
+      {
+        models: allModels,
+        periodPreset: '30d',
+        periodMonths: new Set(),
+        tools: allTools,
+        levels: allLevels,
+        billings: allBillings,
+      },
+      ctx,
+    );
+    expect(last30).toHaveLength(2);
+    expect(last30.map(r => r.date)).toEqual(['2026-11-28', '2026-12-18']);
+
+    // Multi-select levels (high + other)
+    const multiLevel = filterRecords(
+      rows,
+      {
+        models: allModels,
+        periodPreset: 'all',
+        periodMonths: new Set(),
+        tools: allTools,
+        levels: new Set(['high', 'other']),
+        billings: allBillings,
+      },
+      ctx,
+    );
+    expect(multiLevel).toHaveLength(2);
+
+    // Direct API only
     const apiOnly = filterRecords(
       rows,
-      { models: allModels, period: 'all', tool: 'all', level: 'all', billing: 'api' },
-      allMonths,
+      {
+        models: allModels,
+        periodPreset: 'all',
+        periodMonths: new Set(),
+        tools: allTools,
+        levels: allLevels,
+        billings: new Set(['api']),
+      },
+      ctx,
     );
     expect(apiOnly).toHaveLength(1);
     expect(apiOnly[0].tool).toBe('Hermes');
@@ -146,10 +201,15 @@ describe('core/metrics', () => {
     expect(repriced).toBeCloseTo(2.45, 6);
   });
 
-  it('computes reasoning escalation matrix pairs for models with multiple reasoning levels', () => {
+  it('computes reasoning escalation matrix pairs and ordered tier groups for multi-level models', () => {
     const rows = enrichRecords(SAMPLE_RECORDS);
     const pricingMap = { 'gpt-5.4': PRICING_GPT, 'gemini-3-flash': PRICING_FLASH };
     const variants = collapseBy(rows, r => `${r.model}|${r.level}`, 'v:', pricingMap);
+    const groups = computeReasoningGroups(variants);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].model).toBe('gpt-5.4');
+    expect(groups[0].tiers.map(x => x.level)).toEqual(['medium', 'high']);
+
     const matrix = computeReasoningMatrix(variants);
     expect(matrix).toHaveLength(1);
     expect(matrix[0].model).toBe('gpt-5.4');

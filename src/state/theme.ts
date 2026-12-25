@@ -1,13 +1,10 @@
-import { t } from '../i18n';
 import { store } from './store';
 
 export function syncThemeButtonLabel(): void {
-  const btn = document.getElementById('themeBtn');
-  if (!btn) return;
-  const toLight = store.state.theme === 'dark';
-  const title = toLight ? t('topbar.switchToLight') : t('topbar.switchToDark');
-  btn.title = title;
-  btn.setAttribute('aria-label', title);
+  const theme = store.state.theme;
+  document.querySelectorAll<HTMLButtonElement>('#themeSettingCtl .ds-seg-btn').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.val === theme));
+  });
 }
 
 /** Instant, synchronized Dark <-> Light toggle without mid-gray transition flash. */

@@ -82,13 +82,13 @@ html[data-theme="light"] .ds-seg-btn[aria-pressed="true"] {
   box-shadow: 0 1px 3px oklch(0.16 0.012 285 / 0.12), 0 0 0 1px oklch(0.16 0.012 285 / 0.05);
 }
 html[data-theme="light"] .filter-sidebar .ds-select,
-html[data-theme="light"] .filter-sidebar #pickerBtn {
+html[data-theme="light"] .filter-sidebar .filter-trigger {
   background: var(--bg-surface);
   border-color: var(--border);
   box-shadow: 0 1px 1.5px oklch(0.16 0.012 285 / 0.04);
 }
 html[data-theme="light"] .filter-sidebar .ds-select:hover,
-html[data-theme="light"] .filter-sidebar #pickerBtn:hover {
+html[data-theme="light"] .filter-sidebar .filter-trigger:hover {
   border-color: var(--border-strong);
 }
 html[data-theme="light"] .cat-btn,

@@ -1,5 +1,5 @@
-import { CATS, esc, ic, int, levelLabel, nf, pct, providerLabel, providerLogo, segs, tok, usd, usd2 } from '../core/format';
-import { agg, computeReasoningMatrix, repriceTokens } from '../core/metrics';
+import { CATS, esc, ic, int, levelHTML, levelLabel, nf, pct, providerLabel, providerLogo, segs, tok, usd, usd2 } from '../core/format';
+import { computeReasoningGroups, repriceTokens } from '../core/metrics';
 import { t } from '../i18n';
 import { store } from '../state/store';
 import type { CollapsedRow } from '../types/payload';
@@ -185,74 +185,200 @@ export function renderScatter(): void {
       .join('')}`;
 }
 
+function renderVariantCol(r: CollapsedRow): string {
+  const per1m = r.tokens.total ? r.cost.total / (r.tokens.total / 1e6) : 0;
+  const hr = r.tokens.input + r.tokens.cacheHit ? r.tokens.cacheHit / (r.tokens.input + r.tokens.cacheHit) : 0;
+  const outT = r.tokens.reasoning + r.tokens.answer;
+  return `<div class="vs-col">
+    <h4>${providerLogo(r.provider)}<span>${esc(r.model)}</span><span class="vs-col-lvl">${esc(levelLabel(r.level))}</span></h4>
+    <div class="vs-meta"><span>${esc(levelLabel(r.level))}</span><span>${esc(r.tools.join(' + '))}</span><span>${int(r.calls)} ${esc(t('common.callsShort'))}</span></div>
+    <div class="stack stack--thin" style="margin-bottom:10px">${segs(CATS.map(c => r.cost[c.key]), r.cost.total, null, r.model)}</div>
+    <div class="vs-kv"><span>${esc(t('compare.kvTotalSpend'))}</span><b>${usd(r.cost.total, 2)}</b></div>
+    <div class="vs-kv"><span>${esc(t('compare.kvCostPer1m'))}</span><b>${usd2(per1m)}</b></div>
+    <div class="vs-kv"><span>${esc(t('compare.kvCostPerCall'))}</span><b>${usd2(r.calls ? r.cost.total / r.calls : 0)}</b></div>
+    <div class="vs-kv"><span>${esc(t('compare.kvTokensPerCall'))}</span><b>${tok(r.calls ? r.tokens.total / r.calls : 0)}</b></div>
+    <div class="vs-kv"><span>${esc(t('compare.kvCacheHit'))}</span><b>${pct(hr, 1)}</b></div>
+    <div class="vs-kv"><span>${esc(t('compare.kvOutputReasoning'))}</span><b>${outT ? pct(r.tokens.reasoning / outT, 1) : '0%'}</b></div>
+    <div class="vs-kv"><span>${esc(t('compare.kvPricingTable'))}</span><b>${nf(2).format(r.pricing.input)} / ${nf(3).format(r.pricing.cache_read)} / ${nf(2).format(r.pricing.output)}</b></div>
+  </div>`;
+}
+
+function renderEffortCallout(lower: CollapsedRow, higher: CollapsedRow): string {
+  const perCallA = lower.calls ? lower.cost.total / lower.calls : 0;
+  const estCost = higher.calls * perCallA;
+  const diff = estCost - higher.cost.total;
+  const diffPct = higher.cost.total > 0 ? diff / higher.cost.total : 0;
+  const pctStr = `${diff <= 0 ? '' : '+'}${pct(diffPct, 1)}`;
+  const deltaText =
+    diff <= 0
+      ? t('compare.equivSaved', { pct: pctStr, diff: usd(Math.abs(diff), 2) })
+      : t('compare.equivHigher', { pct: pctStr, diff: usd(Math.abs(diff), 2) });
+  const deltaCls = diff <= 0 ? 'dl-down' : 'dl-up';
+  const body = t('compare.effortCallout', {
+    calls: `<b>${int(higher.calls)}</b>`,
+    tierB: `<b>${esc(levelLabel(higher.level))}</b>`,
+    tierA: `<b>${esc(levelLabel(lower.level))}</b>`,
+    perCallA: `<span class="ds-mono">${usd2(perCallA)}</span>`,
+    estCost: `<b class="ds-mono">${usd(estCost, 2)}</b>`,
+    actualCost: `<b class="ds-mono">${usd(higher.cost.total, 2)}</b>`,
+  });
+  return `<div class="vs-callout"><div class="vs-callout-text">${body}</div><div class="vs-callout-delta ${deltaCls}">${esc(deltaText)}</div></div>`;
+}
+
+function renderCrossCallout(A: CollapsedRow, B: CollapsedRow): string {
+  if (A.model === B.model) {
+    return renderEffortCallout(A, B);
+  }
+  const aAtB = repriceTokens(A.tokens, B.pricing);
+  const diff = aAtB - A.cost.total;
+  const diffPct = A.cost.total > 0 ? diff / A.cost.total : 0;
+  const pctStr = `${diff <= 0 ? '' : '+'}${pct(diffPct, 1)}`;
+  const deltaText =
+    diff <= 0
+      ? t('compare.crossLower', { pct: pctStr, diff: usd(Math.abs(diff), 2) })
+      : t('compare.crossHigher', { pct: pctStr, diff: usd(Math.abs(diff), 2) });
+  const deltaCls = diff <= 0 ? 'dl-down' : 'dl-up';
+  const body = t('compare.crossCallout', {
+    modelA: `<b>${esc(A.model)}</b>`,
+    modelB: `<b>${esc(B.model)}</b>`,
+    estCost: `<b class="ds-mono">${usd(aAtB, 2)}</b>`,
+    actualCost: `<b class="ds-mono">${usd(A.cost.total, 2)}</b>`,
+  });
+  return `<div class="vs-callout"><div class="vs-callout-text">${body}</div><div class="vs-callout-delta ${deltaCls}">${esc(deltaText)}</div></div>`;
+}
+
+export function selectReasoningTier(tierId: string): void {
+  const vars = store.collapsedVariants().filter(r => r.cost.total > 0);
+  const groups = computeReasoningGroups(vars);
+  const grp = groups.find(g => g.model === store.state.vsModel) || groups[0];
+  if (!grp || grp.tiers.length <= 2) return;
+  const ids = grp.tiers.map(x => x.id);
+  if (!ids.includes(tierId)) return;
+  if (tierId === store.state.vsA || tierId === store.state.vsB) {
+    store.state.vsLastTier = tierId;
+    return;
+  }
+  const anchor =
+    store.state.vsLastTier && (store.state.vsLastTier === store.state.vsA || store.state.vsLastTier === store.state.vsB)
+      ? store.state.vsLastTier
+      : store.state.vsB;
+  const pair = [anchor || ids[ids.length - 1], tierId].sort((x, y) => ids.indexOf(x) - ids.indexOf(y));
+  store.state.vsA = pair[0];
+  store.state.vsB = pair[1];
+  store.state.vsLastTier = tierId;
+  renderVersus();
+}
+
 export function renderVersus(): void {
   const vars = store.collapsedVariants().filter(r => r.cost.total > 0).sort((a, b) => b.cost.total - a.cost.total);
-  const matrixEl = document.getElementById('reasoningMatrix')!;
   const body = document.getElementById('vsBody')!;
 
   if (vars.length < 2) {
-    matrixEl.innerHTML = '';
     body.innerHTML = `<div class="empty-msg empty-action"><span>${esc(t('compare.needTwoVariants'))}</span><button class="ds-btn ds-btn--secondary ds-btn--sm" type="button" data-clear-filters="1">${esc(t('common.resetFilters'))}</button></div>`;
     return;
   }
 
-  if (!vars.find(v => v.id === store.state.vsA)) store.state.vsA = vars[0].id;
-  if (!vars.find(v => v.id === store.state.vsB) || store.state.vsB === store.state.vsA) store.state.vsB = vars[1].id;
+  if (store.state.vsMode === 'reasoning') {
+    const groups = computeReasoningGroups(vars);
+    if (!groups.length) {
+      body.innerHTML = `<div class="empty-msg empty-action"><span>${esc(t('compare.noReasoningModels'))}</span><button class="ds-btn ds-btn--secondary ds-btn--sm" type="button" data-vs-mode="free">${esc(t('compare.switchToFree'))}</button></div>`;
+      return;
+    }
 
-  const jumps = computeReasoningMatrix(vars);
-  matrixEl.innerHTML = jumps.length
-    ? `<div class="rmatrix-wrap">
-        <div class="ds-table-wrap">
-          <table class="ds-table">
-            <thead><tr><th>${esc(t('compare.colModel'))}</th><th>${esc(t('compare.colReasoningJump'))}</th><th class="is-num">${esc(t('compare.colCostPerCall'))}</th><th class="is-num">${esc(t('compare.colDelta'))}</th><th class="col-cue" aria-hidden="true"></th></tr></thead>
-            <tbody>${jumps
-              .map(j => {
-                const active =
-                  (store.state.vsA === j.base.id && store.state.vsB === j.top.id) ||
-                  (store.state.vsA === j.top.id && store.state.vsB === j.base.id);
-                const badgeCls = j.deltaPct >= 1 ? 'ds-badge--crit' : j.deltaPct >= 0.25 ? 'ds-badge--warn' : j.deltaPct <= -0.15 ? 'ds-badge--ok' : '';
-                const deltaStr = `${j.deltaPct >= 0 ? '+' : ''}${pct(j.deltaPct)}`;
-                const deltaHTML = badgeCls
-                  ? `<span class="ds-badge ${badgeCls} ds-mono">${deltaStr}</span>`
-                  : `<span class="ds-mono" style="color:var(--text-secondary)">${deltaStr}</span>`;
-                return `<tr class="rmatrix-row ${active ? 'is-active' : ''}" data-vsa="${esc(j.base.id)}" data-vsb="${esc(j.top.id)}">
-                  <td><b>${esc(j.model)}</b></td>
-                  <td style="color:var(--text-secondary)">${esc(levelLabel(j.base.level))} → ${esc(levelLabel(j.top.level))}</td>
-                  <td class="is-num">${usd2(j.basePerCall)} → ${usd2(j.topPerCall)}</td>
-                  <td class="is-num">${deltaHTML}</td>
-                  <td class="col-cue"><span class="row-cue" aria-hidden="true">${ic('chev-right')}</span></td>
-                </tr>`;
-              })
-              .join('')}</tbody>
-          </table>
+    const grp = groups.find(g => g.model === store.state.vsModel) || groups[0];
+    store.state.vsModel = grp.model;
+    const tierIds = grp.tiers.map(x => x.id);
+
+    let idA = store.state.vsA;
+    let idB = store.state.vsB;
+    if (!idA || !idB || idA === idB || !tierIds.includes(idA) || !tierIds.includes(idB)) {
+      idA = grp.tiers[grp.tiers.length - 2].id;
+      idB = grp.tiers[grp.tiers.length - 1].id;
+      store.state.vsLastTier = idB;
+    }
+    const orderedPair = [idA, idB].sort((x, y) => tierIds.indexOf(x) - tierIds.indexOf(y));
+    store.state.vsA = orderedPair[0];
+    store.state.vsB = orderedPair[1];
+
+    const A = grp.tiers.find(x => x.id === store.state.vsA)!;
+    const B = grp.tiers.find(x => x.id === store.state.vsB)!;
+
+    const modelPills = groups
+      .map(
+        g =>
+          `<button class="rmodel-pill ${g.model === grp.model ? 'is-active' : ''}" type="button" data-vs-model="${esc(g.model)}" aria-pressed="${g.model === grp.model}">
+            ${providerLogo(g.provider)}
+            <span class="rmodel-name">${esc(g.model)}</span>
+            <span class="rmodel-cnt">${esc(t('compare.nLevels', { count: g.tiers.length }))}</span>
+          </button>`,
+      )
+      .join('');
+
+    const tierCards = grp.tiers
+      .map((ti, idx) => {
+        const perCall = ti.calls ? ti.cost.total / ti.calls : 0;
+        const prev = idx > 0 ? grp.tiers[idx - 1] : null;
+        const prevPerCall = prev && prev.calls ? prev.cost.total / prev.calls : 0;
+        const deltaPct = prev && prevPerCall > 0 ? perCall / prevPerCall - 1 : null;
+        let topRight = `<span class="tier-base">${esc(t('compare.tierBaseline'))}</span>`;
+        if (prev && deltaPct !== null) {
+          const deltaStr = `${deltaPct >= 0 ? '+' : ''}${pct(deltaPct)}`;
+          const badgeText = t('compare.tierVsPrev', { delta: deltaStr, prev: levelLabel(prev.level) });
+          const badgeCls =
+            deltaPct >= 1 ? 'ds-badge--crit' : deltaPct >= 0.25 ? 'ds-badge--warn' : deltaPct <= -0.15 ? 'ds-badge--ok' : '';
+          topRight = badgeCls
+            ? `<span class="ds-badge ${badgeCls} ds-mono">${esc(badgeText)}</span>`
+            : `<span class="tier-delta-neutral ds-mono">${esc(badgeText)}</span>`;
+        }
+        const outT = ti.tokens.reasoning + ti.tokens.answer;
+        const reasPct = outT ? pct(ti.tokens.reasoning / outT, 0) : '0%';
+        const isA = ti.id === A.id;
+        const isB = ti.id === B.id;
+        const isSel = isA || isB;
+        const roleTag = isA
+          ? `<span class="tier-role">${esc(t('compare.variantA'))}</span>`
+          : isB
+            ? `<span class="tier-role">${esc(t('compare.variantB'))}</span>`
+            : '';
+
+        return `<button class="tier-card ${isSel ? 'is-selected' : ''}" type="button" data-tier-id="${esc(ti.id)}" aria-pressed="${isSel}">
+          <div class="tier-head">
+            <span class="tier-name">${levelHTML(ti.level)}</span>
+            ${topRight}
+          </div>
+          <div class="tier-val">${usd2(perCall)} <small>${esc(t('compare.perCallUnit'))}</small></div>
+          <div class="stack stack--thin">${segs(CATS.map(c => ti.cost[c.key]), ti.cost.total, null, `${ti.model} ${levelLabel(ti.level)}`)}</div>
+          <div class="tier-foot">
+            <span class="tier-foot-left"><span>${int(ti.calls)} ${esc(t('common.callsShort'))}</span>${roleTag}</span>
+            <span>${esc(t('compare.reasoningShare', { pct: reasPct }))}</span>
+          </div>
+        </button>`;
+      })
+      .join('');
+
+    body.innerHTML = `
+      <div class="rmodel-bar">
+        <div class="rmodel-pills">
+          <span class="rmodel-lbl">${esc(t('compare.modelLabel'))}</span>
+          ${modelPills}
         </div>
-      </div>`
-    : '';
+        ${grp.tiers.length > 2 ? `<span class="rmodel-hint">${esc(t('compare.tierClickHint'))}</span>` : ''}
+      </div>
+      <div class="tier-grid" style="--tier-cols:${grp.tiers.length}">${tierCards}</div>
+      <div class="vs-grid">${renderVariantCol(A)}${renderVariantCol(B)}</div>
+      ${renderEffortCallout(A, B)}`;
+    return;
+  }
 
+  // Free 1x1 comparison mode (Any 2 variants)
+  if (!vars.find(v => v.id === store.state.vsA)) store.state.vsA = vars[0].id;
+  if (!vars.find(v => v.id === store.state.vsB) || store.state.vsB === store.state.vsA) {
+    store.state.vsB = vars.find(v => v.id !== store.state.vsA)?.id || vars[1].id;
+  }
   const A = vars.find(v => v.id === store.state.vsA)!;
   const B = vars.find(v => v.id === store.state.vsB)!;
   const optHTML = (sel: string | null) =>
     vars.map(v => `<option value="${esc(v.id)}" ${v.id === sel ? 'selected' : ''}>${esc(v.model)} (${esc(levelLabel(v.level))}) — ${usd(v.cost.total, 2)}</option>`).join('');
-  const aAtB = repriceTokens(A.tokens, B.pricing);
-  const bAtA = repriceTokens(B.tokens, A.pricing);
-
-  const colHTML = (r: CollapsedRow) => {
-    const per1m = r.tokens.total ? r.cost.total / (r.tokens.total / 1e6) : 0;
-    const hr = r.tokens.input + r.tokens.cacheHit ? r.tokens.cacheHit / (r.tokens.input + r.tokens.cacheHit) : 0;
-    const outT = r.tokens.reasoning + r.tokens.answer;
-    return `<div class="vs-col">
-      <h4>${providerLogo(r.provider)}<span>${esc(r.model)}</span></h4>
-      <div class="vs-meta"><span>${esc(levelLabel(r.level))}</span><span>${esc(r.tools.join(' + '))}</span><span>${int(r.calls)} ${esc(t('common.callsShort'))}</span></div>
-      <div class="stack stack--thin" style="margin-bottom:10px">${segs(CATS.map(c => r.cost[c.key]), r.cost.total, null, r.model)}</div>
-      <div class="vs-kv"><span>${esc(t('compare.kvTotalSpend'))}</span><b>${usd(r.cost.total, 2)}</b></div>
-      <div class="vs-kv"><span>${esc(t('compare.kvCostPer1m'))}</span><b>${usd2(per1m)}</b></div>
-      <div class="vs-kv"><span>${esc(t('compare.kvCostPerCall'))}</span><b>${usd2(r.cost.total / r.calls)}</b></div>
-      <div class="vs-kv"><span>${esc(t('compare.kvTokensPerCall'))}</span><b>${tok(r.tokens.total / r.calls)}</b></div>
-      <div class="vs-kv"><span>${esc(t('compare.kvCacheHit'))}</span><b>${pct(hr, 1)}</b></div>
-      <div class="vs-kv"><span>${esc(t('compare.kvOutputReasoning'))}</span><b>${outT ? pct(r.tokens.reasoning / outT, 1) : '0%'}</b></div>
-      <div class="vs-kv"><span>${esc(t('compare.kvPricingTable'))}</span><b>${nf(2).format(r.pricing.input)} / ${nf(3).format(r.pricing.cache_read)} / ${nf(2).format(r.pricing.output)}</b></div>
-    </div>`;
-  };
 
   body.innerHTML = `
     <div class="vs-pick">
@@ -260,11 +386,8 @@ export function renderVersus(): void {
       <span class="ds-mono" style="text-align:center;color:var(--text-muted);font-size:12px">vs</span>
       <div class="ds-select-wrap" style="width:100%"><select class="ds-select" id="vsSelB" aria-label="${esc(t('compare.variantBAria'))}">${optHTML(store.state.vsB)}</select>${ic('chev-down', 'ds-icon ds-icon--sm ds-select-chevron')}</div>
     </div>
-    <div class="vs-grid">${colHTML(A)}${colHTML(B)}</div>
-    <div class="vs-cross">
-      <div>${t('compare.crossWorkload', { modelA: `<b>${esc(A.model)}</b>`, modelB: `<b>${esc(B.model)}</b>` })} <b class="ds-mono">${usd(aAtB, 2)}</b> <span class="ds-mono ${aAtB <= A.cost.total ? 'dl-down' : 'dl-up'}">(${aAtB >= A.cost.total ? '+' : ''}${pct(aAtB / A.cost.total - 1)})</span></div>
-      <div>${t('compare.crossWorkload', { modelA: `<b>${esc(B.model)}</b>`, modelB: `<b>${esc(A.model)}</b>` })} <b class="ds-mono">${usd(bAtA, 2)}</b> <span class="ds-mono ${bAtA <= B.cost.total ? 'dl-down' : 'dl-up'}">(${bAtA >= B.cost.total ? '+' : ''}${pct(bAtA / B.cost.total - 1)})</span></div>
-    </div>`;
+    <div class="vs-grid">${renderVariantCol(A)}${renderVariantCol(B)}</div>
+    ${renderCrossCallout(A, B)}`;
 
   (document.getElementById('vsSelA') as HTMLSelectElement).onchange = e => {
     store.state.vsA = (e.target as HTMLSelectElement).value;
@@ -274,154 +397,4 @@ export function renderVersus(): void {
     store.state.vsB = (e.target as HTMLSelectElement).value;
     renderVersus();
   };
-}
-
-function getSimSource() {
-  const vars = store.collapsedVariants().filter(r => r.cost.total > 0).sort((a, b) => b.cost.total - a.cost.total);
-  if (store.state.sim === 'selection') return { src: agg(store.filteredRaw()), srcModel: null as string | null, vars };
-  const found = vars.find(v => v.id === store.state.sim);
-  if (found) return { src: found, srcModel: found.model, vars };
-  store.state.sim = 'selection';
-  return { src: agg(store.filteredRaw()), srcModel: null as string | null, vars };
-}
-
-export function updateMixOutputs(): void {
-  const { src } = getSimSource();
-  const pSec = store.payload.pricing[store.state.mixSec];
-  if (!src || !pSec) return;
-  const secFull = repriceTokens(src.tokens, pSec);
-  const ratio = store.state.mixPct / 100;
-  const mixCost = src.cost.total * (1 - ratio) + secFull * ratio;
-  const diff = mixCost - src.cost.total;
-  const diffPct = src.cost.total ? diff / src.cost.total : 0;
-
-  const slider = document.getElementById('mixSlider') as HTMLInputElement;
-  slider.value = String(store.state.mixPct);
-  slider.style.setProperty('--pct', `${store.state.mixPct}%`);
-  document.querySelectorAll<HTMLButtonElement>('#mixTicks .mix-tick').forEach(b => {
-    b.classList.toggle('is-on', Number(b.dataset.pct) === store.state.mixPct);
-  });
-
-  document.getElementById('mixSecName')!.textContent = store.state.mixSec;
-  document.getElementById('mixPctVal')!.textContent = `${store.state.mixPct}%`;
-  document.getElementById('mixCostVal')!.textContent = usd(mixCost, 2);
-  const dEl = document.getElementById('mixDiffVal')!;
-  const pctStr = `${diff >= 0 ? '+' : ''}${pct(diffPct, 1)}`;
-  dEl.textContent =
-    diff <= 0
-      ? t('compare.savingsOf', { val: usd(Math.abs(diff), 2), pct: pctStr })
-      : t('compare.increaseOf', { val: usd(Math.abs(diff), 2), pct: pctStr });
-  dEl.className = `mix-result-diff ${diff <= 0 ? 'dl-down' : 'dl-up'}`;
-  document.getElementById('mixDetailVal')!.textContent = t('compare.mixDetail', {
-    curPct: 100 - store.state.mixPct,
-    curCost: usd(src.cost.total * (1 - ratio), 2),
-    secPct: store.state.mixPct,
-    secModel: store.state.mixSec,
-    secCost: usd(secFull * ratio, 2),
-  });
-}
-
-export function renderSimulator(): void {
-  const { src, srcModel, vars } = getSimSource();
-  const sel = document.getElementById('simSource') as HTMLSelectElement;
-  const opts = [{ v: 'selection', l: t('compare.simSelectionOption', { count: vars.length }) }].concat(
-    vars.map(r => ({ v: r.id, l: `${r.model} (${levelLabel(r.level)})` })),
-  );
-  sel.innerHTML = opts.map(o => `<option value="${esc(o.v)}" ${o.v === store.state.sim ? 'selected' : ''}>${esc(o.l)}</option>`).join('');
-
-  const pricedCatalog = Object.keys(store.payload.pricing || {}).filter(
-    m => store.payload.pricing[m] && store.payload.pricing[m].output > 0,
-  );
-  const PREFERRED_MIX_TARGETS: { model: string; pct: number }[] = [
-    { model: 'gpt-6-luna', pct: 80 },
-    { model: 'gemini-helium', pct: 70 },
-    { model: 'claude-haiku-5-5', pct: 80 },
-    { model: 'gpt-6.2-sol', pct: 70 },
-    { model: 'gemini-3.1-flash-lite', pct: 80 },
-    { model: 'gemini-3.8-flash', pct: 80 },
-    { model: 'gpt-5-mini', pct: 80 },
-  ];
-  const mixPresets: { model: string; pct: number }[] = [];
-  for (const cand of PREFERRED_MIX_TARGETS) {
-    if (mixPresets.length >= 3) break;
-    if (pricedCatalog.includes(cand.model)) mixPresets.push(cand);
-  }
-  if (mixPresets.length < 3) {
-    const byCheapest = [...pricedCatalog].sort(
-      (a, b) => store.payload.pricing[a].output - store.payload.pricing[b].output,
-    );
-    for (const m of byCheapest) {
-      if (mixPresets.length >= 3) break;
-      if (!mixPresets.some(x => x.model === m)) {
-        mixPresets.push({ model: m, pct: mixPresets.length === 1 ? 70 : 80 });
-      }
-    }
-  }
-
-  const presetsBox = document.getElementById('simPresets')!;
-  presetsBox.innerHTML =
-    store.state.simMode === 'mix' && mixPresets.length
-      ? `<span class="kpi-label" style="margin-right:4px">${esc(t('compare.scenarios'))}</span>` +
-        mixPresets
-          .map(
-            p =>
-              `<button class="ds-pill" data-sim-preset="${esc(p.model)}|${p.pct}" type="button">${esc(t('compare.presetMix', { cur: 100 - p.pct, sec: p.pct, model: p.model }))}</button>`,
-          )
-          .join('')
-      : '';
-
-  const head = document.getElementById('simHead')!;
-  const allBox = document.getElementById('simAllBox')!;
-  const mixBox = document.getElementById('simMixBox')!;
-
-  if (!src || !src.tokens.total) {
-    head.innerHTML = '';
-    allBox.hidden = false;
-    mixBox.hidden = true;
-    allBox.innerHTML = `<div class="empty-msg empty-action"><span>${esc(t('compare.emptyTokens'))}</span><button class="ds-btn ds-btn--secondary ds-btn--sm" type="button" data-clear-filters="1">${esc(t('common.resetFilters'))}</button></div>`;
-    return;
-  }
-
-  head.innerHTML = `<span class="meta-row"><span>${tok(src.tokens.total)} tokens</span><span>${tok(src.tokens.input)} in</span><span>${tok(src.tokens.cacheHit)} cache</span><span>${tok(src.tokens.reasoning + src.tokens.answer)} out</span></span><span>${esc(t('compare.actualCost'))} <b>${usd(src.cost.total, 2)}</b></span>`;
-
-  const pricedModels = Array.from(new Set([...store.allModels, ...pricedCatalog])).filter(
-    m => store.payload.pricing[m] && store.payload.pricing[m].output > 0,
-  );
-  if (store.state.simMode === 'all') {
-    allBox.hidden = false;
-    mixBox.hidden = true;
-    const targets = pricedModels
-      .map(m => {
-        const p = store.payload.pricing[m];
-        const vals = CATS.map(c => (src.tokens[c.key] * p[c.price]) / 1e6);
-        return { m, vals, total: vals.reduce((s, v) => s + v, 0), p };
-      })
-      .sort((a, b) => a.total - b.total);
-    const max = Math.max(...targets.map(x => x.total), src.cost.total);
-    const actualX = (src.cost.total / max) * 100;
-    allBox.innerHTML =
-      targets
-        .map(item => {
-          const d = src.cost.total ? item.total / src.cost.total - 1 : 0;
-          const cls = Math.abs(d) < 0.005 ? 'dl-same' : d < 0 ? 'dl-down' : 'dl-up';
-          return `<div class="srow ${item.m === srcModel ? 'is-current' : ''}">
-            <div class="nm"><span class="nm-title">${esc(item.m)}</span><small><span>in ${nf(2).format(item.p.input)}</span><span>cache ${nf(3).format(item.p.cache_read)}</span><span>out ${nf(2).format(item.p.output)}</span></small></div>
-            <div class="sim-track"><div class="rfill" style="width:${((item.total / max) * 100).toFixed(3)}%">${segs(item.vals, item.total, null, item.m)}</div><div class="sim-actual" style="left:${actualX.toFixed(3)}%"></div></div>
-            <div class="val">${usd(item.total, 2)}</div>
-            <div class="dl ${cls}">${item.m === srcModel ? esc(t('common.current')) : (d >= 0 ? '+' : '') + pct(d)}</div>
-          </div>`;
-        })
-        .join('') + `<div class="card-foot"><span>${esc(t('compare.simFootLeft'))}</span><span>${esc(t('compare.simFootRight'))}</span></div>`;
-  } else {
-    allBox.hidden = true;
-    mixBox.hidden = false;
-    if (!pricedModels.includes(store.state.mixSec)) {
-      store.state.mixSec = mixPresets[0]?.model || pricedModels[0];
-    }
-    const secSel = document.getElementById('mixSecSel') as HTMLSelectElement;
-    secSel.innerHTML = pricedModels
-      .map(m => `<option value="${esc(m)}" ${m === store.state.mixSec ? 'selected' : ''}>${esc(m)} (in ${nf(2).format(store.payload.pricing[m].input)} / out ${nf(2).format(store.payload.pricing[m].output)})</option>`)
-      .join('');
-    updateMixOutputs();
-  }
 }

@@ -9,16 +9,19 @@ import '../styles/motion.css';
 
 import { exportRowsToCSV } from './core/export';
 import { fmtMonth } from './core/format';
-import { levelMatch, periodMatch } from './core/metrics';
-import { initLocale, t, toggleLocale } from './i18n';
+import { LEVEL_FILTER_KEYS, computeReasoningGroups, levelMatch, periodMatch } from './core/metrics';
+import { getLocale, initLocale, setLocale, t, toggleLocale, type Locale } from './i18n';
 import { TAB_ORDER, store } from './state/store';
 import { applyTheme, initTheme, syncThemeButtonLabel } from './state/theme';
 import type { CatKey, MetricKey, MonthMetricKey, TabId, TokenGoblinPayload } from './types/payload';
 import {
+  closeAllPopovers,
   initFilters,
+  isAnyPopoverOpen,
+  isInsideActivePopover,
   populateFilterOptions,
   renderFilterMeta,
-  renderPicker,
+  renderPeriodMenu,
   resetFiltersWithUndo,
   setBottomSheet,
   toggleMenu,
@@ -40,7 +43,7 @@ import { bindSegmented, syncAllSegmentedSliders } from './ui/segmented';
 import { initPullToRefresh, initSwipeNavigation } from './ui/swipe';
 import { showToast } from './ui/toast';
 import { hideTip, initTooltips, showTipForEl } from './ui/tooltip';
-import { renderScatter, renderSimulator, renderVersus, updateMixOutputs } from './views/compare';
+import { renderScatter, renderVersus, selectReasoningTier } from './views/compare';
 import { renderHermes } from './views/hermes';
 import { renderMonthly, renderOverview, renderRanking } from './views/overview';
 import { getTableData, renderHealth, renderSourcesStatus, renderTable, renderTopSessions } from './views/sessions';
@@ -74,7 +77,6 @@ function renderCurrentTab(): void {
   } else if (store.state.tab === 'compare') {
     renderScatter();
     renderVersus();
-    renderSimulator();
   } else if (store.state.tab === 'sessions') {
     renderHealth();
     renderTopSessions();
@@ -124,7 +126,7 @@ function setTab(tab: TabId, swipeDir = 0, pushHistory = true): void {
       b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     }
   });
-  toggleMenu(false);
+  closeAllPopovers();
   hideTip();
   scrollPageToTop(false);
   store.syncUrlHash(pushHistory);
@@ -135,36 +137,27 @@ function setTab(tab: TabId, swipeDir = 0, pushHistory = true): void {
 function stepPeriod(dir: -1 | 1): void {
   if (store.state.tab === 'hermes' || !store.allMonths.length) return;
   const seq = ['all', ...store.allMonths];
-  const curIdx = seq.indexOf(store.state.period);
+  const single = store.singleSelectedMonth();
+  const curVal = store.state.periodPreset === 'all' ? 'all' : single || 'all';
+  const curIdx = seq.indexOf(curVal);
   const baseIdx = curIdx >= 0 ? curIdx : 0;
-  const nextIdx = (baseIdx + dir + seq.length) % seq.length;
-  store.state.period = seq[nextIdx];
+  const nextVal = seq[(baseIdx + dir + seq.length) % seq.length];
+
+  if (nextVal === 'all') {
+    store.state.periodPreset = 'all';
+    store.state.periodMonths = new Set(store.allMonths);
+  } else {
+    store.state.periodPreset = null;
+    store.state.periodMonths = new Set([nextVal]);
+  }
+  renderPeriodMenu();
   store.syncUrlHash();
   renderCurrentTab();
   showToast(
-    store.state.period === 'all'
+    nextVal === 'all'
       ? t('toast.periodAll')
-      : t('toast.periodSelected', { month: fmtMonth(store.state.period) }),
+      : t('toast.periodSelected', { month: fmtMonth(nextVal) }),
   );
-}
-
-function switchLanguage(): void {
-  toggleLocale();
-  syncThemeButtonLabel();
-  populateFilterOptions();
-  renderPicker();
-  updateFooterTimestamp();
-  renderCurrentTab();
-  if (isShortcutsModalOpen()) {
-    openShortcutsModal();
-  } else if (isModalOpen()) {
-    closeDetail();
-  }
-  requestAnimationFrame(() => {
-    syncTabSlider(false);
-    syncAllSegmentedSliders();
-  });
-  showToast(t('toast.langSwitched'));
 }
 
 async function loadInitialPayload(): Promise<TokenGoblinPayload> {
@@ -205,7 +198,6 @@ async function refreshLiveData(): Promise<void> {
     const next = (await res.json()) as TokenGoblinPayload;
     store.setPayload(next, true);
     populateFilterOptions();
-    renderPicker();
     updateFooterTimestamp();
     renderCurrentTab();
     showToast(t('toast.dataUpdated'));
@@ -235,14 +227,14 @@ async function bootstrap(): Promise<void> {
   const applyLoadedPayload = (next: TokenGoblinPayload, isDemoMode: boolean) => {
     store.isDemo = isDemoMode;
     store.setPayload(next, false);
-    store.state.period = 'all';
-    store.state.tool = 'all';
-    store.state.level = 'all';
-    store.state.billing = 'all';
+    store.state.periodPreset = 'all';
+    store.state.periodMonths = new Set(store.allMonths);
+    store.state.tools = new Set(store.allTools);
+    store.state.levels = new Set(LEVEL_FILTER_KEYS);
+    store.state.billings = new Set(store.allBillings);
     store.state.hermesSource = 'all';
     store.state.hermesMinAmp = 0;
     populateFilterOptions();
-    renderPicker();
     updateFooterTimestamp();
     const demoBadge = document.getElementById('demoBadge');
     if (demoBadge) demoBadge.hidden = !store.isDemo;
@@ -307,9 +299,36 @@ async function bootstrap(): Promise<void> {
   if (hermesTabBtn) hermesTabBtn.hidden = !hasHermes;
   if (!hasHermes && store.state.tab === 'hermes') store.state.tab = 'overview';
 
-  document.getElementById('langBtn')?.addEventListener('click', () => switchLanguage());
-  document.getElementById('themeBtn')?.addEventListener('click', () => {
-    applyTheme(store.state.theme === 'dark' ? 'light' : 'dark', true);
+  const applyLanguageUI = (nextLocale?: Locale) => {
+    if (nextLocale) setLocale(nextLocale, true);
+    else toggleLocale();
+    syncThemeButtonLabel();
+    syncLangCtl(getLocale());
+    populateFilterOptions();
+    updateFooterTimestamp();
+    renderCurrentTab();
+    if (isShortcutsModalOpen()) {
+      openShortcutsModal();
+    } else if (isModalOpen()) {
+      closeDetail();
+    }
+    requestAnimationFrame(() => {
+      syncTabSlider(false);
+      syncAllSegmentedSliders();
+    });
+    showToast(t('toast.langSwitched'));
+  };
+
+  // Segmented controls inside Gear Settings popover
+  const syncThemeCtl = bindSegmented<'dark' | 'light'>('themeSettingCtl', store.state.theme, v => {
+    applyTheme(v, true);
+  });
+  const syncLangCtl = bindSegmented<Locale>('langSettingCtl', getLocale(), v => {
+    if (v !== getLocale()) applyLanguageUI(v);
+  });
+  document.getElementById('settingsShortcutsBtn')?.addEventListener('click', () => {
+    closeAllPopovers();
+    openShortcutsModal();
   });
   document.getElementById('footerShortcutsBtn')?.addEventListener('click', () => openShortcutsModal());
 
@@ -330,9 +349,9 @@ async function bootstrap(): Promise<void> {
     store.state.group = v;
     renderCurrentTab();
   });
-  const syncSimMode = bindSegmented<'all' | 'mix'>('simModeCtl', store.state.simMode, v => {
-    store.state.simMode = v;
-    renderSimulator();
+  const syncVsMode = bindSegmented<'reasoning' | 'free'>('vsModeCtl', store.state.vsMode, v => {
+    store.state.vsMode = v;
+    renderVersus();
   });
   bindSegmented<'cost' | 'tokens'>('unitCtl', store.state.unit, v => {
     store.state.unit = v;
@@ -352,6 +371,7 @@ async function bootstrap(): Promise<void> {
 
   window.addEventListener('hashchange', () => {
     store.restoreFromUrlHash(true);
+    populateFilterOptions();
     setTab(store.state.tab, 0, false);
   });
 
@@ -372,28 +392,9 @@ async function bootstrap(): Promise<void> {
     store.state.showZeroCols = !store.state.showZeroCols;
     renderTable();
   });
-  document.getElementById('simSource')?.addEventListener('change', e => {
-    store.state.sim = (e.target as HTMLSelectElement).value;
-    renderSimulator();
-  });
-  document.getElementById('mixSecSel')?.addEventListener('change', e => {
-    store.state.mixSec = (e.target as HTMLSelectElement).value;
-    updateMixOutputs();
-  });
-  document.getElementById('mixSlider')?.addEventListener('input', e => {
-    store.state.mixPct = Number((e.target as HTMLInputElement).value);
-    updateMixOutputs();
-  });
-  document.getElementById('mixTicks')?.addEventListener('click', e => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.mix-tick');
-    if (b?.dataset.pct) {
-      store.state.mixPct = Number(b.dataset.pct);
-      updateMixOutputs();
-    }
-  });
   document.getElementById('csvBtn')?.addEventListener('click', () => {
     const { sorted } = getTableData();
-    exportRowsToCSV(sorted, store.state.period);
+    exportRowsToCSV(sorted, store.periodKeyForExport());
     showToast(t('toast.csvExported', { count: sorted.length }));
   });
   document.getElementById('hermesShowAllBtn')?.addEventListener('click', () => {
@@ -421,7 +422,23 @@ async function bootstrap(): Promise<void> {
     }
     const mc = target.closest<HTMLElement>('[data-month]');
     if (mc?.dataset.month) {
-      store.state.period = store.state.period === mc.dataset.month ? 'all' : mc.dataset.month;
+      const clicked = mc.dataset.month;
+      const single = store.singleSelectedMonth();
+      if ((e.metaKey || e.ctrlKey || e.shiftKey) && store.state.periodPreset === null) {
+        const next = new Set(store.state.periodMonths);
+        if (next.has(clicked)) next.delete(clicked);
+        else next.add(clicked);
+        store.state.periodMonths = next;
+        store.state.periodPreset = next.size === store.allMonths.length || next.size === 0 ? 'all' : null;
+        if (store.state.periodPreset === 'all') store.state.periodMonths = new Set(store.allMonths);
+      } else if (single === clicked) {
+        store.state.periodPreset = 'all';
+        store.state.periodMonths = new Set(store.allMonths);
+      } else {
+        store.state.periodPreset = null;
+        store.state.periodMonths = new Set([clicked]);
+      }
+      renderPeriodMenu();
       store.syncUrlHash();
       renderCurrentTab();
       return;
@@ -441,31 +458,46 @@ async function bootstrap(): Promise<void> {
       renderRanking();
       return;
     }
-    const vp = target.closest<HTMLElement>('[data-vsa]');
-    if (vp?.dataset.vsa && vp.dataset.vsb) {
-      store.state.vsA = vp.dataset.vsa;
-      store.state.vsB = vp.dataset.vsb;
+    const vm = target.closest<HTMLElement>('[data-vs-mode]');
+    if (vm?.dataset.vsMode === 'reasoning' || vm?.dataset.vsMode === 'free') {
+      store.state.vsMode = vm.dataset.vsMode;
+      syncVsMode(vm.dataset.vsMode);
       renderVersus();
       return;
     }
-    const sp = target.closest<HTMLElement>('[data-sim-preset]');
-    if (sp?.dataset.simPreset) {
-      const [m, pctStr] = sp.dataset.simPreset.split('|');
-      if (store.payload.pricing[m]) {
-        store.state.simMode = 'mix';
-        syncSimMode('mix');
-        store.state.mixSec = m;
-        store.state.mixPct = Number(pctStr);
-        renderSimulator();
-      }
+    const vmod = target.closest<HTMLElement>('[data-vs-model]');
+    if (vmod?.dataset.vsModel) {
+      store.state.vsModel = vmod.dataset.vsModel;
+      store.state.vsA = null;
+      store.state.vsB = null;
+      store.state.vsLastTier = null;
+      renderVersus();
       return;
     }
-    const sim = target.closest<HTMLElement>('[data-simulate]');
-    if (sim?.dataset.simulate) {
-      store.state.sim = sim.dataset.simulate;
+    const tierBtn = target.closest<HTMLElement>('[data-tier-id]');
+    if (tierBtn?.dataset.tierId) {
+      selectReasoningTier(tierBtn.dataset.tierId);
+      return;
+    }
+    const cmp = target.closest<HTMLElement>('[data-compare]');
+    if (cmp?.dataset.compare) {
+      const id = cmp.dataset.compare;
+      const modelName = id.startsWith('var:') ? id.slice(4).split('|')[0] : null;
+      const groups = computeReasoningGroups(store.collapsedVariants());
+      if (modelName && groups.some(g => g.model === modelName)) {
+        store.state.vsMode = 'reasoning';
+        syncVsMode('reasoning');
+        store.state.vsModel = modelName;
+        store.state.vsA = null;
+        store.state.vsB = null;
+      } else {
+        store.state.vsMode = 'free';
+        syncVsMode('free');
+        store.state.vsA = id;
+      }
       closeDetail();
       setTab('compare', 0, true);
-      document.getElementById('simSource')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('versusCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     const sortBtn = target.closest<HTMLElement>('[data-sort]');
@@ -508,10 +540,10 @@ async function bootstrap(): Promise<void> {
         .filter(
           x =>
             store.state.models.has(x.model) &&
-            periodMatch(x.month, store.state.period, store.allMonths) &&
-            (store.state.tool === 'all' || x.tool === store.state.tool) &&
-            levelMatch(x.level, store.state.level) &&
-            (store.state.billing === 'all' || x.billing === store.state.billing),
+            periodMatch(x.month, x.date, store.state.periodPreset, store.state.periodMonths, store.periodCtx()) &&
+            store.state.tools.has(x.tool) &&
+            levelMatch(x.level, store.state.levels) &&
+            store.state.billings.has(x.billing),
         )
         .slice(0, 10);
       const found = list.find(x => x.id === gs.dataset.sessId);
@@ -529,8 +561,8 @@ async function bootstrap(): Promise<void> {
       openModelDetail(row.dataset.row, siblingIds);
       return;
     }
-    if (document.getElementById('modelMenu')?.classList.contains('is-open') && !target.closest('#modelDropdown')) {
-      toggleMenu(false);
+    if (isAnyPopoverOpen() && !isInsideActivePopover(target)) {
+      closeAllPopovers();
     }
     if (!target.closest('#touchTipSheet')) hideTip();
   });
@@ -541,11 +573,9 @@ async function bootstrap(): Promise<void> {
     const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
     if (e.key === 'Escape') {
       if (isModalOpen()) closeDetail();
+      else if (isAnyPopoverOpen()) closeAllPopovers();
       else if (document.getElementById('filterSidebar')?.classList.contains('is-sheet-open')) setBottomSheet(false);
-      else {
-        toggleMenu(false);
-        hideTip();
-      }
+      else hideTip();
       return;
     }
     if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -589,9 +619,11 @@ async function bootstrap(): Promise<void> {
     } else if (e.key === '0') {
       resetFiltersWithUndo(store.state.tab === 'hermes' ? 'hermes' : 'global', renderCurrentTab);
     } else if (e.key === 't' || e.key === 'T') {
-      applyTheme(store.state.theme === 'dark' ? 'light' : 'dark', true);
+      const nextTheme = store.state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(nextTheme, true);
+      syncThemeCtl(nextTheme);
     } else if (e.key === 'l' || e.key === 'L') {
-      switchLanguage();
+      applyLanguageUI();
     } else if (e.key === '/' && store.state.tab !== 'hermes') {
       e.preventDefault();
       toggleMenu(true);

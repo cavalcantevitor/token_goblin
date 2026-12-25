@@ -188,7 +188,7 @@ def collect_antigravity(
                 continue
             model, lvl = ag_enum[en]
             for inp, _, cw, cr, think, resp in reqs:
-                extra = add_call(month, model, lvl, "Antigravity", "subscription", full_sid, inp, cr, cw, think, resp)
+                extra = add_call(month, model, lvl, "Antigravity", "subscription", full_sid, inp, cr, cw, think, resp, date_str)
                 total_calls += 1
                 sa = sess_acc[(model, lvl)]
                 sa["in"] += inp
@@ -247,7 +247,7 @@ def collect_antigravity(
         cw = int(b.get("cacheCreationTokens", 0))
         out_t = int(b.get("outputTokens", 0))
         if inp + cr + cw + out_t > 0:
-            add_call(m_str, "gemini-3.1-flash-lite", "none", "Antigravity", "subscription", "ag-fl:" + sid, inp, cr, cw, 0, out_t)
+            add_call(m_str, "gemini-3.1-flash-lite", "none", "Antigravity", "subscription", "ag-fl:" + sid, inp, cr, cw, 0, out_t, d_str)
             total_calls += 1
 
     warnings = [

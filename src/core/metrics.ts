@@ -4,6 +4,7 @@ import type {
   EnrichedRecord,
   MetricKey,
   ModelPricing,
+  PeriodPreset,
   TokenGoblinPayload,
   UsageRecord,
 } from '../types/payload';
@@ -12,12 +13,59 @@ import { CATS, LEVELS, providerOf } from './format';
 const CLAUDE_NOTE_KEY = 'note.claudeAntigravity';
 const OPENCODE_FREE_NOTE_KEY = 'note.opencodeFree';
 
+export const LEVEL_FILTER_KEYS = ['low', 'medium', 'high', 'xhigh', 'other'] as const;
+export const BILLING_FILTER_KEYS = ['api', 'subscription', 'free'] as const;
+
+export interface PeriodContext {
+  allMonths: string[];
+  anchorDate: string | null;
+}
+
 export interface FilterCriteria {
   models: Set<string>;
-  period: string;
-  tool: string;
-  level: string;
-  billing: string;
+  periodPreset: PeriodPreset | null;
+  periodMonths: Set<string>;
+  tools: Set<string>;
+  levels: Set<string>;
+  billings: Set<string>;
+}
+
+export function shiftDays(ymd: string, deltaDays: number): string {
+  const [y, m, d] = ymd.split('-').map(Number);
+  const dt = new Date(Date.UTC(y || 2026, (m || 1) - 1, (d || 1) + deltaDays));
+  return dt.toISOString().slice(0, 10);
+}
+
+export function levelBucket(level: string): string {
+  return ['low', 'medium', 'high', 'xhigh'].includes(level) ? level : 'other';
+}
+
+export function levelMatch(level: string, selectedLevels: Set<string>): boolean {
+  return selectedLevels.has(levelBucket(level));
+}
+
+export function periodMatch(
+  month: string,
+  date: string | undefined,
+  periodPreset: PeriodPreset | null,
+  periodMonths: Set<string>,
+  ctx: PeriodContext,
+): boolean {
+  if (periodPreset === 'all') return true;
+  if (periodPreset === 'ytd') {
+    const anchorYear = (ctx.anchorDate || ctx.allMonths[ctx.allMonths.length - 1] || '').slice(0, 4);
+    return anchorYear ? month.startsWith(anchorYear + '-') : true;
+  }
+  if (periodPreset === '30d' || periodPreset === '90d') {
+    const days = periodPreset === '30d' ? 29 : 89;
+    if (date && ctx.anchorDate) {
+      const start = shiftDays(ctx.anchorDate, -days);
+      return date >= start && date <= ctx.anchorDate;
+    }
+    const fallbackMonths = periodPreset === '30d' ? ctx.allMonths.slice(-1) : ctx.allMonths.slice(-3);
+    return fallbackMonths.includes(month);
+  }
+  return periodMonths.has(month);
 }
 
 export function enrichRecords(records: UsageRecord[]): EnrichedRecord[] {
@@ -40,31 +88,19 @@ export function enrichRecords(records: UsageRecord[]): EnrichedRecord[] {
   });
 }
 
-export function periodMatch(month: string, period: string, allMonths: string[]): boolean {
-  if (period === 'all') return true;
-  if (period === 'last3') return allMonths.slice(-3).includes(month);
-  return month === period;
-}
-
-export function levelMatch(l: string, filterLevel: string): boolean {
-  if (filterLevel === 'all') return true;
-  if (filterLevel === 'other') return !['low', 'medium', 'high', 'xhigh'].includes(l);
-  return l === filterLevel;
-}
-
 export function filterRecords(
   raw: EnrichedRecord[],
   criteria: FilterCriteria,
-  allMonths: string[],
+  ctx: PeriodContext,
   ignorePeriod = false,
 ): EnrichedRecord[] {
   return raw.filter(
     r =>
       criteria.models.has(r.model) &&
-      (ignorePeriod || periodMatch(r.month, criteria.period, allMonths)) &&
-      (criteria.tool === 'all' || r.tool === criteria.tool) &&
-      levelMatch(r.level, criteria.level) &&
-      (criteria.billing === 'all' || r.billing === criteria.billing),
+      (ignorePeriod || periodMatch(r.month, r.date, criteria.periodPreset, criteria.periodMonths, ctx)) &&
+      criteria.tools.has(r.tool) &&
+      levelMatch(r.level, criteria.levels) &&
+      criteria.billings.has(r.billing),
   );
 }
 
@@ -167,7 +203,14 @@ export interface ReasoningJump {
   deltaPct: number;
 }
 
-export function computeReasoningMatrix(variants: CollapsedRow[]): ReasoningJump[] {
+export interface ReasoningModelGroup {
+  model: string;
+  provider: string;
+  tiers: CollapsedRow[];
+  totalCost: number;
+}
+
+export function computeReasoningGroups(variants: CollapsedRow[]): ReasoningModelGroup[] {
   const byM = new Map<string, CollapsedRow[]>();
   for (const v of variants) {
     if (v.cost.total <= 0) continue;
@@ -175,29 +218,45 @@ export function computeReasoningMatrix(variants: CollapsedRow[]): ReasoningJump[
     if (list) list.push(v);
     else byM.set(v.model, [v]);
   }
-  const out: ReasoningJump[] = [];
+  const out: ReasoningModelGroup[] = [];
   for (const [model, list] of byM.entries()) {
     if (list.length < 2) continue;
     const dotted = list.filter(v => (LEVELS[v.level]?.dots ?? null) !== null);
     const pool = dotted.length >= 2 ? dotted : list;
-    const sorted = [...pool].sort((a, b) => (LEVELS[a.level]?.order ?? 9) - (LEVELS[b.level]?.order ?? 9));
-    const base = sorted[0];
-    const top = sorted[sorted.length - 1];
+    const tiers = [...pool].sort((a, b) => (LEVELS[a.level]?.order ?? 9) - (LEVELS[b.level]?.order ?? 9));
+    const totalCost = tiers.reduce((s, t) => s + t.cost.total, 0);
+    out.push({ model, provider: tiers[0].provider, tiers, totalCost });
+  }
+  return out.sort((a, b) => b.totalCost - a.totalCost);
+}
+
+export function computeReasoningMatrix(variants: CollapsedRow[]): ReasoningJump[] {
+  return computeReasoningGroups(variants).map(g => {
+    const base = g.tiers[0];
+    const top = g.tiers[g.tiers.length - 1];
     const basePerCall = base.calls ? base.cost.total / base.calls : 0;
     const topPerCall = top.calls ? top.cost.total / top.calls : 0;
     const deltaPct = basePerCall > 0 ? topPerCall / basePerCall - 1 : 0;
-    out.push({ model, base, top, basePerCall, topPerCall, deltaPct });
-  }
-  return out.sort((a, b) => (b.top.cost.total + b.base.cost.total) - (a.top.cost.total + a.base.cost.total));
+    return { model: g.model, base, top, basePerCall, topPerCall, deltaPct };
+  });
 }
 
 export function extractCatalog(payload: TokenGoblinPayload) {
   const raw = enrichRecords(payload.records || []);
   const allMonths = [...new Set(raw.map(r => r.month))].sort();
+  const allYears = [...new Set(allMonths.map(m => m.slice(0, 4)))].sort().reverse();
+  const allTools = [...new Set(raw.map(r => r.tool))].sort((a, b) => a.localeCompare(b));
+  const allBillings = [...new Set(raw.map(r => r.billing))].sort((a, b) => a.localeCompare(b));
+  const dates = raw.map(r => r.date).filter((d): d is string => Boolean(d && d.length === 10)).sort();
+  const anchorDate = dates.length ? dates[dates.length - 1] : null;
   const modelTotal: Record<string, number> = {};
+  const monthTotal: Record<string, number> = {};
+  const toolTotal: Record<string, number> = {};
   for (const r of raw) {
     modelTotal[r.model] = (modelTotal[r.model] || 0) + r.cost.total;
+    monthTotal[r.month] = (monthTotal[r.month] || 0) + r.cost.total;
+    toolTotal[r.tool] = (toolTotal[r.tool] || 0) + r.cost.total;
   }
   const allModels = Object.keys(modelTotal).sort((a, b) => modelTotal[b] - modelTotal[a]);
-  return { raw, allMonths, modelTotal, allModels };
+  return { raw, allMonths, allYears, allTools, allBillings, anchorDate, modelTotal, monthTotal, toolTotal, allModels };
 }

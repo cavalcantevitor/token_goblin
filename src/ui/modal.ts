@@ -197,12 +197,12 @@ export function openModelDetail(id: string, navIds?: string[]): void {
   ].join('\n');
 
   const foot = document.getElementById('dFoot')!;
-  const canSim = r.cost.total > 0 && id.startsWith('var:');
+  const canCompare = r.cost.total > 0 && id.startsWith('var:');
   foot.hidden = false;
   foot.innerHTML = `<span class="d-foot-meta"><span>${esc(t('modal.outputInReasoning'))} <b class="ds-mono">${outTok ? pct(r.tokens.reasoning / outTok, 1) : '0%'}</b></span></span>
     <div class="modal-foot-actions">
       <button class="ds-btn ds-btn--secondary ds-btn--sm" id="dCopyBtn" type="button">${ic('copy')} ${esc(t('modal.copySummary'))}</button>
-      ${canSim ? `<button class="ds-btn ds-btn--primary ds-btn--sm" data-simulate="${esc(id)}" type="button">${esc(t('modal.simulateModel'))} ${ic('arrow-right')}</button>` : ''}
+      ${canCompare ? `<button class="ds-btn ds-btn--primary ds-btn--sm" data-compare="${esc(id)}" type="button">${esc(t('modal.compareVariant'))} ${ic('arrow-right')}</button>` : ''}
     </div>`;
   document.getElementById('dCopyBtn')?.addEventListener('click', () => copyMarkdownSummary(summaryMd));
   showModal();
@@ -345,7 +345,7 @@ export function openHermesSessionDetail(s: HermesSessionDetail, list?: HermesSes
       ${
         s.topTools.length
           ? `<div class="ds-table-wrap"><table class="ds-table raiox-tools-tbl">
-              <thead><tr><th>${esc(t('sessions.colTool'))}</th><th class="is-num">${esc(t('sessions.colCallsShort'))}</th><th class="is-num">${esc(t('modal.colErrors'))}</th><th class="is-num">${esc(t('modal.colVolume'))}</th><th class="is-num">${esc(t('modal.colPeak'))}</th></tr></thead>
+              <thead><tr><th>${esc(t('modal.colTool'))}</th><th class="is-num">${esc(t('sessions.colCallsShort'))}</th><th class="is-num">${esc(t('modal.colErrors'))}</th><th class="is-num">${esc(t('modal.colVolume'))}</th><th class="is-num">${esc(t('modal.colPeak'))}</th></tr></thead>
               <tbody>${s.topTools
                 .map(
                   tool =>

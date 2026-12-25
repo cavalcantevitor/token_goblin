@@ -86,7 +86,7 @@ def collect_codex(
                     month, date_str = ts_to_month_date(obj.get("timestamp") or default_date)
                     if not last_date or date_str > last_date:
                         last_date = date_str
-                    extra = add_call(month, model, cur_effort, "Codex", "subscription", sid, non_cached, dc, 0, dr, ans)
+                    extra = add_call(month, model, cur_effort, "Codex", "subscription", sid, non_cached, dc, 0, dr, ans, date_str)
                     total_calls += 1
                     sa = sess_acc[(model, cur_effort)]
                     sa["in"] += non_cached

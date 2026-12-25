@@ -67,7 +67,7 @@ def collect_opencode(
             if not last_date or date_str > last_date:
                 last_date = date_str
             billing = "free" if model == "big-pickle" else "api"
-            add_call(month, model, "default", "OpenCode", billing, "oc:" + str(sid), inp, cr, cw, reas, out_t)
+            add_call(month, model, "default", "OpenCode", billing, "oc:" + str(sid), inp, cr, cw, reas, out_t, date_str)
             seen_sessions.add(str(sid))
             total_calls += 1
         con.close()
