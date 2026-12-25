@@ -77,7 +77,7 @@ class Store {
     vsB: null,
     simMode: 'all',
     sim: 'selection',
-    mixSec: 'gemini-3.8-flash',
+    mixSec: '',
     mixPct: 70,
     tSort: { key: 'total', dir: -1 },
     unit: 'cost',

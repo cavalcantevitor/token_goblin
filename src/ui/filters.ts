@@ -127,7 +127,7 @@ function applyModelPreset(v: string): void {
   if (v === 'all') store.state.models = new Set(store.allModels);
   else if (v === 'none') store.state.models = new Set();
   else if (v === 'top5') store.state.models = new Set(store.allModels.slice(0, 5));
-  else if (v === 'no55') store.state.models = new Set(store.allModels.filter(m => m !== 'gpt-5.5'));
+  else if (v === 'noTop') store.state.models = new Set(store.allModels.slice(1));
   else if ((PROVIDERS as readonly string[]).includes(v)) {
     store.state.models = new Set(store.allModels.filter(m => providerOf(m) === v));
   }

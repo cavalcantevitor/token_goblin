@@ -6,8 +6,8 @@
       "tool": "Codex",
       "billing": "subscription",
       "lastActivityAt": "2026-12-18",
-      "sessions": 162,
-      "calls": 3380,
+      "sessions": 270,
+      "calls": 4716,
       "warnings": []
     },
     {
@@ -46,7 +46,7 @@
   "records": [
     {
       "month": "2026-07",
-      "model": "gpt-5.5",
+      "model": "gpt-6.3-astra",
       "level": "medium",
       "tool": "Codex",
       "billing": "subscription",
@@ -61,23 +61,54 @@
         ">200k": 16
       },
       "tokens": {
-        "input": 1874880,
-        "cacheHit": 17186400,
+        "input": 1349914,
+        "cacheHit": 12374208,
         "cacheWrite": 0,
-        "reasoning": 80352,
-        "answer": 183024
+        "reasoning": 57853,
+        "answer": 131777
       },
       "pricing": {
-        "input": 5.0,
-        "output": 30.0,
-        "cache_read": 0.5,
-        "cache_write": 5.0,
+        "input": 8.0,
+        "output": 40.0,
+        "cache_read": 0.4,
+        "cache_write": 8.0,
         "long_threshold": 272000
       }
     },
     {
       "month": "2026-07",
-      "model": "gpt-5.5",
+      "model": "gpt-6.2-sol",
+      "level": "medium",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 78,
+      "sessions": 4,
+      "longCalls": 2,
+      "longExtraCost": 0.4,
+      "ctxBuckets": {
+        "<50k": 30,
+        "50k-150k": 53,
+        "150k-200k": 16,
+        ">200k": 9
+      },
+      "tokens": {
+        "input": 1147427,
+        "cacheHit": 10518077,
+        "cacheWrite": 0,
+        "reasoning": 49175,
+        "answer": 112010
+      },
+      "pricing": {
+        "input": 2.0,
+        "output": 10.0,
+        "cache_read": 0.1,
+        "cache_write": 2.0,
+        "long_threshold": 272000
+      }
+    },
+    {
+      "month": "2026-07",
+      "model": "gpt-6.3-astra",
       "level": "high",
       "tool": "Codex",
       "billing": "subscription",
@@ -92,23 +123,23 @@
         ">200k": 8
       },
       "tokens": {
-        "input": 870480,
-        "cacheHit": 7231680,
+        "input": 626746,
+        "cacheHit": 5206810,
         "cacheWrite": 0,
-        "reasoning": 93744,
-        "answer": 84816
+        "reasoning": 67496,
+        "answer": 61068
       },
       "pricing": {
-        "input": 5.0,
-        "output": 30.0,
-        "cache_read": 0.5,
-        "cache_write": 5.0,
+        "input": 8.0,
+        "output": 40.0,
+        "cache_read": 0.4,
+        "cache_write": 8.0,
         "long_threshold": 272000
       }
     },
     {
       "month": "2026-07",
-      "model": "claude-sonnet-4-5",
+      "model": "claude-sonnet-5-6",
       "level": "high",
       "tool": "Claude Code",
       "billing": "subscription",
@@ -130,16 +161,16 @@
         "answer": 174096
       },
       "pricing": {
-        "input": 3.0,
-        "output": 15.0,
-        "cache_read": 0.3,
-        "cache_write": 3.75,
+        "input": 2.0,
+        "output": 10.0,
+        "cache_read": 0.1,
+        "cache_write": 2.5,
         "long_threshold": 200000
       }
     },
     {
       "month": "2026-07",
-      "model": "claude-opus-4-6",
+      "model": "claude-opus-5-6",
       "level": "high",
       "tool": "Claude Code",
       "billing": "subscription",
@@ -161,16 +192,16 @@
         "answer": 71424
       },
       "pricing": {
-        "input": 5.0,
-        "output": 25.0,
-        "cache_read": 0.5,
-        "cache_write": 6.25,
+        "input": 4.0,
+        "output": 20.0,
+        "cache_read": 0.2,
+        "cache_write": 5.0,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-07",
-      "model": "gemini-4-neon",
+      "model": "gemini-4-carbon",
       "level": "high",
       "tool": "Antigravity",
       "billing": "subscription",
@@ -192,16 +223,16 @@
         "answer": 248000
       },
       "pricing": {
-        "input": 3.0,
-        "output": 15.0,
-        "cache_read": 0.15,
-        "cache_write": 3.0,
+        "input": 4.0,
+        "output": 20.0,
+        "cache_read": 0.2,
+        "cache_write": 4.0,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-07",
-      "model": "gemini-3.8-flash",
+      "model": "gemini-helium",
       "level": "medium",
       "tool": "Antigravity",
       "billing": "subscription",
@@ -216,23 +247,23 @@
         ">200k": 18
       },
       "tokens": {
-        "input": 4495000,
-        "cacheHit": 49600000,
+        "input": 2697000,
+        "cacheHit": 29760000,
         "cacheWrite": 0,
-        "reasoning": 186000,
-        "answer": 527000
+        "reasoning": 111600,
+        "answer": 316200
       },
       "pricing": {
-        "input": 0.75,
-        "output": 3.75,
+        "input": 1.5,
+        "output": 7.5,
         "cache_read": 0.075,
-        "cache_write": 0.75,
+        "cache_write": 1.5,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-07",
-      "model": "gemini-3.8-flash",
+      "model": "gemini-helium",
       "level": "medium",
       "tool": "Hermes",
       "billing": "api",
@@ -247,23 +278,23 @@
         ">200k": 1
       },
       "tokens": {
-        "input": 868000,
-        "cacheHit": 6045000,
+        "input": 434000,
+        "cacheHit": 3022500,
         "cacheWrite": 0,
-        "reasoning": 50375,
-        "answer": 143375
+        "reasoning": 25188,
+        "answer": 71688
       },
       "pricing": {
-        "input": 0.75,
-        "output": 3.75,
+        "input": 1.5,
+        "output": 7.5,
         "cache_read": 0.075,
-        "cache_write": 0.75,
+        "cache_write": 1.5,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-07",
-      "model": "gpt-5.4-mini",
+      "model": "gpt-6-luna",
       "level": "low",
       "tool": "Codex",
       "billing": "subscription",
@@ -278,17 +309,17 @@
         ">200k": 0
       },
       "tokens": {
-        "input": 1085000,
-        "cacheHit": 7362500,
+        "input": 3797500,
+        "cacheHit": 25768750,
         "cacheWrite": 0,
-        "reasoning": 27125,
-        "answer": 162750
+        "reasoning": 94938,
+        "answer": 569625
       },
       "pricing": {
-        "input": 0.75,
-        "output": 4.5,
-        "cache_read": 0.075,
-        "cache_write": 0.75,
+        "input": 0.1,
+        "output": 0.5,
+        "cache_read": 0.01,
+        "cache_write": 0.1,
         "long_threshold": 0
       }
     },
@@ -325,7 +356,7 @@
     },
     {
       "month": "2026-08",
-      "model": "gpt-5.5",
+      "model": "gpt-6.3-astra",
       "level": "medium",
       "tool": "Codex",
       "billing": "subscription",
@@ -340,23 +371,54 @@
         ">200k": 23
       },
       "tokens": {
-        "input": 4250400,
-        "cacheHit": 38962000,
+        "input": 3060288,
+        "cacheHit": 28052640,
         "cacheWrite": 0,
-        "reasoning": 182160,
-        "answer": 414919
+        "reasoning": 131155,
+        "answer": 298742
       },
       "pricing": {
-        "input": 5.0,
-        "output": 30.0,
-        "cache_read": 0.5,
-        "cache_write": 5.0,
+        "input": 8.0,
+        "output": 40.0,
+        "cache_read": 0.4,
+        "cache_write": 8.0,
         "long_threshold": 272000
       }
     },
     {
       "month": "2026-08",
-      "model": "gpt-5.5",
+      "model": "gpt-6.2-sol",
+      "level": "medium",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 178,
+      "sessions": 9,
+      "longCalls": 2,
+      "longExtraCost": 0.57,
+      "ctxBuckets": {
+        "<50k": 43,
+        "50k-150k": 75,
+        "150k-200k": 23,
+        ">200k": 13
+      },
+      "tokens": {
+        "input": 2601245,
+        "cacheHit": 23844744,
+        "cacheWrite": 0,
+        "reasoning": 111482,
+        "answer": 253931
+      },
+      "pricing": {
+        "input": 2.0,
+        "output": 10.0,
+        "cache_read": 0.1,
+        "cache_write": 2.0,
+        "long_threshold": 272000
+      }
+    },
+    {
+      "month": "2026-08",
+      "model": "gpt-6.3-astra",
       "level": "high",
       "tool": "Codex",
       "billing": "subscription",
@@ -371,23 +433,23 @@
         ">200k": 11
       },
       "tokens": {
-        "input": 1973399,
-        "cacheHit": 16394399,
+        "input": 1420847,
+        "cacheHit": 11803967,
         "cacheWrite": 0,
-        "reasoning": 212519,
-        "answer": 192279
+        "reasoning": 153014,
+        "answer": 138441
       },
       "pricing": {
-        "input": 5.0,
-        "output": 30.0,
-        "cache_read": 0.5,
-        "cache_write": 5.0,
+        "input": 8.0,
+        "output": 40.0,
+        "cache_read": 0.4,
+        "cache_write": 8.0,
         "long_threshold": 272000
       }
     },
     {
       "month": "2026-08",
-      "model": "claude-sonnet-4-5",
+      "model": "claude-sonnet-5-6",
       "level": "high",
       "tool": "Claude Code",
       "billing": "subscription",
@@ -409,16 +471,16 @@
         "answer": 394679
       },
       "pricing": {
-        "input": 3.0,
-        "output": 15.0,
-        "cache_read": 0.3,
-        "cache_write": 3.75,
+        "input": 2.0,
+        "output": 10.0,
+        "cache_read": 0.1,
+        "cache_write": 2.5,
         "long_threshold": 200000
       }
     },
     {
       "month": "2026-08",
-      "model": "claude-opus-4-6",
+      "model": "claude-opus-5-6",
       "level": "high",
       "tool": "Claude Code",
       "billing": "subscription",
@@ -440,16 +502,16 @@
         "answer": 161920
       },
       "pricing": {
-        "input": 5.0,
-        "output": 25.0,
-        "cache_read": 0.5,
-        "cache_write": 6.25,
+        "input": 4.0,
+        "output": 20.0,
+        "cache_read": 0.2,
+        "cache_write": 5.0,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-08",
-      "model": "gemini-4-neon",
+      "model": "gemini-4-carbon",
       "level": "high",
       "tool": "Antigravity",
       "billing": "subscription",
@@ -471,16 +533,16 @@
         "answer": 239360
       },
       "pricing": {
-        "input": 3.0,
-        "output": 15.0,
-        "cache_read": 0.15,
-        "cache_write": 3.0,
+        "input": 4.0,
+        "output": 20.0,
+        "cache_read": 0.2,
+        "cache_write": 4.0,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-08",
-      "model": "gemini-3.8-flash",
+      "model": "gemini-helium",
       "level": "medium",
       "tool": "Antigravity",
       "billing": "subscription",
@@ -495,23 +557,23 @@
         ">200k": 26
       },
       "tokens": {
-        "input": 4338400,
-        "cacheHit": 47872000,
+        "input": 2603040,
+        "cacheHit": 28723200,
         "cacheWrite": 0,
-        "reasoning": 179520,
-        "answer": 508640
+        "reasoning": 107712,
+        "answer": 305184
       },
       "pricing": {
-        "input": 0.75,
-        "output": 3.75,
+        "input": 1.5,
+        "output": 7.5,
         "cache_read": 0.075,
-        "cache_write": 0.75,
+        "cache_write": 1.5,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-08",
-      "model": "gemini-3.8-flash",
+      "model": "gemini-helium",
       "level": "medium",
       "tool": "Hermes",
       "billing": "api",
@@ -526,23 +588,23 @@
         ">200k": 1
       },
       "tokens": {
-        "input": 837760,
-        "cacheHit": 5834400,
+        "input": 418880,
+        "cacheHit": 2917200,
         "cacheWrite": 0,
-        "reasoning": 48620,
-        "answer": 138380
+        "reasoning": 24310,
+        "answer": 69190
       },
       "pricing": {
-        "input": 0.75,
-        "output": 3.75,
+        "input": 1.5,
+        "output": 7.5,
         "cache_read": 0.075,
-        "cache_write": 0.75,
+        "cache_write": 1.5,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-08",
-      "model": "gpt-5.4-mini",
+      "model": "gpt-6-luna",
       "level": "low",
       "tool": "Codex",
       "billing": "subscription",
@@ -557,17 +619,17 @@
         ">200k": 0
       },
       "tokens": {
-        "input": 1047200,
-        "cacheHit": 7106000,
+        "input": 3665200,
+        "cacheHit": 24871000,
         "cacheWrite": 0,
-        "reasoning": 26180,
-        "answer": 157080
+        "reasoning": 91630,
+        "answer": 549780
       },
       "pricing": {
-        "input": 0.75,
-        "output": 4.5,
-        "cache_read": 0.075,
-        "cache_write": 0.75,
+        "input": 0.1,
+        "output": 0.5,
+        "cache_read": 0.01,
+        "cache_write": 0.1,
         "long_threshold": 0
       }
     },
@@ -604,7 +666,7 @@
     },
     {
       "month": "2026-09",
-      "model": "gpt-5.5",
+      "model": "gpt-6.3-astra",
       "level": "medium",
       "tool": "Codex",
       "billing": "subscription",
@@ -619,23 +681,54 @@
         ">200k": 30
       },
       "tokens": {
-        "input": 6209280,
-        "cacheHit": 56918400,
+        "input": 4470682,
+        "cacheHit": 40981248,
         "cacheWrite": 0,
-        "reasoning": 266112,
-        "answer": 606144
+        "reasoning": 191601,
+        "answer": 436424
       },
       "pricing": {
-        "input": 5.0,
-        "output": 30.0,
-        "cache_read": 0.5,
-        "cache_write": 5.0,
+        "input": 8.0,
+        "output": 40.0,
+        "cache_read": 0.4,
+        "cache_write": 8.0,
         "long_threshold": 272000
       }
     },
     {
       "month": "2026-09",
-      "model": "gpt-5.5",
+      "model": "gpt-6.2-sol",
+      "level": "medium",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 260,
+      "sessions": 14,
+      "longCalls": 3,
+      "longExtraCost": 0.72,
+      "ctxBuckets": {
+        "<50k": 55,
+        "50k-150k": 95,
+        "150k-200k": 29,
+        ">200k": 16
+      },
+      "tokens": {
+        "input": 3800080,
+        "cacheHit": 34834061,
+        "cacheWrite": 0,
+        "reasoning": 162861,
+        "answer": 370960
+      },
+      "pricing": {
+        "input": 2.0,
+        "output": 10.0,
+        "cache_read": 0.1,
+        "cache_write": 2.0,
+        "long_threshold": 272000
+      }
+    },
+    {
+      "month": "2026-09",
+      "model": "gpt-6.3-astra",
       "level": "high",
       "tool": "Codex",
       "billing": "subscription",
@@ -650,23 +743,23 @@
         ">200k": 14
       },
       "tokens": {
-        "input": 2882880,
-        "cacheHit": 23950080,
+        "input": 2075674,
+        "cacheHit": 17244058,
         "cacheWrite": 0,
-        "reasoning": 310464,
-        "answer": 280896
+        "reasoning": 223534,
+        "answer": 202245
       },
       "pricing": {
-        "input": 5.0,
-        "output": 30.0,
-        "cache_read": 0.5,
-        "cache_write": 5.0,
+        "input": 8.0,
+        "output": 40.0,
+        "cache_read": 0.4,
+        "cache_write": 8.0,
         "long_threshold": 272000
       }
     },
     {
       "month": "2026-09",
-      "model": "claude-sonnet-4-5",
+      "model": "claude-sonnet-5-6",
       "level": "high",
       "tool": "Claude Code",
       "billing": "subscription",
@@ -688,16 +781,16 @@
         "answer": 576576
       },
       "pricing": {
-        "input": 3.0,
-        "output": 15.0,
-        "cache_read": 0.3,
-        "cache_write": 3.75,
+        "input": 2.0,
+        "output": 10.0,
+        "cache_read": 0.1,
+        "cache_write": 2.5,
         "long_threshold": 200000
       }
     },
     {
       "month": "2026-09",
-      "model": "claude-opus-4-6",
+      "model": "claude-opus-5-6",
       "level": "high",
       "tool": "Claude Code",
       "billing": "subscription",
@@ -719,16 +812,16 @@
         "answer": 236544
       },
       "pricing": {
-        "input": 5.0,
-        "output": 25.0,
-        "cache_read": 0.5,
-        "cache_write": 6.25,
+        "input": 4.0,
+        "output": 20.0,
+        "cache_read": 0.2,
+        "cache_write": 5.0,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-09",
-      "model": "gemini-4-neon",
+      "model": "gemini-4-carbon",
       "level": "high",
       "tool": "Antigravity",
       "billing": "subscription",
@@ -750,16 +843,16 @@
         "answer": 279552
       },
       "pricing": {
-        "input": 3.0,
-        "output": 15.0,
-        "cache_read": 0.15,
-        "cache_write": 3.0,
+        "input": 4.0,
+        "output": 20.0,
+        "cache_read": 0.2,
+        "cache_write": 4.0,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-09",
-      "model": "gemini-3.8-flash",
+      "model": "gemini-helium",
       "level": "medium",
       "tool": "Antigravity",
       "billing": "subscription",
@@ -774,23 +867,23 @@
         ">200k": 33
       },
       "tokens": {
-        "input": 5066880,
-        "cacheHit": 55910400,
+        "input": 3040128,
+        "cacheHit": 33546240,
         "cacheWrite": 0,
-        "reasoning": 209664,
-        "answer": 594048
+        "reasoning": 125798,
+        "answer": 356429
       },
       "pricing": {
-        "input": 0.75,
-        "output": 3.75,
+        "input": 1.5,
+        "output": 7.5,
         "cache_read": 0.075,
-        "cache_write": 0.75,
+        "cache_write": 1.5,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-09",
-      "model": "gemini-3.8-flash",
+      "model": "gemini-helium",
       "level": "medium",
       "tool": "Hermes",
       "billing": "api",
@@ -805,23 +898,23 @@
         ">200k": 2
       },
       "tokens": {
-        "input": 978432,
-        "cacheHit": 6814080,
+        "input": 489216,
+        "cacheHit": 3407040,
         "cacheWrite": 0,
-        "reasoning": 56784,
-        "answer": 161616
+        "reasoning": 28392,
+        "answer": 80808
       },
       "pricing": {
-        "input": 0.75,
-        "output": 3.75,
+        "input": 1.5,
+        "output": 7.5,
         "cache_read": 0.075,
-        "cache_write": 0.75,
+        "cache_write": 1.5,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-09",
-      "model": "gpt-5.4-mini",
+      "model": "gpt-6-luna",
       "level": "low",
       "tool": "Codex",
       "billing": "subscription",
@@ -836,17 +929,17 @@
         ">200k": 0
       },
       "tokens": {
-        "input": 1223040,
-        "cacheHit": 8299200,
+        "input": 4280640,
+        "cacheHit": 29047200,
         "cacheWrite": 0,
-        "reasoning": 30576,
-        "answer": 183456
+        "reasoning": 107016,
+        "answer": 642096
       },
       "pricing": {
-        "input": 0.75,
-        "output": 4.5,
-        "cache_read": 0.075,
-        "cache_write": 0.75,
+        "input": 0.1,
+        "output": 0.5,
+        "cache_read": 0.01,
+        "cache_write": 0.1,
         "long_threshold": 0
       }
     },
@@ -883,7 +976,7 @@
     },
     {
       "month": "2026-10",
-      "model": "gpt-5.5",
+      "model": "gpt-6.3-astra",
       "level": "medium",
       "tool": "Codex",
       "billing": "subscription",
@@ -898,23 +991,54 @@
         ">200k": 25
       },
       "tokens": {
-        "input": 2566200,
-        "cacheHit": 23523500,
+        "input": 1847664,
+        "cacheHit": 16936920,
         "cacheWrite": 0,
-        "reasoning": 109980,
-        "answer": 250510
+        "reasoning": 79186,
+        "answer": 180367
       },
       "pricing": {
-        "input": 5.0,
-        "output": 30.0,
-        "cache_read": 0.5,
-        "cache_write": 5.0,
+        "input": 8.0,
+        "output": 40.0,
+        "cache_read": 0.4,
+        "cache_write": 8.0,
         "long_threshold": 272000
       }
     },
     {
       "month": "2026-10",
-      "model": "gpt-5.5",
+      "model": "gpt-6.2-sol",
+      "level": "medium",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 107,
+      "sessions": 6,
+      "longCalls": 2,
+      "longExtraCost": 0.61,
+      "ctxBuckets": {
+        "<50k": 46,
+        "50k-150k": 80,
+        "150k-200k": 25,
+        ">200k": 14
+      },
+      "tokens": {
+        "input": 1570514,
+        "cacheHit": 14396382,
+        "cacheWrite": 0,
+        "reasoning": 67308,
+        "answer": 153312
+      },
+      "pricing": {
+        "input": 2.0,
+        "output": 10.0,
+        "cache_read": 0.1,
+        "cache_write": 2.0,
+        "long_threshold": 272000
+      }
+    },
+    {
+      "month": "2026-10",
+      "model": "gpt-6.3-astra",
       "level": "high",
       "tool": "Codex",
       "billing": "subscription",
@@ -929,23 +1053,23 @@
         ">200k": 12
       },
       "tokens": {
-        "input": 1191450,
-        "cacheHit": 9898200,
+        "input": 857844,
+        "cacheHit": 7126704,
         "cacheWrite": 0,
-        "reasoning": 128310,
-        "answer": 116090
+        "reasoning": 92383,
+        "answer": 83585
       },
       "pricing": {
-        "input": 5.0,
-        "output": 30.0,
-        "cache_read": 0.5,
-        "cache_write": 5.0,
+        "input": 8.0,
+        "output": 40.0,
+        "cache_read": 0.4,
+        "cache_write": 8.0,
         "long_threshold": 272000
       }
     },
     {
       "month": "2026-10",
-      "model": "claude-sonnet-4-5",
+      "model": "claude-sonnet-5-6",
       "level": "high",
       "tool": "Claude Code",
       "billing": "subscription",
@@ -967,16 +1091,16 @@
         "answer": 238290
       },
       "pricing": {
-        "input": 3.0,
-        "output": 15.0,
-        "cache_read": 0.3,
-        "cache_write": 3.75,
+        "input": 2.0,
+        "output": 10.0,
+        "cache_read": 0.1,
+        "cache_write": 2.5,
         "long_threshold": 200000
       }
     },
     {
       "month": "2026-10",
-      "model": "claude-opus-4-6",
+      "model": "claude-opus-5-6",
       "level": "high",
       "tool": "Claude Code",
       "billing": "subscription",
@@ -998,16 +1122,16 @@
         "answer": 97760
       },
       "pricing": {
-        "input": 5.0,
-        "output": 25.0,
-        "cache_read": 0.5,
-        "cache_write": 6.25,
+        "input": 4.0,
+        "output": 20.0,
+        "cache_read": 0.2,
+        "cache_write": 5.0,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-10",
-      "model": "gemini-4-neon",
+      "model": "gemini-4-carbon",
       "level": "high",
       "tool": "Antigravity",
       "billing": "subscription",
@@ -1029,16 +1153,16 @@
         "answer": 445184
       },
       "pricing": {
-        "input": 3.0,
-        "output": 15.0,
-        "cache_read": 0.15,
-        "cache_write": 3.0,
+        "input": 4.0,
+        "output": 20.0,
+        "cache_read": 0.2,
+        "cache_write": 4.0,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-10",
-      "model": "gemini-3.8-flash",
+      "model": "gemini-helium",
       "level": "medium",
       "tool": "Antigravity",
       "billing": "subscription",
@@ -1053,23 +1177,23 @@
         ">200k": 28
       },
       "tokens": {
-        "input": 8068960,
-        "cacheHit": 89036800,
+        "input": 4841376,
+        "cacheHit": 53422080,
         "cacheWrite": 0,
-        "reasoning": 333888,
-        "answer": 946016
+        "reasoning": 200333,
+        "answer": 567610
       },
       "pricing": {
-        "input": 0.75,
-        "output": 3.75,
+        "input": 1.5,
+        "output": 7.5,
         "cache_read": 0.075,
-        "cache_write": 0.75,
+        "cache_write": 1.5,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-10",
-      "model": "gemini-3.8-flash",
+      "model": "gemini-helium",
       "level": "medium",
       "tool": "Hermes",
       "billing": "api",
@@ -1084,23 +1208,23 @@
         ">200k": 1
       },
       "tokens": {
-        "input": 1558144,
-        "cacheHit": 10851360,
+        "input": 779072,
+        "cacheHit": 5425680,
         "cacheWrite": 0,
-        "reasoning": 90428,
-        "answer": 257372
+        "reasoning": 45214,
+        "answer": 128686
       },
       "pricing": {
-        "input": 0.75,
-        "output": 3.75,
+        "input": 1.5,
+        "output": 7.5,
         "cache_read": 0.075,
-        "cache_write": 0.75,
+        "cache_write": 1.5,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-10",
-      "model": "gpt-5.4-mini",
+      "model": "gpt-6-luna",
       "level": "low",
       "tool": "Codex",
       "billing": "subscription",
@@ -1115,17 +1239,17 @@
         ">200k": 0
       },
       "tokens": {
-        "input": 1947680,
-        "cacheHit": 13216400,
+        "input": 6816880,
+        "cacheHit": 46257400,
         "cacheWrite": 0,
-        "reasoning": 48692,
-        "answer": 292152
+        "reasoning": 170422,
+        "answer": 1022532
       },
       "pricing": {
-        "input": 0.75,
-        "output": 4.5,
-        "cache_read": 0.075,
-        "cache_write": 0.75,
+        "input": 0.1,
+        "output": 0.5,
+        "cache_read": 0.01,
+        "cache_write": 0.1,
         "long_threshold": 0
       }
     },
@@ -1162,7 +1286,7 @@
     },
     {
       "month": "2026-11",
-      "model": "gpt-5.5",
+      "model": "gpt-6.3-astra",
       "level": "medium",
       "tool": "Codex",
       "billing": "subscription",
@@ -1177,23 +1301,54 @@
         ">200k": 33
       },
       "tokens": {
-        "input": 6666240,
-        "cacheHit": 61107200,
+        "input": 4799693,
+        "cacheHit": 43997184,
         "cacheWrite": 0,
-        "reasoning": 285696,
-        "answer": 650752
+        "reasoning": 205701,
+        "answer": 468541
       },
       "pricing": {
-        "input": 5.0,
-        "output": 30.0,
-        "cache_read": 0.5,
-        "cache_write": 5.0,
+        "input": 8.0,
+        "output": 40.0,
+        "cache_read": 0.4,
+        "cache_write": 8.0,
         "long_threshold": 272000
       }
     },
     {
       "month": "2026-11",
-      "model": "gpt-5.5",
+      "model": "gpt-6.2-sol",
+      "level": "medium",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 278,
+      "sessions": 15,
+      "longCalls": 4,
+      "longExtraCost": 0.8,
+      "ctxBuckets": {
+        "<50k": 61,
+        "50k-150k": 106,
+        "150k-200k": 32,
+        ">200k": 18
+      },
+      "tokens": {
+        "input": 4079739,
+        "cacheHit": 37397606,
+        "cacheWrite": 0,
+        "reasoning": 174846,
+        "answer": 398260
+      },
+      "pricing": {
+        "input": 2.0,
+        "output": 10.0,
+        "cache_read": 0.1,
+        "cache_write": 2.0,
+        "long_threshold": 272000
+      }
+    },
+    {
+      "month": "2026-11",
+      "model": "gpt-6.3-astra",
       "level": "high",
       "tool": "Codex",
       "billing": "subscription",
@@ -1208,23 +1363,23 @@
         ">200k": 16
       },
       "tokens": {
-        "input": 3095040,
-        "cacheHit": 25712640,
+        "input": 2228429,
+        "cacheHit": 18513101,
         "cacheWrite": 0,
-        "reasoning": 333312,
-        "answer": 301568
+        "reasoning": 239985,
+        "answer": 217129
       },
       "pricing": {
-        "input": 5.0,
-        "output": 30.0,
-        "cache_read": 0.5,
-        "cache_write": 5.0,
+        "input": 8.0,
+        "output": 40.0,
+        "cache_read": 0.4,
+        "cache_write": 8.0,
         "long_threshold": 272000
       }
     },
     {
       "month": "2026-11",
-      "model": "claude-sonnet-4-5",
+      "model": "claude-sonnet-5-6",
       "level": "high",
       "tool": "Claude Code",
       "billing": "subscription",
@@ -1246,16 +1401,16 @@
         "answer": 619008
       },
       "pricing": {
-        "input": 3.0,
-        "output": 15.0,
-        "cache_read": 0.3,
-        "cache_write": 3.75,
+        "input": 2.0,
+        "output": 10.0,
+        "cache_read": 0.1,
+        "cache_write": 2.5,
         "long_threshold": 200000
       }
     },
     {
       "month": "2026-11",
-      "model": "claude-opus-4-6",
+      "model": "claude-opus-5-6",
       "level": "high",
       "tool": "Claude Code",
       "billing": "subscription",
@@ -1277,16 +1432,16 @@
         "answer": 253952
       },
       "pricing": {
-        "input": 5.0,
-        "output": 25.0,
-        "cache_read": 0.5,
-        "cache_write": 6.25,
+        "input": 4.0,
+        "output": 20.0,
+        "cache_read": 0.2,
+        "cache_write": 5.0,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-11",
-      "model": "gemini-4-neon",
+      "model": "gemini-4-carbon",
       "level": "high",
       "tool": "Antigravity",
       "billing": "subscription",
@@ -1308,16 +1463,16 @@
         "answer": 444416
       },
       "pricing": {
-        "input": 3.0,
-        "output": 15.0,
-        "cache_read": 0.15,
-        "cache_write": 3.0,
+        "input": 4.0,
+        "output": 20.0,
+        "cache_read": 0.2,
+        "cache_write": 4.0,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-11",
-      "model": "gemini-3.8-flash",
+      "model": "gemini-helium",
       "level": "medium",
       "tool": "Antigravity",
       "billing": "subscription",
@@ -1332,23 +1487,23 @@
         ">200k": 37
       },
       "tokens": {
-        "input": 8055040,
-        "cacheHit": 88883200,
+        "input": 4833024,
+        "cacheHit": 53329920,
         "cacheWrite": 0,
-        "reasoning": 333312,
-        "answer": 944384
+        "reasoning": 199987,
+        "answer": 566630
       },
       "pricing": {
-        "input": 0.75,
-        "output": 3.75,
+        "input": 1.5,
+        "output": 7.5,
         "cache_read": 0.075,
-        "cache_write": 0.75,
+        "cache_write": 1.5,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-11",
-      "model": "gemini-3.8-flash",
+      "model": "gemini-helium",
       "level": "medium",
       "tool": "Hermes",
       "billing": "api",
@@ -1363,23 +1518,23 @@
         ">200k": 2
       },
       "tokens": {
-        "input": 1555456,
-        "cacheHit": 10832640,
+        "input": 777728,
+        "cacheHit": 5416320,
         "cacheWrite": 0,
-        "reasoning": 90272,
-        "answer": 256928
+        "reasoning": 45136,
+        "answer": 128464
       },
       "pricing": {
-        "input": 0.75,
-        "output": 3.75,
+        "input": 1.5,
+        "output": 7.5,
         "cache_read": 0.075,
-        "cache_write": 0.75,
+        "cache_write": 1.5,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-11",
-      "model": "gpt-5.4-mini",
+      "model": "gpt-6-luna",
       "level": "low",
       "tool": "Codex",
       "billing": "subscription",
@@ -1394,17 +1549,17 @@
         ">200k": 0
       },
       "tokens": {
-        "input": 1944320,
-        "cacheHit": 13193600,
+        "input": 6805120,
+        "cacheHit": 46177600,
         "cacheWrite": 0,
-        "reasoning": 48608,
-        "answer": 291648
+        "reasoning": 170128,
+        "answer": 1020768
       },
       "pricing": {
-        "input": 0.75,
-        "output": 4.5,
-        "cache_read": 0.075,
-        "cache_write": 0.75,
+        "input": 0.1,
+        "output": 0.5,
+        "cache_read": 0.01,
+        "cache_write": 0.1,
         "long_threshold": 0
       }
     },
@@ -1441,7 +1596,7 @@
     },
     {
       "month": "2026-12",
-      "model": "gpt-5.5",
+      "model": "gpt-6.3-astra",
       "level": "medium",
       "tool": "Codex",
       "billing": "subscription",
@@ -1456,23 +1611,54 @@
         ">200k": 29
       },
       "tokens": {
-        "input": 3900960,
-        "cacheHit": 40765032,
+        "input": 2808691,
+        "cacheHit": 29350823,
         "cacheWrite": 0,
-        "reasoning": 140434,
-        "answer": 380808
+        "reasoning": 101112,
+        "answer": 274182
       },
       "pricing": {
-        "input": 5.0,
-        "output": 30.0,
-        "cache_read": 0.5,
-        "cache_write": 5.0,
+        "input": 8.0,
+        "output": 40.0,
+        "cache_read": 0.4,
+        "cache_write": 8.0,
         "long_threshold": 272000
       }
     },
     {
       "month": "2026-12",
-      "model": "gpt-5.5",
+      "model": "gpt-6.2-sol",
+      "level": "medium",
+      "tool": "Codex",
+      "billing": "subscription",
+      "calls": 163,
+      "sessions": 9,
+      "longCalls": 3,
+      "longExtraCost": 0.7,
+      "ctxBuckets": {
+        "<50k": 53,
+        "50k-150k": 92,
+        "150k-200k": 28,
+        ">200k": 16
+      },
+      "tokens": {
+        "input": 2387387,
+        "cacheHit": 24948200,
+        "cacheWrite": 0,
+        "reasoning": 85945,
+        "answer": 233055
+      },
+      "pricing": {
+        "input": 2.0,
+        "output": 10.0,
+        "cache_read": 0.1,
+        "cache_write": 2.0,
+        "long_threshold": 272000
+      }
+    },
+    {
+      "month": "2026-12",
+      "model": "gpt-6.3-astra",
       "level": "high",
       "tool": "Codex",
       "billing": "subscription",
@@ -1487,23 +1673,23 @@
         ">200k": 14
       },
       "tokens": {
-        "input": 1811160,
-        "cacheHit": 17153078,
+        "input": 1304035,
+        "cacheHit": 12350216,
         "cacheWrite": 0,
-        "reasoning": 163840,
-        "answer": 176472
+        "reasoning": 117965,
+        "answer": 127060
       },
       "pricing": {
-        "input": 5.0,
-        "output": 30.0,
-        "cache_read": 0.5,
-        "cache_write": 5.0,
+        "input": 8.0,
+        "output": 40.0,
+        "cache_read": 0.4,
+        "cache_write": 8.0,
         "long_threshold": 272000
       }
     },
     {
       "month": "2026-12",
-      "model": "claude-sonnet-4-5",
+      "model": "claude-sonnet-5-6",
       "level": "high",
       "tool": "Claude Code",
       "billing": "subscription",
@@ -1525,16 +1711,16 @@
         "answer": 362232
       },
       "pricing": {
-        "input": 3.0,
-        "output": 15.0,
-        "cache_read": 0.3,
-        "cache_write": 3.75,
+        "input": 2.0,
+        "output": 10.0,
+        "cache_read": 0.1,
+        "cache_write": 2.5,
         "long_threshold": 200000
       }
     },
     {
       "month": "2026-12",
-      "model": "claude-opus-4-6",
+      "model": "claude-opus-5-6",
       "level": "high",
       "tool": "Claude Code",
       "billing": "subscription",
@@ -1556,16 +1742,16 @@
         "answer": 148608
       },
       "pricing": {
-        "input": 5.0,
-        "output": 25.0,
-        "cache_read": 0.5,
-        "cache_write": 6.25,
+        "input": 4.0,
+        "output": 20.0,
+        "cache_read": 0.2,
+        "cache_write": 5.0,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-12",
-      "model": "gemini-4-neon",
+      "model": "gemini-4-carbon",
       "level": "high",
       "tool": "Antigravity",
       "billing": "subscription",
@@ -1587,16 +1773,16 @@
         "answer": 470016
       },
       "pricing": {
-        "input": 3.0,
-        "output": 15.0,
-        "cache_read": 0.15,
-        "cache_write": 3.0,
+        "input": 4.0,
+        "output": 20.0,
+        "cache_read": 0.2,
+        "cache_write": 4.0,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-12",
-      "model": "gemini-3.8-flash",
+      "model": "gemini-helium",
       "level": "medium",
       "tool": "Antigravity",
       "billing": "subscription",
@@ -1611,23 +1797,23 @@
         ">200k": 32
       },
       "tokens": {
-        "input": 8519040,
-        "cacheHit": 107163647,
+        "input": 5111424,
+        "cacheHit": 64298188,
         "cacheWrite": 0,
-        "reasoning": 296110,
-        "answer": 998784
+        "reasoning": 177666,
+        "answer": 599270
       },
       "pricing": {
-        "input": 0.75,
-        "output": 3.75,
+        "input": 1.5,
+        "output": 7.5,
         "cache_read": 0.075,
-        "cache_write": 0.75,
+        "cache_write": 1.5,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-12",
-      "model": "gemini-3.8-flash",
+      "model": "gemini-helium",
       "level": "medium",
       "tool": "Hermes",
       "billing": "api",
@@ -1642,23 +1828,23 @@
         ">200k": 2
       },
       "tokens": {
-        "input": 1645056,
-        "cacheHit": 13060569,
+        "input": 822528,
+        "cacheHit": 6530284,
         "cacheWrite": 0,
-        "reasoning": 80196,
-        "answer": 271728
+        "reasoning": 40098,
+        "answer": 135864
       },
       "pricing": {
-        "input": 0.75,
-        "output": 3.75,
+        "input": 1.5,
+        "output": 7.5,
         "cache_read": 0.075,
-        "cache_write": 0.75,
+        "cache_write": 1.5,
         "long_threshold": 0
       }
     },
     {
       "month": "2026-12",
-      "model": "gpt-5.4-mini",
+      "model": "gpt-6-luna",
       "level": "low",
       "tool": "Codex",
       "billing": "subscription",
@@ -1673,17 +1859,17 @@
         ">200k": 0
       },
       "tokens": {
-        "input": 2056320,
-        "cacheHit": 15907103,
+        "input": 7197120,
+        "cacheHit": 55674860,
         "cacheWrite": 0,
-        "reasoning": 43182,
-        "answer": 308448
+        "reasoning": 151137,
+        "answer": 1079568
       },
       "pricing": {
-        "input": 0.75,
-        "output": 4.5,
-        "cache_read": 0.075,
-        "cache_write": 0.75,
+        "input": 0.1,
+        "output": 0.5,
+        "cache_read": 0.01,
+        "cache_write": 0.1,
         "long_threshold": 0
       }
     },
@@ -1721,32 +1907,13 @@
   ],
   "sessions": [
     {
-      "id": "demo:s1",
-      "title": "checkout-refactor",
-      "date": "2026-12-18",
-      "month": "2026-12",
-      "tool": "Claude Code",
-      "billing": "subscription",
-      "model": "claude-opus-4-6",
-      "level": "high",
-      "calls": 84,
-      "maxPrompt": 248000,
-      "tokens": 14200000,
-      "input": 820000,
-      "cacheHit": 12100000,
-      "reasoning": 140000,
-      "answer": 290000,
-      "cost": 26.85,
-      "longExtraCost": 0.0
-    },
-    {
       "id": "demo:s2",
       "title": "design-system-migration",
       "date": "2026-12-14",
       "month": "2026-12",
       "tool": "Codex",
       "billing": "subscription",
-      "model": "gpt-5.5",
+      "model": "gpt-6.3-astra",
       "level": "high",
       "calls": 112,
       "maxPrompt": 312000,
@@ -1755,46 +1922,8 @@
       "cacheHit": 16750000,
       "reasoning": 230000,
       "answer": 290000,
-      "cost": 24.1,
+      "cost": 36.94,
       "longExtraCost": 1.95
-    },
-    {
-      "id": "demo:s3",
-      "title": "billing-webhook-worker",
-      "date": "2026-11-28",
-      "month": "2026-11",
-      "tool": "Antigravity",
-      "billing": "subscription",
-      "model": "gemini-4-neon",
-      "level": "high",
-      "calls": 164,
-      "maxPrompt": 415000,
-      "tokens": 24900000,
-      "input": 1420000,
-      "cacheHit": 22950000,
-      "reasoning": 210000,
-      "answer": 320000,
-      "cost": 19.72,
-      "longExtraCost": 0.0
-    },
-    {
-      "id": "demo:s4",
-      "title": "search-index-pipeline",
-      "date": "2026-11-21",
-      "month": "2026-11",
-      "tool": "Claude Code",
-      "billing": "subscription",
-      "model": "claude-sonnet-4-5",
-      "level": "high",
-      "calls": 138,
-      "maxPrompt": 224000,
-      "tokens": 19600000,
-      "input": 760000,
-      "cacheHit": 17400000,
-      "reasoning": 110000,
-      "answer": 330000,
-      "cost": 17.44,
-      "longExtraCost": 1.18
     },
     {
       "id": "demo:s5",
@@ -1803,7 +1932,7 @@
       "month": "2026-12",
       "tool": "Codex",
       "billing": "subscription",
-      "model": "gpt-5.5",
+      "model": "gpt-6.3-astra",
       "level": "medium",
       "calls": 96,
       "maxPrompt": 198000,
@@ -1812,7 +1941,45 @@
       "cacheHit": 12650000,
       "reasoning": 140000,
       "answer": 220000,
-      "cost": 16.25,
+      "cost": 25.78,
+      "longExtraCost": 0.0
+    },
+    {
+      "id": "demo:s3",
+      "title": "billing-webhook-worker",
+      "date": "2026-11-28",
+      "month": "2026-11",
+      "tool": "Antigravity",
+      "billing": "subscription",
+      "model": "gemini-4-carbon",
+      "level": "high",
+      "calls": 164,
+      "maxPrompt": 415000,
+      "tokens": 24900000,
+      "input": 1420000,
+      "cacheHit": 22950000,
+      "reasoning": 210000,
+      "answer": 320000,
+      "cost": 20.87,
+      "longExtraCost": 0.0
+    },
+    {
+      "id": "demo:s1",
+      "title": "checkout-refactor",
+      "date": "2026-12-18",
+      "month": "2026-12",
+      "tool": "Claude Code",
+      "billing": "subscription",
+      "model": "claude-opus-5-6",
+      "level": "high",
+      "calls": 84,
+      "maxPrompt": 248000,
+      "tokens": 14200000,
+      "input": 820000,
+      "cacheHit": 12100000,
+      "reasoning": 140000,
+      "answer": 290000,
+      "cost": 14.3,
       "longExtraCost": 0.0
     },
     {
@@ -1822,7 +1989,7 @@
       "month": "2026-10",
       "tool": "Antigravity",
       "billing": "subscription",
-      "model": "gemini-3.8-flash",
+      "model": "gemini-helium",
       "level": "medium",
       "calls": 412,
       "maxPrompt": 186000,
@@ -1831,8 +1998,27 @@
       "cacheHit": 35900000,
       "reasoning": 180000,
       "answer": 620000,
-      "cost": 11.8,
+      "cost": 12.29,
       "longExtraCost": 0.0
+    },
+    {
+      "id": "demo:s4",
+      "title": "search-index-pipeline",
+      "date": "2026-11-21",
+      "month": "2026-11",
+      "tool": "Claude Code",
+      "billing": "subscription",
+      "model": "claude-sonnet-5-6",
+      "level": "high",
+      "calls": 138,
+      "maxPrompt": 224000,
+      "tokens": 19600000,
+      "input": 760000,
+      "cacheHit": 17400000,
+      "reasoning": 110000,
+      "answer": 330000,
+      "cost": 7.66,
+      "longExtraCost": 1.18
     },
     {
       "id": "demo:s7",
@@ -1841,16 +2027,16 @@
       "month": "2026-12",
       "tool": "Hermes",
       "billing": "api",
-      "model": "gemini-3.8-flash",
+      "model": "gemini-helium",
       "level": "medium",
       "calls": 94,
       "maxPrompt": 118000,
-      "tokens": 6450000,
-      "input": 680000,
-      "cacheHit": 5510000,
-      "reasoning": 45000,
-      "answer": 215000,
-      "cost": 2.18,
+      "tokens": 3225000,
+      "input": 340000,
+      "cacheHit": 2755000,
+      "reasoning": 22500,
+      "answer": 107500,
+      "cost": 1.69,
       "longExtraCost": 0.0
     }
   ],
@@ -2011,7 +2197,7 @@
         "source": "local",
         "date": "2026-12-18",
         "month": "2026-12",
-        "model": "gemini-3.8-flash",
+        "model": "gemini-helium",
         "endReason": "cli_exit",
         "userTurns": 22,
         "apiCalls": 86,
@@ -2137,7 +2323,7 @@
         "source": "telegram",
         "date": "2026-12-15",
         "month": "2026-12",
-        "model": "gemini-3.8-flash",
+        "model": "gemini-helium",
         "endReason": "idle_timeout",
         "userTurns": 11,
         "apiCalls": 94,
@@ -2227,7 +2413,7 @@
         "source": "cron",
         "date": "2026-12-14",
         "month": "2026-12",
-        "model": "gemini-3.8-flash",
+        "model": "gemini-helium",
         "endReason": "completed",
         "userTurns": 1,
         "apiCalls": 5,
@@ -2269,7 +2455,7 @@
         "source": "local",
         "date": "2026-12-10",
         "month": "2026-12",
-        "model": "gemini-3.8-flash",
+        "model": "gemini-helium",
         "endReason": "cli_exit",
         "userTurns": 16,
         "apiCalls": 52,
@@ -2444,104 +2630,82 @@
     ]
   },
   "pricing": {
-    "gpt-5.5": {
-      "input": 5.0,
-      "output": 30.0,
-      "cache_read": 0.5,
+    "gpt-6.3-astra": {
+      "input": 8.0,
+      "output": 40.0,
+      "cache_read": 0.4,
+      "cache_write": 8.0,
+      "long_threshold": 272000
+    },
+    "gpt-6.2-sol": {
+      "input": 2.0,
+      "output": 10.0,
+      "cache_read": 0.1,
+      "cache_write": 2.0,
+      "long_threshold": 272000
+    },
+    "gpt-6-luna": {
+      "input": 0.1,
+      "output": 0.5,
+      "cache_read": 0.01,
+      "cache_write": 0.1,
+      "long_threshold": 0
+    },
+    "claude-opus-5-6": {
+      "input": 4.0,
+      "output": 20.0,
+      "cache_read": 0.2,
       "cache_write": 5.0,
-      "long_threshold": 272000,
-      "long_input": 10.0,
-      "long_output": 45.0,
-      "long_cache_read": 1.0,
-      "long_cache_write": 10.0
+      "long_threshold": 0
     },
-    "gpt-5.4-mini": {
-      "input": 0.75,
-      "output": 4.5,
-      "cache_read": 0.075,
-      "cache_write": 0.75,
-      "long_threshold": 0,
-      "long_input": 0.0,
-      "long_output": 0.0,
-      "long_cache_read": 0.0,
-      "long_cache_write": 0.0
+    "claude-sonnet-5-6": {
+      "input": 2.0,
+      "output": 10.0,
+      "cache_read": 0.1,
+      "cache_write": 2.5,
+      "long_threshold": 200000
     },
-    "claude-sonnet-4-5": {
-      "input": 3.0,
-      "output": 15.0,
-      "cache_read": 0.3,
-      "cache_write": 3.75,
-      "long_threshold": 200000,
-      "long_input": 6.0,
-      "long_output": 22.5,
-      "long_cache_read": 0.6,
-      "long_cache_write": 7.5
+    "claude-haiku-5-5": {
+      "input": 0.1,
+      "output": 0.5,
+      "cache_read": 0.01,
+      "cache_write": 0.125,
+      "long_threshold": 100000
     },
-    "claude-opus-4-6": {
-      "input": 5.0,
-      "output": 25.0,
-      "cache_read": 0.5,
-      "cache_write": 6.25,
-      "long_threshold": 0,
-      "long_input": 0.0,
-      "long_output": 0.0,
-      "long_cache_read": 0.0,
-      "long_cache_write": 0.0
+    "gemini-4-carbon": {
+      "input": 4.0,
+      "output": 20.0,
+      "cache_read": 0.2,
+      "cache_write": 4.0,
+      "long_threshold": 0
     },
     "gemini-4-neon": {
       "input": 3.0,
       "output": 15.0,
       "cache_read": 0.15,
       "cache_write": 3.0,
-      "long_threshold": 0,
-      "long_input": 0.0,
-      "long_output": 0.0,
-      "long_cache_read": 0.0,
-      "long_cache_write": 0.0
+      "long_threshold": 0
     },
-    "gemini-3.8-flash": {
-      "input": 0.75,
-      "output": 3.75,
+    "gemini-helium": {
+      "input": 1.5,
+      "output": 7.5,
       "cache_read": 0.075,
-      "cache_write": 0.75,
-      "long_threshold": 0,
-      "long_input": 0.0,
-      "long_output": 0.0,
-      "long_cache_read": 0.0,
-      "long_cache_write": 0.0
+      "cache_write": 1.5,
+      "long_threshold": 0
     },
     "gemini-3.1-flash-lite": {
       "input": 0.25,
       "output": 1.5,
       "cache_read": 0.025,
       "cache_write": 0.25,
-      "long_threshold": 0,
-      "long_input": 0.0,
-      "long_output": 0.0,
-      "long_cache_read": 0.0,
-      "long_cache_write": 0.0
-    },
-    "gemini-4-hydrogen": {
-      "input": 1.5,
-      "output": 7.5,
-      "cache_read": 0.075,
-      "cache_write": 1.5,
-      "long_threshold": 0,
-      "long_input": 0.0,
-      "long_output": 0.0,
-      "long_cache_read": 0.0,
-      "long_cache_write": 0.0
+      "long_threshold": 0
     },
     "big-pickle": {
       "input": 0.0,
       "output": 0.0,
       "cache_read": 0.0,
       "cache_write": 0.0,
-      "long_threshold": 0,
-      "long_input": 0.0,
-      "long_output": 0.0,
-      "long_cache_read": 0.0,
-      "long_cache_write": 0.0
+      "long_threshold": 0
     }
   }
 }

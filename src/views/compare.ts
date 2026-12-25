@@ -329,13 +329,45 @@ export function renderSimulator(): void {
   );
   sel.innerHTML = opts.map(o => `<option value="${esc(o.v)}" ${o.v === store.state.sim ? 'selected' : ''}>${esc(o.l)}</option>`).join('');
 
+  const pricedCatalog = Object.keys(store.payload.pricing || {}).filter(
+    m => store.payload.pricing[m] && store.payload.pricing[m].output > 0,
+  );
+  const PREFERRED_MIX_TARGETS: { model: string; pct: number }[] = [
+    { model: 'gpt-6-luna', pct: 80 },
+    { model: 'gemini-helium', pct: 70 },
+    { model: 'claude-haiku-5-5', pct: 80 },
+    { model: 'gpt-6.2-sol', pct: 70 },
+    { model: 'gemini-3.1-flash-lite', pct: 80 },
+    { model: 'gemini-3.8-flash', pct: 80 },
+    { model: 'gpt-5-mini', pct: 80 },
+  ];
+  const mixPresets: { model: string; pct: number }[] = [];
+  for (const cand of PREFERRED_MIX_TARGETS) {
+    if (mixPresets.length >= 3) break;
+    if (pricedCatalog.includes(cand.model)) mixPresets.push(cand);
+  }
+  if (mixPresets.length < 3) {
+    const byCheapest = [...pricedCatalog].sort(
+      (a, b) => store.payload.pricing[a].output - store.payload.pricing[b].output,
+    );
+    for (const m of byCheapest) {
+      if (mixPresets.length >= 3) break;
+      if (!mixPresets.some(x => x.model === m)) {
+        mixPresets.push({ model: m, pct: mixPresets.length === 1 ? 70 : 80 });
+      }
+    }
+  }
+
   const presetsBox = document.getElementById('simPresets')!;
   presetsBox.innerHTML =
-    store.state.simMode === 'mix'
-      ? `<span class="kpi-label" style="margin-right:4px">${esc(t('compare.scenarios'))}</span>
-         <button class="ds-pill" data-sim-preset="gemini-3.8-flash|80" type="button">${esc(t('compare.preset2080Flash'))}</button>
-         <button class="ds-pill" data-sim-preset="gemini-4-hydrogen|70" type="button">${esc(t('compare.preset3070Hydrogen'))}</button>
-         <button class="ds-pill" data-sim-preset="gemini-3.1-flash-lite|80" type="button">${esc(t('compare.preset2080FlashLite'))}</button>`
+    store.state.simMode === 'mix' && mixPresets.length
+      ? `<span class="kpi-label" style="margin-right:4px">${esc(t('compare.scenarios'))}</span>` +
+        mixPresets
+          .map(
+            p =>
+              `<button class="ds-pill" data-sim-preset="${esc(p.model)}|${p.pct}" type="button">${esc(t('compare.presetMix', { cur: 100 - p.pct, sec: p.pct, model: p.model }))}</button>`,
+          )
+          .join('')
       : '';
 
   const head = document.getElementById('simHead')!;
@@ -352,7 +384,9 @@ export function renderSimulator(): void {
 
   head.innerHTML = `<span class="meta-row"><span>${tok(src.tokens.total)} tokens</span><span>${tok(src.tokens.input)} in</span><span>${tok(src.tokens.cacheHit)} cache</span><span>${tok(src.tokens.reasoning + src.tokens.answer)} out</span></span><span>${esc(t('compare.actualCost'))} <b>${usd(src.cost.total, 2)}</b></span>`;
 
-  const pricedModels = store.allModels.filter(m => store.payload.pricing[m] && store.payload.pricing[m].output > 0);
+  const pricedModels = Array.from(new Set([...store.allModels, ...pricedCatalog])).filter(
+    m => store.payload.pricing[m] && store.payload.pricing[m].output > 0,
+  );
   if (store.state.simMode === 'all') {
     allBox.hidden = false;
     mixBox.hidden = true;
@@ -381,7 +415,9 @@ export function renderSimulator(): void {
   } else {
     allBox.hidden = true;
     mixBox.hidden = false;
-    if (!pricedModels.includes(store.state.mixSec)) store.state.mixSec = pricedModels[0];
+    if (!pricedModels.includes(store.state.mixSec)) {
+      store.state.mixSec = mixPresets[0]?.model || pricedModels[0];
+    }
     const secSel = document.getElementById('mixSecSel') as HTMLSelectElement;
     secSel.innerHTML = pricedModels
       .map(m => `<option value="${esc(m)}" ${m === store.state.mixSec ? 'selected' : ''}>${esc(m)} (in ${nf(2).format(store.payload.pricing[m].input)} / out ${nf(2).format(store.payload.pricing[m].output)})</option>`)
