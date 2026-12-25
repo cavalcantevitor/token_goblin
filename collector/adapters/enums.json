@@ -1,0 +1,19 @@
+{
+  "1016": ["gemini-3.1-pro", "default"],
+  "1020": ["gemini-3.5-flash", "medium"],
+  "1026": ["claude-opus-4-6", "thinking"],
+  "1035": ["claude-sonnet-4-6", "default"],
+  "1298": ["gemini-3.7-flash", "high"],
+  "1318": ["gemini-3.8-flash", "high"],
+  "1319": ["gemini-3.8-flash", "medium"],
+  "1401": ["claude-opus-5-5", "medium"],
+  "1402": ["claude-opus-5-5", "high"],
+  "1417": ["gemini-4-argon", "high"],
+  "1419": ["gemini-4-argon", "low"],
+  "1437": ["gemini-4-carbon", "medium"],
+  "1526": ["gemini-4-hydrogen", "default"],
+  "1530": ["gemini-4-hydrogen", "high"],
+  "1531": ["gemini-4-hydrogen", "xhigh"],
+  "1532": ["gemini-4-neon", "high"],
+  "1533": ["gemini-4-neon", "medium"]
+}
