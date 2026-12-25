@@ -1,0 +1,30 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+dist-single/
+build/
+*.egg-info/
+collector/_web/
+collector/_web_single/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Personal local usage data & exported reports (NEVER commit real user logs)
+public/data/usage.v2.json
+*.local.html
+token_goblin*.html
+
+# Keep synthetic demo dataset tracked
+!public/data/demo.v2.json
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
