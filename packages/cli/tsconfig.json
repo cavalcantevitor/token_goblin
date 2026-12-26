@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "lib": ["ES2022"],
+    "paths": {
+      "@token-goblin/core": ["../core/src/index.ts"],
+      "@token-goblin/core/types": ["../core/src/types/payload.ts"],
+      "@token-goblin/core/format": ["../core/src/format.ts"],
+      "@token-goblin/core/metrics": ["../core/src/metrics.ts"],
+      "@token-goblin/core/analytics": ["../core/src/analytics.ts"],
+      "@token-goblin/core/hermes-metrics": ["../core/src/hermes-metrics.ts"],
+      "@token-goblin/core/i18n": ["../core/src/i18n/index.ts"],
+      "@token-goblin/core/pricing": ["../core/src/pricing.ts"],
+      "@token-goblin/core/importers": ["../core/src/importers/index.ts"],
+      "@token-goblin/core/exporters": ["../core/src/exporters/index.ts"]
+    }
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
+}

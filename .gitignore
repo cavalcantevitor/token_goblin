@@ -16,6 +16,10 @@ venv/
 
 # Personal local usage data & exported reports (NEVER commit real user logs)
 public/data/usage.v2.json
+usage.v2.json
+token_goblin_usage.csv
+token_goblin_sessions.csv
+token_goblin_models.csv
 *.local.html
 token_goblin*.html
 

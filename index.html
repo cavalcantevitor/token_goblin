@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Token Goblin v0.2.0</title>
+  <title>Token Goblin v0.3.0</title>
 </head>
 <body>
   <div id="svgSpriteHost" style="display:none" aria-hidden="true"></div>
@@ -36,10 +36,10 @@
         </nav>
 
         <div class="ds-topbar-controls">
-          <button class="ds-btn ds-btn--ghost ds-btn--sm ds-btn--icon topbar-icon-btn" id="loadJsonBtn" type="button" hidden aria-label="Load JSON" data-i18n-aria-label="topbar.loadJson" title="Load a usage.v2.json file locally in your browser" data-i18n-title="topbar.loadJsonTitle">
+          <button class="ds-btn ds-btn--ghost ds-btn--sm ds-btn--icon topbar-icon-btn" id="loadJsonBtn" type="button" hidden aria-label="Import data" data-i18n-aria-label="topbar.loadJson" title="Load usage JSON, CSV, or JSONL locally in your browser (never uploaded)" data-i18n-title="topbar.loadJsonTitle">
             <svg class="ds-icon" aria-hidden="true"><use href="#ic-upload"/></svg>
           </button>
-          <input id="loadJsonInput" type="file" accept=".json,application/json" hidden />
+          <input id="loadJsonInput" type="file" accept=".json,.csv,.jsonl,application/json,text/csv" hidden />
           <button class="ds-btn ds-btn--ghost ds-btn--sm ds-btn--icon topbar-icon-btn" id="refreshBtn" type="button" hidden aria-label="Refresh" data-i18n-aria-label="topbar.refresh" title="Refresh local data (key R)" data-i18n-title="topbar.refreshTitle">
             <svg class="ds-icon" aria-hidden="true"><use href="#ic-refresh"/></svg>
           </button>
@@ -62,6 +62,14 @@
                   <button class="ds-seg-btn" data-val="pt-BR" type="button" aria-pressed="false">PT-BR</button>
                 </div>
               </div>
+              <button class="settings-action" id="settingsLinkFileBtn" type="button" hidden>
+                <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-upload"/></svg>
+                <span data-i18n="topbar.linkFile">Link local file</span>
+              </button>
+              <button class="settings-action" id="settingsClearLocalBtn" type="button" hidden>
+                <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-x"/></svg>
+                <span data-i18n="topbar.clearLocalData">Clear saved browser data</span>
+              </button>
               <button class="settings-action" id="settingsShortcutsBtn" type="button">
                 <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-keyboard"/></svg>
                 <span data-i18n="modal.shortcutsTitle">Keyboard shortcuts</span>
@@ -137,9 +145,11 @@
                 <div class="ds-menu ds-menu--compact" id="periodMenu" role="dialog" aria-label="Filter period" data-i18n-aria-label="sidebar.filterPeriodAria">
                   <div class="pop-pills" id="periodPills">
                     <button class="ds-pill" type="button" data-period-preset="all" aria-pressed="true" data-i18n="common.all">All</button>
-                    <button class="ds-pill" type="button" data-period-preset="ytd" aria-pressed="false" data-i18n="sidebar.periodYtd">YTD</button>
+                    <button class="ds-pill" type="button" data-period-preset="today" aria-pressed="false" data-i18n="sidebar.periodToday">Today</button>
+                    <button class="ds-pill" type="button" data-period-preset="7d" aria-pressed="false" data-i18n="sidebar.period7d">7 days</button>
                     <button class="ds-pill" type="button" data-period-preset="30d" aria-pressed="false" data-i18n="sidebar.period30d">30 days</button>
                     <button class="ds-pill" type="button" data-period-preset="90d" aria-pressed="false" data-i18n="sidebar.period90d">90 days</button>
+                    <button class="ds-pill" type="button" data-period-preset="ytd" aria-pressed="false" data-i18n="sidebar.periodYtd">YTD</button>
                   </div>
                   <div class="pop-list" id="periodList"></div>
                 </div>
@@ -234,9 +244,11 @@
                 <div class="ds-menu ds-menu--compact" id="hermesPeriodMenu" role="dialog" aria-label="Filter Hermes period" data-i18n-aria-label="sidebar.hermesPeriodAria">
                   <div class="pop-pills" id="hermesPeriodPills">
                     <button class="ds-pill" type="button" data-hperiod-preset="all" aria-pressed="true" data-i18n="common.all">All</button>
-                    <button class="ds-pill" type="button" data-hperiod-preset="ytd" aria-pressed="false" data-i18n="sidebar.periodYtd">YTD</button>
+                    <button class="ds-pill" type="button" data-hperiod-preset="today" aria-pressed="false" data-i18n="sidebar.periodToday">Today</button>
+                    <button class="ds-pill" type="button" data-hperiod-preset="7d" aria-pressed="false" data-i18n="sidebar.period7d">7 days</button>
                     <button class="ds-pill" type="button" data-hperiod-preset="30d" aria-pressed="false" data-i18n="sidebar.period30d">30 days</button>
                     <button class="ds-pill" type="button" data-hperiod-preset="90d" aria-pressed="false" data-i18n="sidebar.period90d">90 days</button>
+                    <button class="ds-pill" type="button" data-hperiod-preset="ytd" aria-pressed="false" data-i18n="sidebar.periodYtd">YTD</button>
                   </div>
                   <div class="pop-list" id="hermesPeriodList"></div>
                 </div>
@@ -674,7 +686,7 @@
 
     <footer class="ds-footer">
       <div class="footer-left">
-        <span>Token Goblin v0.2.0</span>
+        <span>Token Goblin v0.3.0</span>
         <button class="footer-shortcuts-btn" id="footerShortcutsBtn" type="button" title="View keyboard shortcuts (key ?)" data-i18n-title="footer.shortcutsTitle">
           <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-keyboard"/></svg>
           <span data-i18n="footer.shortcutsBtn">Shortcuts (?)</span>

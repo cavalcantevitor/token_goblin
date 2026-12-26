@@ -1,15 +1,24 @@
 {
   "name": "token-goblin",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "dev": "vite",
-    "typecheck": "tsc --noEmit",
-    "build": "tsc --noEmit && vite build",
+    "typecheck:core": "tsc -p packages/core/tsconfig.json",
+    "typecheck:web": "tsc --noEmit",
+    "typecheck:cli": "tsc -p packages/cli/tsconfig.json",
+    "typecheck": "npm run typecheck:core && npm run typecheck:web && npm run typecheck:cli",
+    "build": "npm run typecheck:core && npm run typecheck:web && vite build",
     "build:single": "SINGLE_FILE=1 vite build --outDir dist-single",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run tests/unit",
+    "test:tui": "bun test packages/cli/src/tui/tui.test.ts",
+    "tui": "bun run packages/cli/src/index.ts",
+    "cli": "bun run packages/cli/src/index.ts"
   },
   "devDependencies": {
     "typescript": "^5.8.0",

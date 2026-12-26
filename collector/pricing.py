@@ -197,16 +197,24 @@ def find_ccusage_bin(home: Path = HOME) -> str | None:
     return shutil.which("ccusage")
 
 
-def ts_to_month_date(ts: Any) -> tuple[str, str]:
+def ts_to_month_date_hour(ts: Any) -> tuple[str, str, int | None]:
     if not ts:
-        return "2026-06", "2026-06-01"
+        return "2026-06", "2026-06-01", None
     if isinstance(ts, (int, float)):
         if ts > 1e12:
             ts = ts / 1000.0
         dt = datetime.fromtimestamp(ts, tz=timezone.utc)
-        return dt.strftime("%Y-%m"), dt.strftime("%Y-%m-%d")
+        return dt.strftime("%Y-%m"), dt.strftime("%Y-%m-%d"), dt.hour
     s = str(ts)
-    m = re.match(r"(\d{4}-\d{2}-\d{2})", s)
+    m = re.match(r"(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}))?", s)
     if m:
-        return m.group(1)[:7], m.group(1)
-    return "2026-06", "2026-06-01"
+        hour = int(m.group(2)) if m.group(2) is not None else None
+        if hour is not None and (hour < 0 or hour > 23):
+            hour = None
+        return m.group(1)[:7], m.group(1), hour
+    return "2026-06", "2026-06-01", None
+
+
+def ts_to_month_date(ts: Any) -> tuple[str, str]:
+    month, date_str, _ = ts_to_month_date_hour(ts)
+    return month, date_str

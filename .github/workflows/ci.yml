@@ -15,19 +15,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "latest"
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install frontend dependencies
-        run: npm ci
+      - name: Install workspace dependencies
+        run: bun install --frozen-lockfile
 
-      - name: Typecheck & frontend unit tests
+      - name: Typecheck all workspaces & run unit + TUI tests
         run: |
           npm run typecheck
           npm test
+          npm run test:tui
 
       - name: Build production & single-file bundles
         run: |
@@ -37,7 +41,9 @@ jobs:
       - name: Run Python collector unit tests
         run: python3 -m unittest discover -s tests/unit -p "test_*.py"
 
-      - name: Verify CLI entrypoint & privacy hygiene
+      - name: Verify CLI entrypoints & privacy hygiene
         run: |
           python3 -m collector.cli --version
+          bun run packages/cli/src/index.ts --version
           test ! -f public/data/usage.v2.json
+          test ! -f dist/data/usage.v2.json

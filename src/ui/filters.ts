@@ -189,7 +189,9 @@ function effectivePeriodMonths(): Set<string> {
     const y = anchorYear();
     return new Set(store.allMonths.filter(m => m.startsWith(y + '-')));
   }
-  if (s.periodPreset === '30d' || s.periodPreset === '90d') return new Set();
+  if (s.periodPreset === 'today' || s.periodPreset === '7d' || s.periodPreset === '30d' || s.periodPreset === '90d') {
+    return new Set();
+  }
   return new Set(s.periodMonths);
 }
 
@@ -294,7 +296,14 @@ function effectiveHermesPeriodMonths(): Set<string> {
     const y = hermesAnchorYear();
     return new Set(store.hermesAllMonths.filter(m => m.startsWith(y + '-')));
   }
-  if (s.hermesPeriodPreset === '30d' || s.hermesPeriodPreset === '90d') return new Set();
+  if (
+    s.hermesPeriodPreset === 'today' ||
+    s.hermesPeriodPreset === '7d' ||
+    s.hermesPeriodPreset === '30d' ||
+    s.hermesPeriodPreset === '90d'
+  ) {
+    return new Set();
+  }
   return new Set(s.hermesPeriodMonths);
 }
 
@@ -392,6 +401,8 @@ function formatPeriodSummaryFor(
   yr: string,
 ): string {
   if (preset === 'all') return t('sidebar.periodAll');
+  if (preset === 'today') return t('sidebar.periodToday');
+  if (preset === '7d') return t('sidebar.periodLast7d');
   if (preset === 'ytd') {
     return yr ? t('sidebar.periodYtdYear', { year: yr }) : t('sidebar.periodYtd');
   }

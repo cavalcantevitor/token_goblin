@@ -13,8 +13,12 @@ from collector.adapters.grok_build import collect_grok_build
 from collector.adapters.hermes import _is_tool_error, collect_hermes
 from collector.adapters.kiro import collect_kiro
 from collector.adapters.muse_code import collect_muse_code
+from collector.adapters.opencode import collect_opencode
 from collector.adapters.pi import collect_pi
-from collector.pricing import call_cost, ctx_bucket, load_pricing, normalize_model_id
+from collector.aggregator import _merge_top_and_recent_sessions, extract_all
+from collector.cache import FileParseCache
+from collector.exporters import anonymize_payload, serialize_records_csv, serialize_sessions_csv, slice_payload
+from collector.pricing import call_cost, ctx_bucket, load_pricing, normalize_model_id, ts_to_month_date_hour
 
 
 class TestCollector(unittest.TestCase):
@@ -339,6 +343,82 @@ class TestCollector(unittest.TestCase):
             acp_sess, acp_st = collect_acp(home, prices, lambda *a: 0.0)
             self.assertEqual(acp_st["calls"], 1)
             self.assertEqual(acp_sess[0]["tool"], "ACP (ZedAgent)")
+
+    def test_incremental_parse_cache_and_hourly_buckets(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            cache_file = home / "cache.json"
+            sample = home / "a.jsonl"
+            sample.write_text("hello", encoding="utf-8")
+
+            c1 = FileParseCache(path=cache_file, enabled=True)
+            self.assertIsNone(c1.get(sample))
+            c1.set(sample, {"ok": 1})
+            c1.save()
+
+            c2 = FileParseCache(path=cache_file, enabled=True)
+            self.assertEqual(c2.get(sample), {"ok": 1})
+
+            # Modifying file invalidates cache entry
+            sample.write_text("hello world!", encoding="utf-8")
+            self.assertIsNone(c2.get(sample))
+
+            m, d, h = ts_to_month_date_hour("2026-04-18T17:45:00Z")
+            self.assertEqual((m, d, h), ("2026-04", "2026-04-18", 17))
+
+    def test_opencode_sessions_and_exporters_and_recent_session_retention(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            oc_dir = home / ".local" / "share" / "opencode"
+            oc_dir.mkdir(parents=True)
+            db = oc_dir / "opencode.db"
+            con = sqlite3.connect(db)
+            con.execute("CREATE TABLE session (id TEXT, title TEXT)")
+            con.execute("CREATE TABLE message (session_id TEXT, time_created INTEGER, data TEXT)")
+            con.execute("INSERT INTO session VALUES ('s-oc-1', 'Refactor TUI')")
+            con.execute(
+                "INSERT INTO message VALUES ('s-oc-1', 1776531600000, ?)",
+                (
+                    json.dumps({
+                        "role": "assistant",
+                        "modelID": "claude-sonnet-4-6",
+                        "tokens": {
+                            "input": 10000,
+                            "output": 2000,
+                            "reasoning": 500,
+                            "cache": {"read": 80000, "write": 5000},
+                        },
+                    }),
+                ),
+            )
+            con.commit()
+            con.close()
+
+            payload = extract_all(home=home, use_cache=False)
+            self.assertEqual(len(payload["sessions"]), 1)
+            self.assertEqual(payload["sessions"][0]["tool"], "OpenCode")
+            self.assertEqual(payload["sessions"][0]["title"], "Refactor TUI")
+            self.assertGreaterEqual(len(payload["hourly"]), 1)
+
+            anon = anonymize_payload(payload)
+            self.assertEqual(anon["sessions"][0]["title"], "OpenCode #01")
+
+            sliced = slice_payload(payload, period="today", tools=["opencode"])
+            self.assertEqual(len(sliced["records"]), 1)
+            csv_rec = serialize_records_csv(sliced)
+            self.assertIn("cache_write_tokens", csv_rec)
+            self.assertIn("OpenCode", csv_rec)
+            csv_sess = serialize_sessions_csv(sliced)
+            self.assertIn("Refactor TUI", csv_sess)
+
+            # Verify recent sessions are never dropped by top-80 cost cutoff
+            many = [
+                {"id": f"old-{i}", "date": "2026-01-01", "cost": 100.0 + i, "tool": "Codex", "title": f"old-{i}"}
+                for i in range(90)
+            ]
+            many.append({"id": "today-cheap", "date": "2026-04-18", "hour": 21, "cost": 0.15, "tool": "Codex", "title": "today"})
+            merged = _merge_top_and_recent_sessions(many, limit_each=80)
+            self.assertIn("today-cheap", {s["id"] for s in merged})
 
 
 if __name__ == "__main__":

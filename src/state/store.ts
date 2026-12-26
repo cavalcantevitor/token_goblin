@@ -73,6 +73,8 @@ class Store {
   hermesAllSources: string[] = [];
   hermesAllTasks: string[] = [];
   apiAvailable = false;
+  linkedFileAvailable = false;
+  hasSavedLocalData = false;
   isDemo = false;
 
   state: AppState = {
@@ -343,7 +345,7 @@ class Store {
       } else if (val === 'last3') {
         this.state.periodPreset = '90d';
         this.state.periodMonths = new Set(this.allMonths);
-      } else if (val === 'ytd' || val === '30d' || val === '90d') {
+      } else if (val === 'today' || val === '7d' || val === 'ytd' || val === '30d' || val === '90d') {
         this.state.periodPreset = val;
         this.state.periodMonths = new Set(this.allMonths);
       } else if (val === 'none') {
@@ -372,7 +374,7 @@ class Store {
       if (!val || val === 'all') {
         this.state.hermesPeriodPreset = 'all';
         this.state.hermesPeriodMonths = new Set(this.hermesAllMonths);
-      } else if (val === 'ytd' || val === '30d' || val === '90d') {
+      } else if (val === 'today' || val === '7d' || val === 'ytd' || val === '30d' || val === '90d') {
         this.state.hermesPeriodPreset = val;
         this.state.hermesPeriodMonths = new Set(this.hermesAllMonths);
       } else if (val === 'none') {

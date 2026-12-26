@@ -1,0 +1,20 @@
+{
+  "name": "@token-goblin/core",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./types": "./src/types/payload.ts",
+    "./format": "./src/format.ts",
+    "./metrics": "./src/metrics.ts",
+    "./analytics": "./src/analytics.ts",
+    "./hermes-metrics": "./src/hermes-metrics.ts",
+    "./i18n": "./src/i18n/index.ts",
+    "./i18n/en": "./src/i18n/locales/en.ts",
+    "./i18n/pt-BR": "./src/i18n/locales/pt-BR.ts",
+    "./pricing": "./src/pricing.ts",
+    "./importers": "./src/importers/index.ts",
+    "./exporters": "./src/exporters/index.ts"
+  }
+}

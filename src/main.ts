@@ -7,8 +7,17 @@ import '../styles/charts.css';
 import '../styles/modal.css';
 import '../styles/motion.css';
 
+import { IMPORT_FORMAT_LABELS, importUsageText } from '@token-goblin/core/importers';
 import { exportRowsToCSV } from './core/export';
+import {
+  clearLinkedFile,
+  getLinkedFileHandle,
+  isFileLinkSupported,
+  pickAndLinkLocalFile,
+  refreshLinkedLocalFile,
+} from './core/file-link';
 import { fmtMonth } from './core/format';
+import { clearSavedPayload, loadSavedPayload, saveLocalPayload } from './core/web-storage';
 import { LEVEL_FILTER_KEYS, computeReasoningGroups, levelMatch, periodMatch } from './core/metrics';
 import { getLocale, initLocale, setLocale, t, toggleLocale, type Locale } from './i18n';
 import { TAB_ORDER, store } from './state/store';
@@ -172,7 +181,16 @@ async function loadInitialPayload(): Promise<TokenGoblinPayload> {
       return (await res.json()) as TokenGoblinPayload;
     }
   } catch {
-    // fallback to static JSON
+    // fallback to browser-saved or static JSON
+  }
+  const linkedHandle = await getLinkedFileHandle();
+  if (linkedHandle) {
+    store.linkedFileAvailable = true;
+  }
+  const saved = await loadSavedPayload();
+  if (saved) {
+    store.hasSavedLocalData = true;
+    return saved.payload;
   }
   try {
     const res = await fetch('./data/usage.v2.json', { cache: 'no-store' });
@@ -186,22 +204,41 @@ async function loadInitialPayload(): Promise<TokenGoblinPayload> {
   return (await demo.json()) as TokenGoblinPayload;
 }
 
+async function fetchDemoPayload(): Promise<TokenGoblinPayload> {
+  const demo = await fetch('./data/demo.v2.json', { cache: 'no-store' });
+  if (!demo.ok) throw new Error(t('error.loadDemoFailed'));
+  return (await demo.json()) as TokenGoblinPayload;
+}
+
 async function refreshLiveData(): Promise<void> {
-  if (!store.apiAvailable) return;
+  if (!store.apiAvailable && !store.linkedFileAvailable) return;
   const btn = document.getElementById('refreshBtn') as HTMLButtonElement | null;
   if (btn) {
     btn.classList.add('is-spinning');
     btn.disabled = true;
   }
   try {
-    const res = await fetch('/api/refresh', { method: 'POST' });
-    if (!res.ok) throw new Error('Refresh failed');
-    const next = (await res.json()) as TokenGoblinPayload;
-    store.setPayload(next, true);
-    populateFilterOptions();
-    updateFooterTimestamp();
-    renderCurrentTab();
-    showToast(t('toast.dataUpdated'));
+    if (store.apiAvailable) {
+      const res = await fetch('/api/refresh', { method: 'POST' });
+      if (!res.ok) throw new Error('Refresh failed');
+      const next = (await res.json()) as TokenGoblinPayload;
+      store.setPayload(next, true);
+      populateFilterOptions();
+      updateFooterTimestamp();
+      renderCurrentTab();
+      showToast(t('toast.dataUpdated'));
+    } else if (store.linkedFileAvailable) {
+      const linked = await refreshLinkedLocalFile();
+      if (!linked) throw new Error('No linked file');
+      await saveLocalPayload(linked.result.payload, linked.filename, linked.result.format);
+      store.hasSavedLocalData = true;
+      store.isDemo = false;
+      store.setPayload(linked.result.payload, true);
+      populateFilterOptions();
+      updateFooterTimestamp();
+      renderCurrentTab();
+      showToast(t('toast.linkedFileRefreshed', { count: linked.result.recordCount }));
+    }
   } catch {
     showToast(t('toast.refreshUnavailable'));
   } finally {
@@ -250,15 +287,29 @@ async function bootstrap(): Promise<void> {
     else renderCurrentTab();
   };
 
-  const importLocalJsonFile = async (file: File) => {
+  const syncZeroServerControls = () => {
+    const refreshEl = document.getElementById('refreshBtn');
+    if (refreshEl) refreshEl.hidden = !(store.apiAvailable || store.linkedFileAvailable);
+    const linkBtn = document.getElementById('settingsLinkFileBtn');
+    if (linkBtn) linkBtn.hidden = store.apiAvailable || !isFileLinkSupported();
+    const clearBtn = document.getElementById('settingsClearLocalBtn');
+    if (clearBtn) clearBtn.hidden = store.apiAvailable || !store.hasSavedLocalData;
+  };
+
+  const importLocalUsageFile = async (file: File) => {
     try {
       const text = await file.text();
-      const parsed = JSON.parse(text) as TokenGoblinPayload;
-      if (!parsed || !Array.isArray(parsed.records) || typeof parsed.pricing !== 'object') {
-        throw new Error('Invalid format');
-      }
-      applyLoadedPayload(parsed, false);
-      showToast(t('toast.jsonLoaded', { count: parsed.records.length }));
+      const result = importUsageText(text, file.name);
+      await saveLocalPayload(result.payload, file.name, result.format);
+      store.hasSavedLocalData = true;
+      applyLoadedPayload(result.payload, false);
+      syncZeroServerControls();
+      showToast(
+        t('toast.fileImported', {
+          format: IMPORT_FORMAT_LABELS[result.format],
+          count: result.recordCount,
+        }),
+      );
     } catch {
       showToast(t('toast.jsonInvalid'));
     }
@@ -269,9 +320,9 @@ async function bootstrap(): Promise<void> {
 
   const refreshBtn = document.getElementById('refreshBtn');
   if (refreshBtn) {
-    refreshBtn.hidden = !store.apiAvailable;
     refreshBtn.addEventListener('click', refreshLiveData);
   }
+  syncZeroServerControls();
 
   const loadJsonBtn = document.getElementById('loadJsonBtn');
   const loadJsonInput = document.getElementById('loadJsonInput') as HTMLInputElement | null;
@@ -280,10 +331,46 @@ async function bootstrap(): Promise<void> {
     loadJsonBtn.addEventListener('click', () => loadJsonInput.click());
     loadJsonInput.addEventListener('change', () => {
       const file = loadJsonInput.files?.[0];
-      if (file) void importLocalJsonFile(file);
+      if (file) void importLocalUsageFile(file);
       loadJsonInput.value = '';
     });
   }
+
+  document.getElementById('settingsLinkFileBtn')?.addEventListener('click', async () => {
+    closeAllPopovers();
+    if (!isFileLinkSupported()) {
+      showToast(t('toast.linkedFileUnsupported'));
+      return;
+    }
+    try {
+      const linked = await pickAndLinkLocalFile();
+      if (!linked) return;
+      await saveLocalPayload(linked.result.payload, linked.filename, linked.result.format);
+      store.linkedFileAvailable = true;
+      store.hasSavedLocalData = true;
+      applyLoadedPayload(linked.result.payload, false);
+      syncZeroServerControls();
+      showToast(t('toast.linkedFileSaved'));
+    } catch {
+      showToast(t('toast.jsonInvalid'));
+    }
+  });
+
+  document.getElementById('settingsClearLocalBtn')?.addEventListener('click', async () => {
+    closeAllPopovers();
+    await clearSavedPayload();
+    await clearLinkedFile();
+    store.hasSavedLocalData = false;
+    store.linkedFileAvailable = false;
+    try {
+      const demo = await fetchDemoPayload();
+      applyLoadedPayload(demo, true);
+      syncZeroServerControls();
+      showToast(t('toast.localDataCleared'));
+    } catch {
+      showToast(t('error.loadDemoFailed'));
+    }
+  });
 
   if (!store.apiAvailable) {
     window.addEventListener('dragover', e => {
@@ -291,9 +378,9 @@ async function bootstrap(): Promise<void> {
     });
     window.addEventListener('drop', e => {
       const file = e.dataTransfer?.files?.[0];
-      if (file && file.name.toLowerCase().endsWith('.json')) {
+      if (file && /\.(json|csv|jsonl)$/i.test(file.name)) {
         e.preventDefault();
-        void importLocalJsonFile(file);
+        void importLocalUsageFile(file);
       }
     });
   }
@@ -339,7 +426,7 @@ async function bootstrap(): Promise<void> {
 
   initFilters(renderCurrentTab);
   initSwipeNavigation((tab, dir) => setTab(tab, dir, true));
-  initPullToRefresh(() => store.apiAvailable, refreshLiveData);
+  initPullToRefresh(() => store.apiAvailable || store.linkedFileAvailable, refreshLiveData);
 
   // Segmented controls with sliding pill indicator
   bindSegmented<MonthMetricKey>('monthMetricCtl', store.state.monthMetric, v => {
@@ -639,7 +726,7 @@ async function bootstrap(): Promise<void> {
     } else if (e.key === '/' && store.state.tab !== 'hermes') {
       e.preventDefault();
       toggleMenu(true);
-    } else if ((e.key === 'r' || e.key === 'R') && store.apiAvailable) {
+    } else if ((e.key === 'r' || e.key === 'R') && (store.apiAvailable || store.linkedFileAvailable)) {
       refreshLiveData();
     }
   });

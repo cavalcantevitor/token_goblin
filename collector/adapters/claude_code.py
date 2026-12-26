@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import json
-import os
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Callable
 
-from collector.pricing import ZERO_PRICING, call_cost, normalize_model_id, ts_to_month_date
+from collector.cache import FileParseCache
+from collector.pricing import ZERO_PRICING, call_cost, normalize_model_id, ts_to_month_date_hour
 
 
 def _discover_claude_files(home: Path) -> list[Path]:
@@ -36,10 +36,66 @@ def _clean_project_label(path: Path) -> str:
     return parts[-1] if parts else path.stem[:20]
 
 
+def _parse_claude_file(fp: Path) -> list[dict[str, Any]]:
+    # Deduplicate streaming usage chunks by requestId/message.id, keeping the final highest-token record
+    deduped: dict[str, dict[str, Any]] = {}
+    seq = 0
+    with fp.open(encoding="utf-8", errors="ignore") as fh:
+        for line in fh:
+            try:
+                obj = json.loads(line)
+            except Exception:
+                continue
+            if obj.get("type") != "assistant":
+                continue
+            msg = obj.get("message")
+            if not isinstance(msg, dict):
+                continue
+            usage = msg.get("usage")
+            if not isinstance(usage, dict):
+                continue
+            inp = int(usage.get("input_tokens") or 0)
+            cr = int(usage.get("cache_read_input_tokens") or 0)
+            cw = int(usage.get("cache_creation_input_tokens") or 0)
+            out = int(usage.get("output_tokens") or 0)
+            if inp + cr + cw + out <= 0:
+                continue
+
+            raw_model = str(msg.get("model") or obj.get("model") or "unknown")
+            if raw_model == "<synthetic>":
+                continue
+            model = normalize_model_id(raw_model)
+            req_key = str(obj.get("requestId") or msg.get("id") or f"seq:{seq}")
+            seq += 1
+
+            content = msg.get("content")
+            has_thinking = isinstance(content, list) and any(
+                isinstance(b, dict) and b.get("type") == "thinking" for b in content
+            )
+            level = "high" if has_thinking else "default"
+
+            prev = deduped.get(req_key)
+            if not prev or (inp + cr + cw + out) >= (prev["in"] + prev["cr"] + prev["cw"] + prev["out"]):
+                month, date_str, hour = ts_to_month_date_hour(obj.get("timestamp"))
+                deduped[req_key] = {
+                    "model": model,
+                    "level": level,
+                    "month": month,
+                    "date": date_str,
+                    "hour": hour,
+                    "in": inp,
+                    "cr": cr,
+                    "cw": cw,
+                    "out": out,
+                }
+    return list(deduped.values())
+
+
 def collect_claude_code(
     home: Path,
     prices: dict[str, dict[str, Any]],
     add_call: Callable[..., float],
+    cache: FileParseCache | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     sessions_list: list[dict[str, Any]] = []
     last_date: str | None = None
@@ -47,59 +103,15 @@ def collect_claude_code(
 
     for fp in _discover_claude_files(home):
         sid = "claude:" + fp.stem
-        title = _clean_project_label(fp)
+        project = _clean_project_label(fp)
 
-        # Deduplicate streaming usage chunks by requestId/message.id, keeping the final highest-token record
-        deduped: dict[str, dict[str, Any]] = {}
-        seq = 0
-        with fp.open(encoding="utf-8", errors="ignore") as fh:
-            for line in fh:
-                try:
-                    obj = json.loads(line)
-                except Exception:
-                    continue
-                if obj.get("type") != "assistant":
-                    continue
-                msg = obj.get("message")
-                if not isinstance(msg, dict):
-                    continue
-                usage = msg.get("usage")
-                if not isinstance(usage, dict):
-                    continue
-                inp = int(usage.get("input_tokens") or 0)
-                cr = int(usage.get("cache_read_input_tokens") or 0)
-                cw = int(usage.get("cache_creation_input_tokens") or 0)
-                out = int(usage.get("output_tokens") or 0)
-                if inp + cr + cw + out <= 0:
-                    continue
+        records = cache.get(fp) if cache else None
+        if records is None:
+            records = _parse_claude_file(fp)
+            if cache:
+                cache.set(fp, records)
 
-                raw_model = str(msg.get("model") or obj.get("model") or "unknown")
-                if raw_model == "<synthetic>":
-                    continue
-                model = normalize_model_id(raw_model)
-                req_key = str(obj.get("requestId") or msg.get("id") or f"seq:{seq}")
-                seq += 1
-
-                # Detect thinking block presence as reasoning marker if available
-                content = msg.get("content")
-                has_thinking = isinstance(content, list) and any(
-                    isinstance(b, dict) and b.get("type") == "thinking" for b in content
-                )
-                level = "high" if has_thinking else "default"
-
-                prev = deduped.get(req_key)
-                if not prev or (inp + cr + cw + out) >= (prev["in"] + prev["cr"] + prev["cw"] + prev["out"]):
-                    deduped[req_key] = {
-                        "model": model,
-                        "level": level,
-                        "ts": obj.get("timestamp"),
-                        "in": inp,
-                        "cr": cr,
-                        "cw": cw,
-                        "out": out,
-                    }
-
-        if not deduped:
+        if not records:
             continue
 
         sess_acc: dict[tuple[str, str], dict[str, Any]] = defaultdict(
@@ -107,12 +119,16 @@ def collect_claude_code(
         )
         sess_date = ""
         sess_month = ""
+        sess_hour: int | None = None
 
-        for rec in deduped.values():
-            month, date_str = ts_to_month_date(rec["ts"])
+        for rec in records:
+            month = rec["month"]
+            date_str = rec["date"]
+            hour = rec.get("hour")
             if not sess_date or date_str > sess_date:
                 sess_date = date_str
                 sess_month = month
+                sess_hour = hour
             if not last_date or date_str > last_date:
                 last_date = date_str
 
@@ -129,6 +145,7 @@ def collect_claude_code(
                 0,
                 rec["out"],
                 date_str,
+                hour,
             )
             total_calls += 1
             sa = sess_acc[(rec["model"], rec["level"])]
@@ -154,9 +171,11 @@ def collect_claude_code(
         )
         sessions_list.append({
             "id": sid,
-            "title": title,
+            "title": project,
+            "project": project,
             "date": sess_date or "2026-06-01",
             "month": sess_month or "2026-06",
+            "hour": sess_hour,
             "tool": "Claude Code",
             "billing": "subscription",
             "model": dom[0][0],
@@ -166,6 +185,7 @@ def collect_claude_code(
             "tokens": tot_in + tot_cr + tot_cw + tot_an,
             "input": tot_in,
             "cacheHit": tot_cr,
+            "cacheWrite": tot_cw,
             "reasoning": 0,
             "answer": tot_an,
             "cost": round(cost_base, 6),

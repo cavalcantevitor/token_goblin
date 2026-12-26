@@ -26,11 +26,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "latest"
 
       - name: Install & build static demo bundle
         run: |
-          npm ci
+          bun install --frozen-lockfile
           npm run build
           rm -f dist/data/usage.v2.json
           cp public/data/demo.v2.json dist/data/demo.v2.json

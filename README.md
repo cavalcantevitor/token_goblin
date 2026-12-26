@@ -1,148 +1,95 @@
-# Token Goblin
+<h1 align="center">Token Goblin</h1>
 
-> **100% local AI token & cost analytics dashboard.**  
-> Audit where your LLM budget actually goes — across **Input**, **Cache Hit**, **Cache Write**, **Reasoning**, and **Answer** tokens — without ever sending your logs to a server.
+<p align="center">100% local token and cost analytics for AI coding agents — in your terminal or browser.</p>
 
-[![CI](https://img.shields.io/github/actions/workflow/status/cavalcantevitor/token_goblin/ci.yml?branch=main&label=CI)](https://github.com/cavalcantevitor/token_goblin/actions/workflows/ci.yml)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-FE5196.svg)](https://cavalcantevitor.github.io/token_goblin/)
-[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196.svg)](https://www.conventionalcommits.org/en/v1.0.0/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+<p align="center">
+  <a href="https://cavalcantevitor.github.io/token_goblin/"><strong>Live Demo</strong></a> ·
+  <a href="#install">Install</a> ·
+  <a href="./docs/tui.md">TUI</a> ·
+  <a href="./docs/providers.md">Providers</a> ·
+  <a href="./docs/README.md">Docs</a> ·
+  <a href="https://github.com/cavalcantevitor/token_goblin/releases">Releases</a>
+</p>
 
-![Token Goblin Overview — Dark Mode](./docs/screenshots/overview-dark.png)
+<p align="center">
+  <a href="https://cavalcantevitor.github.io/token_goblin/">
+    <img src="./docs/screenshots/overview-dark.png" width="100%" alt="Token Goblin overview dashboard showing 5-way token and cost breakdown across models in dark mode" />
+  </a>
+</p>
 
-<details>
-<summary>Light Mode & Hermes Audit Preview</summary>
+Token Goblin reads the local logs your coding agents already write to disk and gives you one fast, private analytics suite across an **interactive terminal TUI** and a **static web dashboard**. Audit where your LLM budget actually goes — across **Input**, **Cache hit**, **Cache write**, **Reasoning**, and **Answer** tokens — without ever uploading your data.
 
-![Token Goblin Overview — Light Mode](./docs/screenshots/overview-light.png)
-![Token Goblin Hermes Audit — 24h Axis](./docs/screenshots/hermes-dark.png)
+It collects locally from Claude Code, Codex, Antigravity, Hermes, OpenCode, Pi, GitHub Copilot, Kiro, Grok Build, Muse Code, fx, and any [ACP](./docs/providers.md) agent — and imports 10 JSON, CSV, and JSONL formats (`ccusage`, `Tokscale`, Anthropic, OpenAI, OpenRouter, Cursor, Claude Code, and Codex) directly in the browser or CLI.
 
-</details>
+## What you get
 
----
+- **100% local and private.** Zero telemetry, zero accounts, zero cloud uploads, and a zero-dependency Python 3.10+ collector with incremental parse caching.
+- **Terminal TUI and CLI.** Run `npm run tui` for a 6-tab OpenTUI dashboard (`Overview` with a 20-week activity heatmap, `Models`, `Daily` with 24h hourly breakdown, `Tools`, `Sessions`, and `Hermes`), or run `summary` and `export` commands right from your shell.
+- **Static web app — no server required.** Open the web dashboard directly on GitHub Pages, drop any supported JSON, CSV, or JSONL file, keep it persisted locally in `IndexedDB`, or link a local file via the File System Access API for one-key (`R`) live refresh.
+- **5-way cost and token breakdown.** Modern coding agents spend 75–85% of their bill reading context. Separate `Input`, `Cache hit`, `Cache write`, `Reasoning`, and `Answer` across models, reasoning tiers, and `> 200k` long-context surcharges.
+- **Compare and simulate.** Plot models on a Price × Volume log scatter, measure the real cost jump across reasoning tiers (`low` to `xhigh`), compare subscription ROI against direct API spend, and reprice workloads across any two variants.
+- **Deep Hermes agent audit.** Reconcile chat vs. background/cron spend from `~/.hermes/state.db`, spot loop amplification (`API calls ÷ user turns`), scrub a 24-hour usage axis, and inspect tool payload inflation.
+- **Offline pricing and portable reports.** Ships with a bundled offline pricing catalog, overlays local `models.dev` caches or `--pricing` overrides, and exports anonymized JSON, CSV, or standalone single-file HTML reports.
+- **Fast, bilingual, and open.** Instant Dark/Light themes, runtime `EN` / `PT-BR` switching, full keyboard shortcuts (`?`), mobile touch gestures, and MIT licensed.
 
-## Why Token Goblin?
+## Install
 
-Modern AI coding agents and autonomous assistants spend **75–85% of their bill reading context**, not generating answers. Flat monthly totals hide what actually drives cost: prompt caching efficiency, reasoning-level escalation (`medium` vs `high` vs `xhigh`), long-context surcharges (`> 200k` tokens), and autonomous tool-calling loops.
+### Try in the browser (no install)
 
-Token Goblin reads the local logs your tools already store on disk and builds an interactive dashboard on `localhost` (or exports a portable single-file HTML report) with **zero telemetry, zero accounts, and zero Python runtime dependencies**.
+Open the [Live Demo](https://cavalcantevitor.github.io/token_goblin/) running on a 100% synthetic dataset. Click **Import data** or drag and drop any supported file (`usage.v2.json`, `ccusage`, `Tokscale`, Anthropic/OpenAI/OpenRouter/Cursor CSV, or Claude Code/Codex JSONL) — everything stays 100% local in your browser.
 
-### Key Features
+### Terminal TUI & CLI
 
-- **5-Way Cost & Token Breakdown:** Compare `Input`, `Cache hit`, `Cache write`, `Reasoning`, and `Answer` across models and reasoning levels.
-- **Month-over-Month Evolution & Automatic Deltas:** Isolate any month to see automatic `MoM` deltas across spend, tokens, effective `$/1M`, output share, and cache hit rate.
-- **Price × Volume Scatter & 1×1 Comparator:** Spot high-volume + high-price variants, measure the real cost jump between reasoning tiers, and simulate model routing mixes (e.g., *20% frontier + 80% flash*).
-- **Context Window & Subscription ROI:** Track calls crossing `200k` context thresholds, cache efficiency per variant, and subscription equivalent value vs. direct API spend.
-- **Hermes Agent Audit:** Deep audit for autonomous agents (`~/.hermes/state.db`) — loop amplification (`API calls ÷ user turns`), chat vs. background/cron spend, 24-hour chronological usage axis with interactive scrubbing, tool payload inflation, and turn-by-turn context snowball X-Ray.
-- **Multi-Language UI (`EN / PT`):** Instant runtime switching between English and Brazilian Portuguese (including currency, number, and month formatting) via the topbar toggle, `L` shortcut, or `?lang=en` / `?lang=pt`.
-- **Desktop Shortcuts & Mobile Gestures:** Press `?` for the keyboard guide (`1–4` tabs, `[`/`]` step months, `/` model search, `G` variants/models, `0` reset with Undo, `←`/`→` modal navigation, `T` theme, `L` language). On mobile, swipe between tabs and modal items, drag bottom sheets to dismiss, and scrub charts by touch.
-- **Browser-Local JSON Import:** In static / GitHub Pages demo mode, click **Load JSON** or drag-and-drop any `usage.v2.json` directly onto the window (processed 100% client-side).
-
----
-
-## Supported Tools
-
-| Tool | Local Source | Billing Mode | Notes |
-| --- | --- | --- | --- |
-| **Claude Code** | `~/.claude/projects/**/*.jsonl` | Subscription equiv. | Deduplicates streaming chunks; tracks `cacheWrite` |
-| **Codex** | `~/.codex/sessions/**/*.jsonl` | Subscription equiv. | Extracts reasoning effort (`low`/`medium`/`high`/`xhigh`) |
-| **Antigravity** | Local conversation metadata | Subscription equiv. | Maps model enums via `collector/adapters/enums.json` |
-| **Hermes** | `~/.hermes/state.db` | Direct API | Full loop amplification, background tasks, 24h axis & tool payloads |
-| **OpenCode** | Local OpenCode DB / logs | Free / API | Gracefully skipped if not installed |
-
-Missing tools are silently ignored, and the **Hermes** tab hides automatically if no Hermes database is present.
-
----
-
-## Quick Start
-
-### 1. Run locally from source
-
-Requires **Node.js 20+** (to build the frontend once) and **Python 3.10+** (standard library only).
+Requires **Bun** (for the OpenTUI terminal app) and **Python 3.10+** (standard library only, for local log collection).
 
 ```bash
 git clone https://github.com/cavalcantevitor/token_goblin.git
 cd token_goblin
+bun install
 
-npm install
-npm run build
+# Launch the interactive terminal TUI
+npm run tui
 
-# Collect local logs, start localhost server (http://127.0.0.1:4173), and open browser
-python3 -m collector.cli
+# Or print a quick terminal summary / export data
+bun run packages/cli/src/index.ts summary --30d
+bun run packages/cli/src/index.ts export --format json --out ./usage.v2.json
 ```
 
-### 2. Install as a local CLI (`token-goblin`)
+### Python collector & optional local web server
+
+Requires **Python 3.10+** (and **Node.js 20+** once if building the web bundle locally).
 
 ```bash
+# Export local logs without starting a server (json, csv, sessions-csv, or html)
+python3 -m collector.cli export --format json --out ./usage.v2.json
+python3 -m collector.cli export --format csv --period 30d --anonymize
+
+# Or install the Python CLI and run the optional local web server (http://127.0.0.1:4173)
 pip install -e .
-token-goblin
+npm install && npm run build
+token-goblin serve
 ```
 
-### Common CLI Flags
+See [CLI, export, and pricing](./docs/cli-and-pricing.md) for all flags, incremental caching, standalone HTML exports, and custom `--pricing` overrides.
 
-```bash
-# Start local server without auto-opening a browser tab
-token-goblin --no-open
+## Documentation
 
-# Collect usage.v2.json only (no HTTP server)
-token-goblin --json-only --out ./usage.v2.json
+- [Terminal TUI](./docs/tui.md)
+- [Web dashboard and importers](./docs/dashboard.md)
+- [Supported providers](./docs/providers.md)
+- [CLI, export, and pricing](./docs/cli-and-pricing.md)
+- [Architecture and development](./docs/architecture.md)
 
-# Mask session titles and project folder names before sharing
-token-goblin --anonymize --export ./report.html
-
-# Override or add model prices with a custom JSON file
-token-goblin --pricing ./my-pricing.json
-```
-
-> **Offline Pricing:** Token Goblin ships with a bundled `collector/pricing_fallback.json` catalog so cost estimates work out of the box even offline. If a local `models.dev` cache exists (`~/.hermes/models_dev_cache.json` or `ccusage` cache), it overlays automatically, and `--pricing` takes highest priority.
-
----
-
-## Development & Tests
-
-```bash
-# Typecheck + unit tests (TypeScript & Python)
-npm run typecheck
-npm test
-python3 -m unittest discover -s tests/unit -p "test_*.py"
-
-# Dev server with HMR (proxies /api to localhost:4173)
-npm run dev
-
-# Production bundle (dist/) and standalone single-file bundle (dist-single/)
-npm run build
-npm run build:single
-```
-
----
-
-## Architecture
-
-```text
-token-goblin/
-├── collector/                  # Zero-dependency Python 3.10+ local collector & HTTP server
-│   ├── adapters/               # Per-tool parsers (claude_code, codex, antigravity, hermes, opencode)
-│   ├── pricing_fallback.json   # Bundled offline model pricing catalog
-│   ├── aggregator.py           # Schema v2 payload builder
-│   ├── server.py               # Local server (/api/usage, POST /api/refresh)
-│   └── cli.py                  # `token-goblin` CLI entrypoint
-├── src/                        # Modular TypeScript frontend (Vite)
-│   ├── core/                   # Pure metrics, repricing, formatting, CSV export
-│   ├── i18n/                   # Typed multi-language runtime & locale dictionaries (EN, PT-BR)
-│   ├── state/                  # Store, URL hash routing, Dark/Light theme
-│   ├── ui/                     # Filters, active chips, modals, gestures, motion
-│   └── views/                  # Overview, Compare, Sessions & Data, Hermes
-├── styles/                     # Design system tokens, layout, charts, modals, motion
-├── public/data/demo.v2.json    # 100% synthetic demo dataset for GitHub Pages
-└── tests/unit/                 # Vitest (TS) + unittest (Python) suites
-```
-
----
+[All docs](./docs/README.md) has the full index.
 
 ## Contributing
 
-Contributions — especially new tool adapters (Cursor, Windsurf, Aider, Cline, Gemini CLI) and pricing updates — are welcome!  
-Please see [CONTRIBUTING.md](./CONTRIBUTING.md). All commits follow [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).
+Contributions — especially new tool adapters (Cursor, Windsurf, Aider, Cline, Gemini CLI), importers, and pricing updates — are welcome.
+
+- Read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a pull request.
+- Follow [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) for commit messages.
+- Set up local dev, TUI, and test suites with [Architecture and development](./docs/architecture.md).
 
 ## License
 
-[MIT](./LICENSE)
+The source code in this repository is licensed under the [MIT License](./LICENSE).
