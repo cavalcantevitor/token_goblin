@@ -137,4 +137,13 @@ describe('core/importers', () => {
       .reduce((sum, record) => sum + record.tokens.reasoning, 0);
     expect(claudeReasoning).toBe(0);
   });
+
+  it('counts invalid JSONL lines in the import warnings', () => {
+    const jsonl = [
+      '{"type":"assistant","requestId":"req_1","timestamp":"2026-04-18T14:20:03Z","message":{"model":"claude-sonnet-4-5-20250929","usage":{"input_tokens":10,"output_tokens":4}}}',
+      'not-json',
+    ].join('\n');
+    const res = importUsageText(jsonl, 'session-1.jsonl');
+    expect(res.warnings).toContain('invalid-jsonl:1');
+  });
 });

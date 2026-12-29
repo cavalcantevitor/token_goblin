@@ -8,6 +8,7 @@ from typing import Any, Callable
 
 from collector.adapters._common import discover_files, emit_session, env_path, extract_usage_tokens, normalize_level
 from collector.pricing import normalize_model_id
+from collector.adapters._common import count_invalid_jsonl_file, jsonl_warnings
 
 
 def collect_muse_code(
@@ -28,8 +29,10 @@ def collect_muse_code(
     sessions_list: list[dict[str, Any]] = []
     last_date: str | None = None
     total_calls = 0
+    invalid_jsonl = 0
 
     for fp in discover_files(roots, ("session.jsonl", "*.jsonl")):
+        invalid_jsonl += count_invalid_jsonl_file(fp)
         sid_raw = fp.parent.name if fp.name == "session.jsonl" else fp.stem
         sid = "muse:" + sid_raw
         title = sid_raw[:24]
@@ -95,5 +98,5 @@ def collect_muse_code(
         "lastActivityAt": last_date,
         "sessions": len(sessions_list),
         "calls": total_calls,
-        "warnings": [],
+        "warnings": jsonl_warnings(invalid_jsonl),
     }

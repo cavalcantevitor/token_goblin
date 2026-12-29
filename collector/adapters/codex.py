@@ -12,6 +12,7 @@ from typing import Any, Callable
 
 from collector.cache import FileParseCache
 from collector.pricing import ts_to_month_date_hour
+from collector.adapters._common import jsonl_warnings
 
 
 def _parse_codex_file(fp: Path, default_date: str) -> dict[str, Any]:
@@ -21,12 +22,16 @@ def _parse_codex_file(fp: Path, default_date: str) -> dict[str, Any]:
     sess_cwd = ""
     events: list[dict[str, Any]] = []
     negative_delta = False
+    invalid_lines = 0
 
     with fp.open(encoding="utf-8", errors="ignore") as fh:
         for line in fh:
+            if not line.strip():
+                continue
             try:
                 obj = json.loads(line)
             except Exception:
+                invalid_lines += 1
                 continue
             t = obj.get("type")
             p = obj.get("payload") or {}
@@ -83,7 +88,7 @@ def _parse_codex_file(fp: Path, default_date: str) -> dict[str, Any]:
                     "re": dr,
                     "an": ans,
                 })
-    return {"cwd": sess_cwd, "events": events, "negativeDelta": negative_delta}
+    return {"cwd": sess_cwd, "events": events, "negativeDelta": negative_delta, "invalidLines": invalid_lines}
 
 
 def collect_codex(
@@ -96,6 +101,7 @@ def collect_codex(
     last_date: str | None = None
     total_calls = 0
     warnings: list[str] = []
+    invalid_jsonl = 0
 
     for f in sorted(glob.glob(str(home / ".codex/sessions/*/*/*/*.jsonl"))):
         fp = Path(f)
@@ -113,6 +119,7 @@ def collect_codex(
 
         sess_cwd = parsed.get("cwd") or ""
         events = parsed.get("events") or []
+        invalid_jsonl += int(parsed.get("invalidLines") or 0)
         if parsed.get("negativeDelta") and "codex-negative-delta" not in warnings:
             warnings.append("codex-negative-delta")
         if not events:
@@ -186,6 +193,6 @@ def collect_codex(
         "lastActivityAt": last_date,
         "sessions": len(sessions_list),
         "calls": total_calls,
-        "warnings": warnings,
+        "warnings": jsonl_warnings(invalid_jsonl, warnings),
     }
     return sessions_list, status

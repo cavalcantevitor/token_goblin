@@ -8,6 +8,7 @@ from typing import Any, Callable
 
 from collector.adapters._common import discover_files, emit_session, env_path, extract_usage_tokens, normalize_level
 from collector.pricing import normalize_model_id
+from collector.adapters._common import count_invalid_jsonl_file, jsonl_warnings
 
 
 def collect_copilot(
@@ -24,8 +25,10 @@ def collect_copilot(
     sessions_list: list[dict[str, Any]] = []
     last_date: str | None = None
     total_calls = 0
+    invalid_jsonl = 0
 
     for fp in discover_files(roots, ("events.jsonl", "*.jsonl")):
+        invalid_jsonl += count_invalid_jsonl_file(fp)
         sid_raw = fp.parent.name if fp.name == "events.jsonl" else fp.stem
         sid = "copilot:" + sid_raw
         title = sid_raw[:24]
@@ -120,5 +123,5 @@ def collect_copilot(
         "lastActivityAt": last_date,
         "sessions": len(sessions_list),
         "calls": total_calls,
-        "warnings": [],
+        "warnings": jsonl_warnings(invalid_jsonl),
     }
