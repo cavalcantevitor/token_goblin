@@ -22,11 +22,13 @@ Common types:
 ## Local Development Setup
 
 ```bash
-npm install
+bun install --frozen-lockfile
 npm run typecheck
 npm test
 python3 -m unittest discover -s tests/unit -p "test_*.py"
 ```
+
+Use Bun to install. The repo is a Bun workspace, and `workspace:*` dependencies are not resolved by `npm install`.
 
 Run the Vite dev server alongside the local collector:
 
