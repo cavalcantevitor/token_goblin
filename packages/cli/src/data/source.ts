@@ -24,6 +24,54 @@ export function loadFromFile(filePath: string): TokenGoblinPayload {
   return importUsageText(raw, path.basename(abs)).payload;
 }
 
+function checkoutCollector(): string | null {
+  const cli = path.join(REPO_ROOT, 'collector', 'cli.py');
+  return existsSync(cli) ? cli : null;
+}
+
+function findOnPath(name: string): string | null {
+  const pathValue = process.env.PATH || '';
+  for (const dir of pathValue.split(path.delimiter)) {
+    if (!dir) continue;
+    const candidate = path.join(dir, name);
+    if (existsSync(candidate)) return candidate;
+  }
+  return null;
+}
+
+function pythonCanImportCollector(): boolean {
+  try {
+    execFileSync('python3', ['-c', 'import collector'], { stdio: ['ignore', 'pipe', 'pipe'] });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function resolveCollectorCommand(): { command: string; argsPrefix: string[]; cwd?: string } {
+  if (checkoutCollector()) {
+    return { command: 'python3', argsPrefix: ['-m', 'collector.cli'], cwd: REPO_ROOT };
+  }
+  const collectorBin = findOnPath('token-goblin-collector');
+  if (collectorBin) {
+    return { command: collectorBin, argsPrefix: [] };
+  }
+  if (pythonCanImportCollector()) {
+    return { command: 'python3', argsPrefix: ['-m', 'collector.cli'] };
+  }
+  throw new Error(
+    'Python collector not found. Install the collector so `token-goblin-collector` is on PATH, or run from a checkout that contains collector/cli.py. The `token-goblin` command on PATH is not used for collection.',
+  );
+}
+
+export function resolveDemoPath(): string {
+  const checkoutDemo = path.join(REPO_ROOT, 'public', 'data', 'demo.v2.json');
+  if (existsSync(checkoutDemo)) return checkoutDemo;
+  const besidePackage = path.join(__dirname, 'demo.v2.json');
+  if (existsSync(besidePackage)) return besidePackage;
+  throw new Error('Demo dataset not found. Pass --input with a usage file, or run from a checkout that contains public/data/demo.v2.json.');
+}
+
 export function collectViaLocalBridge(options: {
   outPath?: string;
   pricingPath?: string;
@@ -31,12 +79,13 @@ export function collectViaLocalBridge(options: {
 } = {}): TokenGoblinPayload {
   const outPath = options.outPath || DEFAULT_CACHE_JSON;
   mkdirSync(path.dirname(outPath), { recursive: true });
-  const args = ['-m', 'collector.cli', 'export', '--format', 'json', '--out', outPath];
+  const resolved = resolveCollectorCommand();
+  const args = [...resolved.argsPrefix, 'export', '--format', 'json', '--out', outPath];
   if (options.pricingPath) args.push('--pricing', path.resolve(options.pricingPath));
   if (options.noCache) args.push('--no-cache');
 
-  execFileSync('python3', args, {
-    cwd: REPO_ROOT,
+  execFileSync(resolved.command, args, {
+    cwd: resolved.cwd,
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   return loadFromFile(outPath);
@@ -48,7 +97,7 @@ export function loadPayload(options: LoadPayloadOptions = {}): { payload: TokenG
   }
 
   if (options.demo) {
-    const demoPath = path.join(REPO_ROOT, 'public', 'data', 'demo.v2.json');
+    const demoPath = resolveDemoPath();
     return { payload: loadFromFile(demoPath), source: demoPath };
   }
 
