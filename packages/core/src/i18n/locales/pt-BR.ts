@@ -479,6 +479,7 @@ export const ptBR: Messages = {
   'toast.periodSelected': 'Período: {month}',
   'toast.dataUpdated': 'Dados atualizados',
   'toast.refreshUnavailable': 'Servidor local indisponível para atualização',
+  'toast.refreshForbidden': 'A atualização foi recusada pelo servidor local',
   'toast.jsonLoaded': 'Dados carregados ({count} registros)',
   'toast.fileImported': 'Importado {format} ({count} registros)',
   'toast.importWarnings': 'Importado com {count} avisos',

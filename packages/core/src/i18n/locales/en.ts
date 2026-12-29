@@ -477,6 +477,7 @@ export const en = {
   'toast.periodSelected': 'Period: {month}',
   'toast.dataUpdated': 'Data refreshed',
   'toast.refreshUnavailable': 'Local server unavailable for refresh',
+  'toast.refreshForbidden': 'Refresh was refused by the local server',
   'toast.jsonLoaded': 'Data loaded ({count} records)',
   'toast.fileImported': 'Imported {format} ({count} records)',
   'toast.importWarnings': 'Imported with {count} warnings',
