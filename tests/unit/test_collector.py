@@ -498,6 +498,34 @@ class TestCollector(unittest.TestCase):
                 httpd.server_close()
                 thread.join(timeout=5)
 
+    def test_invalid_jsonl_and_adapter_failure_are_reported(self) -> None:
+        from collector.adapters._common import count_invalid_jsonl_file
+
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            folder = home / ".codex" / "sessions" / "2026" / "04" / "18"
+            folder.mkdir(parents=True)
+            (folder / "rollout.jsonl").write_text(
+                '{"type":"turn_context","payload":{"model":"gpt-5.4"}}\n'
+                "not-json\n"
+                '{"type":"event_msg","timestamp":"2026-04-18T12:00:01Z","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":10,"cached_input_tokens":0,"output_tokens":4,"reasoning_output_tokens":1}}}}\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(count_invalid_jsonl_file(folder / "rollout.jsonl"), 1)
+            cache_path = home / "parse_cache.json"
+            with patch("collector.aggregator.collect_claude_code", side_effect=RuntimeError("boom")):
+                payload = extract_all(home=home, use_cache=True, cache_path=cache_path)
+            codex = next(s for s in payload["sourcesStatus"] if s["tool"] == "Codex")
+            self.assertIn("invalid-jsonl:1", codex["warnings"])
+            claude = next(s for s in payload["sourcesStatus"] if s["tool"] == "Claude Code")
+            self.assertIn("collector-failed:Claude Code", claude["warnings"])
+
+            # Second run hits FileParseCache without re-parsing the JSONL file and preserves invalid-jsonl count
+            with patch("collector.adapters.codex._parse_codex_file", side_effect=AssertionError("should use cache")):
+                cached_payload = extract_all(home=home, use_cache=True, cache_path=cache_path)
+            cached_codex = next(s for s in cached_payload["sourcesStatus"] if s["tool"] == "Codex")
+            self.assertIn("invalid-jsonl:1", cached_codex["warnings"])
+
 
 if __name__ == "__main__":
     unittest.main()

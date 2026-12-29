@@ -116,36 +116,80 @@ def extract_all(
     sources_status: list[dict[str, Any]] = []
     unpriced_by_tool: dict[str, set[str]] = defaultdict(set)
 
-    codex_sess, codex_st = collect_codex(home, prices, add_call, cache=parse_cache)
+    def failed_status(tool: str, billing: str) -> dict[str, Any]:
+        return {
+            "tool": tool,
+            "billing": billing,
+            "lastActivityAt": None,
+            "sessions": 0,
+            "calls": 0,
+            "warnings": [f"collector-failed:{tool}"],
+        }
+
+    def run_pair(tool: str, billing: str, fn: Any, *args: Any, **kwargs: Any) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+        try:
+            return fn(*args, **kwargs)
+        except Exception:
+            return [], failed_status(tool, billing)
+
+    codex_sess, codex_st = run_pair("Codex", "subscription", collect_codex, home, prices, add_call, cache=parse_cache)
     sessions_list.extend(codex_sess)
     sources_status.append(codex_st)
 
-    ag_sess, ag_st = collect_antigravity(home, prices, add_call)
+    ag_sess, ag_st = run_pair("Antigravity", "subscription", collect_antigravity, home, prices, add_call)
     sessions_list.extend(ag_sess)
     sources_status.append(ag_st)
 
-    hermes_sess, hermes_audit, hermes_st = collect_hermes(home, prices, add_call)
+    try:
+        hermes_sess, hermes_audit, hermes_st = collect_hermes(home, prices, add_call)
+    except Exception:
+        hermes_sess, hermes_st = [], failed_status("Hermes", "api")
+        hermes_audit = {
+            "totals": {
+                "chatCost": 0.0,
+                "backgroundCost": 0.0,
+                "totalCost": 0.0,
+                "sessions": 0,
+                "userTurns": 0,
+                "apiCalls": 0,
+                "toolCalls": 0,
+                "compactions": 0,
+            },
+            "tasks": [],
+            "systemPrompt": {
+                "versions": 0,
+                "avgChars": 0,
+                "minChars": 0,
+                "maxChars": 0,
+                "estAvgTokens": 0,
+                "estMaxTokens": 0,
+            },
+            "sources": [],
+            "sessions": [],
+            "tools": [],
+            "hourly": [],
+        }
     sessions_list.extend(hermes_sess)
     sources_status.append(hermes_st)
 
-    oc_sess, oc_st = collect_opencode(home, prices, add_call)
+    oc_sess, oc_st = run_pair("OpenCode", "free", collect_opencode, home, prices, add_call)
     sessions_list.extend(oc_sess)
     sources_status.append(oc_st)
 
-    cc_sess, cc_st = collect_claude_code(home, prices, add_call, cache=parse_cache)
+    cc_sess, cc_st = run_pair("Claude Code", "subscription", collect_claude_code, home, prices, add_call, cache=parse_cache)
     sessions_list.extend(cc_sess)
     sources_status.append(cc_st)
 
-    for collector_fn in (
-        collect_pi,
-        collect_copilot,
-        collect_kiro,
-        collect_grok_build,
-        collect_muse_code,
-        collect_fx,
-        collect_acp,
+    for tool, billing, collector_fn in (
+        ("Pi", "api", collect_pi),
+        ("GitHub Copilot", "subscription", collect_copilot),
+        ("Kiro", "subscription", collect_kiro),
+        ("Grok Build", "api", collect_grok_build),
+        ("Muse Code", "api", collect_muse_code),
+        ("fx", "api", collect_fx),
+        ("ACP", "api", collect_acp),
     ):
-        extra_sess, extra_st = collector_fn(home, prices, add_call)
+        extra_sess, extra_st = run_pair(tool, billing, collector_fn, home, prices, add_call)
         sessions_list.extend(extra_sess)
         if extra_st["sessions"] > 0 or extra_st["calls"] > 0 or extra_st["warnings"]:
             sources_status.append(extra_st)

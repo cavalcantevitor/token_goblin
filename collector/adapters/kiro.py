@@ -12,6 +12,7 @@ from typing import Any, Callable
 
 from collector.adapters._common import discover_files, emit_session, extract_usage_tokens, normalize_level
 from collector.pricing import normalize_model_id
+from collector.adapters._common import count_invalid_jsonl_file, jsonl_warnings
 
 
 def _kiro_db_candidates(home: Path) -> list[Path]:
@@ -82,6 +83,7 @@ def collect_kiro(
     sessions_list: list[dict[str, Any]] = []
     last_date: str | None = None
     total_calls = 0
+    invalid_jsonl = 0
 
     for db_path in _kiro_db_candidates(home):
         tmp = tempfile.NamedTemporaryFile(suffix=".sqlite3", delete=False)
@@ -137,6 +139,7 @@ def collect_kiro(
 
     # Also scan optional JSONL sessions under ~/.kiro/sessions/
     for fp in discover_files([home / ".kiro" / "sessions"], ("*.jsonl",)):
+        invalid_jsonl += count_invalid_jsonl_file(fp)
         calls_data: list[dict[str, Any]] = []
         with fp.open(encoding="utf-8", errors="ignore") as fh:
             for line in fh:
@@ -183,5 +186,5 @@ def collect_kiro(
         "lastActivityAt": last_date,
         "sessions": len(sessions_list),
         "calls": total_calls,
-        "warnings": [],
+        "warnings": jsonl_warnings(invalid_jsonl),
     }

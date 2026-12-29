@@ -2,12 +2,36 @@
 
 from __future__ import annotations
 
+import json
 import os
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Callable
 
 from collector.pricing import ZERO_PRICING, call_cost, ts_to_month_date
+
+
+def count_invalid_jsonl_file(fp: Path) -> int:
+    invalid = 0
+    try:
+        with fp.open(encoding="utf-8", errors="ignore") as fh:
+            for line in fh:
+                if not line.strip():
+                    continue
+                try:
+                    json.loads(line)
+                except Exception:
+                    invalid += 1
+    except Exception:
+        return invalid
+    return invalid
+
+
+def jsonl_warnings(invalid: int, existing: list[str] | None = None) -> list[str]:
+    warnings = list(existing or [])
+    if invalid:
+        warnings.append(f"invalid-jsonl:{invalid}")
+    return warnings
 
 
 def discover_files(roots: list[Path], patterns: tuple[str, ...] = ("*.jsonl",)) -> list[Path]:

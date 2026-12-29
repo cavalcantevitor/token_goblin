@@ -9,6 +9,7 @@ from typing import Any, Callable
 
 from collector.cache import FileParseCache
 from collector.pricing import ZERO_PRICING, call_cost, normalize_model_id, ts_to_month_date_hour
+from collector.adapters._common import jsonl_warnings
 
 
 def _discover_claude_files(home: Path) -> list[Path]:
@@ -36,15 +37,19 @@ def _clean_project_label(path: Path) -> str:
     return parts[-1] if parts else path.stem[:20]
 
 
-def _parse_claude_file(fp: Path) -> list[dict[str, Any]]:
+def _parse_claude_file(fp: Path) -> dict[str, Any]:
     # Deduplicate streaming usage chunks by requestId/message.id, keeping the final highest-token record
     deduped: dict[str, dict[str, Any]] = {}
     seq = 0
+    invalid_lines = 0
     with fp.open(encoding="utf-8", errors="ignore") as fh:
         for line in fh:
+            if not line.strip():
+                continue
             try:
                 obj = json.loads(line)
             except Exception:
+                invalid_lines += 1
                 continue
             if obj.get("type") != "assistant":
                 continue
@@ -88,7 +93,7 @@ def _parse_claude_file(fp: Path) -> list[dict[str, Any]]:
                     "cw": cw,
                     "out": out,
                 }
-    return list(deduped.values())
+    return {"records": list(deduped.values()), "invalidLines": invalid_lines}
 
 
 def collect_claude_code(
@@ -100,16 +105,24 @@ def collect_claude_code(
     sessions_list: list[dict[str, Any]] = []
     last_date: str | None = None
     total_calls = 0
+    invalid_jsonl = 0
 
     for fp in _discover_claude_files(home):
         sid = "claude:" + fp.stem
         project = _clean_project_label(fp)
 
-        records = cache.get(fp) if cache else None
-        if records is None:
-            records = _parse_claude_file(fp)
+        cached = cache.get(fp) if cache else None
+        if cached is None:
+            parsed = _parse_claude_file(fp)
             if cache:
-                cache.set(fp, records)
+                cache.set(fp, parsed)
+        elif isinstance(cached, list):
+            parsed = {"records": cached, "invalidLines": 0}
+        else:
+            parsed = cached
+
+        invalid_jsonl += int(parsed.get("invalidLines") or 0)
+        records = parsed.get("records") or []
 
         if not records:
             continue
@@ -198,6 +211,6 @@ def collect_claude_code(
         "lastActivityAt": last_date,
         "sessions": len(sessions_list),
         "calls": total_calls,
-        "warnings": [],
+        "warnings": jsonl_warnings(invalid_jsonl),
     }
     return sessions_list, status

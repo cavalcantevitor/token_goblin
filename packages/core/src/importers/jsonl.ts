@@ -18,7 +18,22 @@ import {
 } from '../pricing';
 
 export function tryParseJsonlSession(text: string, filename = 'session.jsonl'): ImportResult | null {
-  const lines = text.split(/\r?\n/).filter(l => l.trim().startsWith('{'));
+  const rawLines = text.split(/\r?\n/);
+  let invalidJsonl = 0;
+  for (const line of rawLines) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    if (!trimmed.startsWith('{')) {
+      invalidJsonl += 1;
+      continue;
+    }
+    try {
+      JSON.parse(trimmed);
+    } catch {
+      invalidJsonl += 1;
+    }
+  }
+  const lines = rawLines.filter(l => l.trim().startsWith('{'));
   if (!lines.length) return null;
 
   const catalog = getBundledPricing();
@@ -271,6 +286,7 @@ export function tryParseJsonlSession(text: string, filename = 'session.jsonl'): 
   const records = [...recordMap.values()];
   const warnings = records.some(r => r.date === INVALID_TIMESTAMP_DATE) ? ['invalid-timestamp'] : [];
   if (codexNegativeDelta) warnings.push('codex-negative-delta');
+  if (invalidJsonl) warnings.push(`invalid-jsonl:${invalidJsonl}`);
   const payload: TokenGoblinPayload = {
     schemaVersion: 2,
     generatedAt: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC',

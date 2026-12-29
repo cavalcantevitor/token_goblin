@@ -11,6 +11,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Callable
 
+from collector.adapters._common import jsonl_warnings
 from collector.pricing import ZERO_PRICING, call_cost, ts_to_month_date_hour
 
 
@@ -33,6 +34,7 @@ def collect_opencode(
     tmp_o = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
     tmp_o.close()
     last_date: str | None = None
+    invalid_jsonl = 0
     total_calls = 0
     sessions_list: list[dict[str, Any]] = []
     sess_titles: dict[str, str] = {}
@@ -74,6 +76,7 @@ def collect_opencode(
             try:
                 d = json.loads(raw_data)
             except Exception:
+                invalid_jsonl += 1
                 continue
             if d.get("role") != "assistant":
                 continue
@@ -169,6 +172,6 @@ def collect_opencode(
         "lastActivityAt": last_date,
         "sessions": len(sessions_list),
         "calls": total_calls,
-        "warnings": [],
+        "warnings": jsonl_warnings(invalid_jsonl),
     }
     return sessions_list, status

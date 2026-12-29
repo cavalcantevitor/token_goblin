@@ -8,6 +8,7 @@ from typing import Any, Callable
 
 from collector.adapters._common import discover_files, emit_session, env_path, extract_usage_tokens, normalize_level
 from collector.pricing import normalize_model_id
+from collector.adapters._common import count_invalid_jsonl_file, jsonl_warnings
 
 
 def collect_acp(
@@ -31,8 +32,10 @@ def collect_acp(
     sessions_list: list[dict[str, Any]] = []
     last_date: str | None = None
     total_calls = 0
+    invalid_jsonl = 0
 
     for fp in discover_files(roots, ("*.jsonl",)):
+        invalid_jsonl += count_invalid_jsonl_file(fp)
         sid = "acp:" + fp.stem
         title = fp.stem[:24]
         agent_name: str | None = None
@@ -115,5 +118,5 @@ def collect_acp(
         "lastActivityAt": last_date,
         "sessions": len(sessions_list),
         "calls": total_calls,
-        "warnings": [],
+        "warnings": jsonl_warnings(invalid_jsonl),
     }

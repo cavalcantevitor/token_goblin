@@ -340,6 +340,15 @@ function labelWarning(warning: string): string {
   if (warning.startsWith('unpriced-model:')) {
     return t('sessions.unpricedModel', { model: warning.slice('unpriced-model:'.length) });
   }
+  if (warning.startsWith('invalid-jsonl:')) {
+    return t('sessions.warnInvalidJsonl', { count: warning.slice('invalid-jsonl:'.length) });
+  }
+  if (warning.startsWith('collector-failed:')) {
+    return t('sessions.warnAdapterFailed', { tool: warning.slice('collector-failed:'.length) });
+  }
+  if (warning === 'codex-negative-delta') {
+    return t('sessions.codexNegativeDelta');
+  }
   return warning;
 }
 
