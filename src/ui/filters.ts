@@ -154,15 +154,16 @@ export function setBottomSheet(open: boolean): void {
   const sb = document.getElementById('filterSidebar');
   const bd = document.getElementById('sidebarBackdrop');
   if (!sb || !bd) return;
+  const wasOpen = sb.classList.contains('is-sheet-open');
   sb.classList.toggle('is-sheet-open', open);
   bd.classList.toggle('is-open', open);
   bd.setAttribute('aria-hidden', String(!open));
   document.getElementById('mobileFilterBtn')?.setAttribute('aria-expanded', String(open));
   if (!open) closeAllPopovers();
   syncFabVisibility();
-  if (open) {
+  if (open && !wasOpen) {
     document.getElementById('sheetCloseMob')?.focus({ preventScroll: true });
-  } else {
+  } else if (!open && wasOpen && isPhoneLayout()) {
     document.getElementById('mobileFilterBtn')?.focus({ preventScroll: true });
   }
 }
