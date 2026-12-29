@@ -20,6 +20,7 @@ def _parse_codex_file(fp: Path, default_date: str) -> dict[str, Any]:
     prev_total: dict[str, int] | None = None
     sess_cwd = ""
     events: list[dict[str, Any]] = []
+    negative_delta = False
 
     with fp.open(encoding="utf-8", errors="ignore") as fh:
         for line in fh:
@@ -59,6 +60,9 @@ def _parse_codex_file(fp: Path, default_date: str) -> dict[str, Any]:
                 prev_total = dict(tot)
                 if di < 0 or do < 0:
                     lu = info.get("last_token_usage") or {}
+                    if not lu:
+                        negative_delta = True
+                        continue
                     di = lu.get("input_tokens", 0)
                     dc = lu.get("cached_input_tokens", 0)
                     do = lu.get("output_tokens", 0)
@@ -79,7 +83,7 @@ def _parse_codex_file(fp: Path, default_date: str) -> dict[str, Any]:
                     "re": dr,
                     "an": ans,
                 })
-    return {"cwd": sess_cwd, "events": events}
+    return {"cwd": sess_cwd, "events": events, "negativeDelta": negative_delta}
 
 
 def collect_codex(
@@ -91,6 +95,7 @@ def collect_codex(
     sessions_list: list[dict[str, Any]] = []
     last_date: str | None = None
     total_calls = 0
+    warnings: list[str] = []
 
     for f in sorted(glob.glob(str(home / ".codex/sessions/*/*/*/*.jsonl"))):
         fp = Path(f)
@@ -108,6 +113,8 @@ def collect_codex(
 
         sess_cwd = parsed.get("cwd") or ""
         events = parsed.get("events") or []
+        if parsed.get("negativeDelta") and "codex-negative-delta" not in warnings:
+            warnings.append("codex-negative-delta")
         if not events:
             continue
 
@@ -179,6 +186,6 @@ def collect_codex(
         "lastActivityAt": last_date,
         "sessions": len(sessions_list),
         "calls": total_calls,
-        "warnings": [],
+        "warnings": warnings,
     }
     return sessions_list, status

@@ -108,6 +108,28 @@ class TestSharedFixtures(unittest.TestCase):
         self.assertEqual(len(records), expected["calls"])
         self.assertEqual(_sum_tokens(records), expected["tokens"])
 
+    def test_codex_negative_delta_without_last_usage_is_skipped(self) -> None:
+        expected = _load("codex/negative-delta-missing.expected.json")
+        src = (FIXTURES / "codex" / "negative-delta-missing.jsonl").read_text(encoding="utf-8")
+        records: list[dict] = []
+
+        def add_call(month, model, level, tool, billing, sid, inp, cr, cw, reas, ans, date_str=None, hour=None):
+            records.append({
+                "tokens": {"input": inp, "cacheHit": cr, "cacheWrite": cw, "reasoning": reas, "answer": ans},
+            })
+            return 0.0
+
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            folder = home / ".codex" / "sessions" / "2026" / "04" / "18"
+            folder.mkdir(parents=True)
+            (folder / "rollout.jsonl").write_text(src, encoding="utf-8")
+            _sessions, status = collect_codex(home, {}, add_call)
+
+        self.assertEqual(len(records), expected["calls"])
+        self.assertEqual(_sum_tokens(records), expected["tokens"])
+        self.assertIn(expected["warning"], status["warnings"])
+
     def test_long_context_call_cost_matches_expected(self) -> None:
         catalog = _load("pricing/catalog.min.json")
         spec = _load("pricing/long-context.calls.json")

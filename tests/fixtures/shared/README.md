@@ -26,4 +26,4 @@ TypeScript: `tests/unit/shared-fixtures.test.ts`, executed by `npm test`. It rea
 
 Expected files use `fixtureVersion: 1`. Token counts are integers. Costs, when present, use 6 decimal places. Timestamps are absolute. Warning entries are stable codes, not translated sentences.
 
-The Codex negative-delta fixture is asserted in Python in this change. The TypeScript importer still drops a negative delta, so the Vitest case stays `it.todo` until that importer matches `last_token_usage`.
+Both runners assert `codex/negative-delta` against `last_token_usage`. `codex/negative-delta-missing` expects the reset event to be skipped and the warning `codex-negative-delta`.

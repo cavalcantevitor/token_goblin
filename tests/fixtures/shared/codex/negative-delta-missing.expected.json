@@ -1,0 +1,13 @@
+{
+  "fixtureVersion": 1,
+  "kind": "codex-jsonl",
+  "calls": 1,
+  "warning": "codex-negative-delta",
+  "tokens": {
+    "input": 800,
+    "cacheHit": 200,
+    "cacheWrite": 0,
+    "reasoning": 20,
+    "answer": 80
+  }
+}
