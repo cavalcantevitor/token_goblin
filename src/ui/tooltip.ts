@@ -124,9 +124,9 @@ export function initTooltips(): void {
   document.addEventListener('click', e => {
     if (!isMobileLayout()) return;
     const target = e.target as HTMLElement | null;
-    const tipEl = target?.closest<HTMLElement>('.anatomy .s[data-tip], .ctx-row .s[data-tip], .t-bar .s[data-tip]');
+    const tipEl = target?.closest<HTMLElement>('.anatomy .s[data-tip], .ctx-row[data-tip]');
     if (tipEl) {
-      e.stopPropagation();
+      e.stopImmediatePropagation();
       showTipForEl(tipEl);
     }
   });
