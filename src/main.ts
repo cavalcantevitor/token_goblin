@@ -663,7 +663,7 @@ async function bootstrap(): Promise<void> {
     if (isAnyPopoverOpen() && !isInsideActivePopover(target)) {
       closeAllPopovers();
     }
-    if (!target.closest('#touchTipSheet')) hideTip();
+    if (!target.closest('[data-tip], .info-tip, #touchTipSheet')) hideTip();
   });
 
   // Keyboard shortcuts
