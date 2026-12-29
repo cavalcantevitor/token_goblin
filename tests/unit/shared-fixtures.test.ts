@@ -109,16 +109,37 @@ describe('shared fixtures', () => {
     expect(result.extra).toBeCloseTo(expected.extraCost, 6);
   });
 
-  it('matches valid shared timestamp cases', () => {
+  it('marks a Claude JSONL import with an invalid timestamp', () => {
+    const line = JSON.stringify({
+      type: 'assistant',
+      requestId: 'req_bad_ts',
+      timestamp: 'not-a-date',
+      message: { model: 'claude-sonnet-4-5', usage: { input_tokens: 10, output_tokens: 4 } },
+    });
+    const parsed = tryParseJsonlSession(line, 'bad-ts.jsonl');
+    expect(parsed?.payload.records[0].date).toBe('1970-01-01');
+    expect(parsed?.payload.sourcesStatus[0].warnings).toContain('invalid-timestamp');
+    expect(parsed?.warnings).toContain('invalid-timestamp');
+  });
+
+  it('matches shared timestamp cases, including the invalid-timestamp sentinel', () => {
     const cases = load<{
-      cases: { id: string; input: string | number; invalid: boolean; month?: string; date?: string; hour?: number }[];
+      cases: {
+        id: string;
+        input: string | number;
+        invalid: boolean;
+        month?: string;
+        date?: string;
+        hour?: number | null;
+        warning?: string;
+      }[];
     }>('time/invalid-timestamp.cases.json').cases;
     for (const item of cases) {
-      if (item.invalid) continue;
       const parsed = tsToMonthDateHour(item.input);
       expect(parsed.month, item.id).toBe(item.month);
       expect(parsed.date, item.id).toBe(item.date);
-      expect(parsed.hour, item.id).toBe(item.hour);
+      expect(parsed.hour ?? null, item.id).toBe(item.hour ?? null);
+      if (item.invalid) expect(item.warning).toBe('invalid-timestamp');
     }
   });
 });

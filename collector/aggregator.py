@@ -148,6 +148,15 @@ def extract_all(
 
     parse_cache.save()
 
+    invalid_tools = {
+        tool
+        for (day, _month, _model, _level, tool, _billing) in rows
+        if day == "1970-01-01"
+    }
+    for status in sources_status:
+        if status.get("tool") in invalid_tools and "invalid-timestamp" not in status.get("warnings", []):
+            status.setdefault("warnings", []).append("invalid-timestamp")
+
     records: list[dict[str, Any]] = []
     for (day, month, model, level, tool, billing), r in sorted(rows.items()):
         p = prices.get(model, ZERO_PRICING)

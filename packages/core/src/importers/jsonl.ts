@@ -7,7 +7,15 @@ import {
   type TokenGoblinPayload,
   type UsageRecord,
 } from '../types/payload';
-import { callCost, ctxBucket, getBundledPricing, normalizeModelId, resolveModelPricing, tsToMonthDateHour } from '../pricing';
+import {
+  INVALID_TIMESTAMP_DATE,
+  callCost,
+  ctxBucket,
+  getBundledPricing,
+  normalizeModelId,
+  resolveModelPricing,
+  tsToMonthDateHour,
+} from '../pricing';
 
 export function tryParseJsonlSession(text: string, filename = 'session.jsonl'): ImportResult | null {
   const lines = text.split(/\r?\n/).filter(l => l.trim().startsWith('{'));
@@ -246,6 +254,7 @@ export function tryParseJsonlSession(text: string, filename = 'session.jsonl'): 
   };
 
   const records = [...recordMap.values()];
+  const warnings = records.some(r => r.date === INVALID_TIMESTAMP_DATE) ? ['invalid-timestamp'] : [];
   const payload: TokenGoblinPayload = {
     schemaVersion: 2,
     generatedAt: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC',
@@ -256,7 +265,7 @@ export function tryParseJsonlSession(text: string, filename = 'session.jsonl'): 
         lastActivityAt: lastDate,
         sessions: 1,
         calls: events.length,
-        warnings: [],
+        warnings,
       },
     ],
     records,
@@ -270,6 +279,6 @@ export function tryParseJsonlSession(text: string, filename = 'session.jsonl'): 
     payload,
     format: detected,
     recordCount: records.length,
-    warnings: [],
+    warnings,
   };
 }
