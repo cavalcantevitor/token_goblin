@@ -23,7 +23,7 @@ function withUnpricedWarnings(result: ImportResult): ImportResult {
   const warnings = [...result.warnings];
   for (const record of result.payload.records) {
     const tokens = record.tokens.input + record.tokens.cacheHit + record.tokens.cacheWrite + record.tokens.reasoning + record.tokens.answer;
-    if (tokens <= 0 || !isUnpricedModel(record.model, result.payload.pricing)) continue;
+    if (record.billing === 'free' || tokens <= 0 || !isUnpricedModel(record.model, result.payload.pricing)) continue;
     const code = `unpriced-model:${record.model}`;
     if (!warnings.includes(code)) warnings.push(code);
     const status = result.payload.sourcesStatus.find(s => s.tool === record.tool);

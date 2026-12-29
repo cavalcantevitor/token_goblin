@@ -57,7 +57,8 @@ export function renderOverview(): void {
       dTokHtml = deltaPill(a.tokens.total / prevA.tokens.total - 1, 'neutral', prevLbl);
       const prevPer1m = prevA.cost.total / (prevA.tokens.total / 1e6);
       if (prevPer1m > 0) dPer1mHtml = deltaPill(per1m / prevPer1m - 1, 'cost', prevLbl);
-      const prevOutPct = (prevA.cost.reasoning + prevA.cost.answer) / prevA.cost.total;
+      const prevBaseTotal = categoryCostBase(prevA.cost);
+      const prevOutPct = prevBaseTotal ? (prevA.cost.reasoning + prevA.cost.answer) / prevBaseTotal : 0;
       dOutHtml = ppDeltaPill((outputPct - prevOutPct) * 100, t('overview.output'), false, prevLbl);
       const prevHit = prevA.tokens.input + prevA.tokens.cacheHit ? prevA.tokens.cacheHit / (prevA.tokens.input + prevA.tokens.cacheHit) : 0;
       dHitHtml = ppDeltaPill((hitRate - prevHit) * 100, 'Cache hit', true, prevLbl);

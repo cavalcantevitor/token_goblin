@@ -311,6 +311,9 @@ export function renderTable(): void {
 }
 
 function labelWarning(warning: string): string {
+  if (warning === 'invalid-timestamp') {
+    return t('sessions.invalidTimestamp');
+  }
   if (warning.startsWith('unpriced-model:')) {
     return t('sessions.unpricedModel', { model: warning.slice('unpriced-model:'.length) });
   }

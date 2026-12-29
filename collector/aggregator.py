@@ -94,7 +94,7 @@ def extract_all(
         if prompt > 0:
             r["ctxBuckets"][ctx_bucket(prompt)] += 1
         token_total = inp + cr + cw + reas + ans
-        if model != "big-pickle" and model not in prices and token_total > 0:
+        if billing != "free" and model != "big-pickle" and model not in prices and token_total > 0:
             unpriced_by_tool[tool].add(model)
         p = prices.get(model, ZERO_PRICING)
         base_c, extra, is_long = call_cost(p, inp, cr, cw, reas, ans)
