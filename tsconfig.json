@@ -9,6 +9,7 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"],
     "paths": {
       "@token-goblin/core": ["./packages/core/src/index.ts"],
       "@token-goblin/core/types": ["./packages/core/src/types/payload.ts"],

@@ -1,0 +1,16 @@
+{
+  "fixtureVersion": 1,
+  "kind": "claude-jsonl",
+  "calls": 1,
+  "model": "claude-sonnet-4-5",
+  "level": "high",
+  "date": "2026-04-18",
+  "hour": 14,
+  "tokens": {
+    "input": 1000,
+    "cacheHit": 50000,
+    "cacheWrite": 10000,
+    "reasoning": 0,
+    "answer": 450
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "fixtureVersion": 1,
+  "cases": [
+    {
+      "id": "empty",
+      "input": "",
+      "invalid": true
+    },
+    {
+      "id": "garbage",
+      "input": "not-a-date",
+      "invalid": true
+    },
+    {
+      "id": "iso-z",
+      "input": "2026-04-18T17:45:00Z",
+      "invalid": false,
+      "month": "2026-04",
+      "date": "2026-04-18",
+      "hour": 17
+    },
+    {
+      "id": "epoch-seconds",
+      "input": 1776527100,
+      "invalid": false,
+      "month": "2026-04",
+      "date": "2026-04-18",
+      "hour": 15
+    }
+  ]
+}

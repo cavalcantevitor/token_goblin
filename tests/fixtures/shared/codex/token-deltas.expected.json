@@ -1,0 +1,15 @@
+{
+  "fixtureVersion": 1,
+  "kind": "codex-jsonl",
+  "calls": 2,
+  "model": "gpt-5.4",
+  "level": "high",
+  "date": "2026-04-18",
+  "tokens": {
+    "input": 900,
+    "cacheHit": 700,
+    "cacheWrite": 0,
+    "reasoning": 80,
+    "answer": 270
+  }
+}
