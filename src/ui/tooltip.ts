@@ -1,5 +1,5 @@
 import { esc } from '../core/format';
-
+import { t } from '../i18n';
 import { isCompactLayout } from './layout';
 
 const isMobileLayout = () => isCompactLayout();
@@ -49,7 +49,7 @@ export function showTipForEl(el: HTMLElement, cx?: number, cy?: number): void {
   tip.innerHTML = `<b>${esc(title)}</b><span>${esc(detail || '')}</span>`;
   tip.classList.add('is-show');
   tip.setAttribute('aria-hidden', 'false');
-  tip.setAttribute('aria-label', title || 'Details');
+  tip.setAttribute('aria-label', title || t('modal.tipAria'));
   if (cx != null && cy != null) {
     positionTip(tip, cx + 14, cy + 14);
   } else {
@@ -149,7 +149,7 @@ export function initTooltips(): void {
   });
 
   document.addEventListener('mouseleave', () => {
-    document.getElementById('tip')?.classList.remove('is-show');
+    hideTip();
   });
 
   document.getElementById('touchTipClose')?.addEventListener('click', hideTip);
