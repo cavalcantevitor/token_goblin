@@ -160,6 +160,30 @@ export function setBottomSheet(open: boolean): void {
   document.getElementById('mobileFilterBtn')?.setAttribute('aria-expanded', String(open));
   if (!open) closeAllPopovers();
   syncFabVisibility();
+  if (open) {
+    document.getElementById('sheetCloseMob')?.focus({ preventScroll: true });
+  } else {
+    document.getElementById('mobileFilterBtn')?.focus({ preventScroll: true });
+  }
+}
+
+function trapSheetFocus(e: KeyboardEvent): void {
+  if (e.key !== 'Tab') return;
+  const sheet = document.getElementById('filterSidebar');
+  if (!sheet?.classList.contains('is-sheet-open')) return;
+  const focusables = Array.from(
+    sheet.querySelectorAll<HTMLElement>('button:not([disabled]):not([hidden]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+  ).filter(el => el.offsetParent !== null);
+  if (!focusables.length) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
 }
 
 function levelFilterLabel(level: string): string {
@@ -759,6 +783,7 @@ export function initFilters(onUpdate: () => void): void {
   document.getElementById('sheetCloseMob')?.addEventListener('click', () => setBottomSheet(false));
   document.getElementById('sheetDoneMob')?.addEventListener('click', () => setBottomSheet(false));
   document.getElementById('sidebarBackdrop')?.addEventListener('click', () => setBottomSheet(false));
+  document.getElementById('filterSidebar')?.addEventListener('keydown', trapSheetFocus);
 
   attachDragToDismiss(
     document.getElementById('filterSheetHandle'),

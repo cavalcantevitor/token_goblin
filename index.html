@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Token Goblin v0.3.0</title>
+  <meta name="description" content="Local token and cost analytics for coding agents." />
 </head>
 <body>
   <div id="svgSpriteHost" style="display:none" aria-hidden="true"></div>
@@ -136,7 +137,7 @@
             </div>
 
             <div class="filter-field">
-              <label class="filter-label" for="periodBtn" data-i18n="sidebar.period">Period</label>
+              <label class="filter-label" for="periodBtn"><span data-i18n="sidebar.period">Period</span> <button class="info-tip" type="button" aria-label="About the period filter" data-i18n-aria-label="sidebar.periodAnchorTipAria" data-i18n-tip="sidebar.periodAnchorTipTitle|sidebar.periodAnchorTipBody" data-tip="Period|Today, 7 days, and 30 days use the latest date in this file, not the computer clock."><svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-help"/></svg></button></label>
               <div class="ds-dropdown" id="periodDropdown">
                 <button class="ds-btn ds-btn--secondary filter-trigger" id="periodBtn" type="button" aria-haspopup="true" aria-expanded="false">
                   <span class="picker-btn-left"><span id="periodLabel">All periods</span></span>
@@ -316,11 +317,11 @@
         </aside>
       </div>
 
-      <div class="main-scroll" id="mainScroll">
+      <main class="main-scroll" id="mainScroll">
         <div class="active-chips-bar" id="activeChipsBar" aria-label="Active filters" data-i18n-aria-label="sidebar.activeFiltersAria" hidden></div>
 
         <!-- TAB 1: OVERVIEW -->
-        <main class="ds-workspace" id="panel-overview" role="tabpanel">
+        <div class="ds-workspace" id="panel-overview" role="tabpanel">
           <section class="kpi-strip kpi-strip--5" id="kpiRow"></section>
 
           <section class="ds-card">
@@ -395,10 +396,10 @@
             <div id="rankRows"></div>
             <div class="card-foot" id="rankFoot"></div>
           </section>
-        </main>
+        </div>
 
         <!-- TAB 2: COMPARE -->
-        <main class="ds-workspace" id="panel-compare" role="tabpanel" hidden>
+        <div class="ds-workspace" id="panel-compare" role="tabpanel" hidden>
           <section class="ds-card">
             <div class="ds-card-head">
               <div>
@@ -432,10 +433,10 @@
             </div>
             <div id="vsBody"></div>
           </section>
-        </main>
+        </div>
 
         <!-- TAB 3: SESSIONS & DATA -->
-        <main class="ds-workspace" id="panel-sessions" role="tabpanel" hidden>
+        <div class="ds-workspace" id="panel-sessions" role="tabpanel" hidden>
           <div class="two-col">
             <section class="ds-card" id="ctxCard"></section>
             <section class="ds-card" id="cacheCard"></section>
@@ -519,10 +520,10 @@
               </ul>
             </div>
           </details>
-        </main>
+        </div>
 
         <!-- TAB 4: HERMES -->
-        <main class="ds-workspace" id="panel-hermes" role="tabpanel" hidden>
+        <div class="ds-workspace" id="panel-hermes" role="tabpanel" hidden>
           <section class="kpi-strip" id="hermesKpis"></section>
 
           <section class="ds-card" id="hermesModelsCard">
@@ -681,8 +682,8 @@
             </div>
             <div id="hermesToolBox"></div>
           </section>
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
 
     <footer class="ds-footer">
@@ -710,7 +711,7 @@
     <span class="fab-badge" id="activeFilterCountMob" hidden>0</span>
   </button>
 
-  <div class="ds-backdrop" id="drawerBackdrop" aria-hidden="true">
+  <div class="ds-backdrop" id="drawerBackdrop" aria-hidden="true" inert>
     <section class="ds-modal" id="detailModal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="dTitle">
       <div class="modal-handle-wrap" id="modalSheetHandle" aria-hidden="true"><span class="sheet-handle"></span></div>
       <div class="ds-modal-head" id="modalHead">
@@ -747,7 +748,7 @@
 
   <div class="popover-portal" id="popoverPortal"></div>
   <div class="ds-toast-stack" id="toastStack" aria-live="polite"></div>
-  <div class="tip" id="tip" role="tooltip"></div>
+  <div class="tip" id="tip" role="tooltip" aria-hidden="true"></div>
 
   <script type="module" src="/src/main.ts"></script>
 </body>

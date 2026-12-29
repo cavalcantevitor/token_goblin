@@ -104,6 +104,7 @@ function showModal(): void {
     lastTriggerEl = document.activeElement;
   }
   bd.classList.add('is-open');
+  bd.removeAttribute('inert');
   bd.setAttribute('aria-hidden', 'false');
   syncFabVisibility();
   const modal = document.getElementById('detailModal');
@@ -121,6 +122,7 @@ export function closeDetail(): void {
   const bd = document.getElementById('drawerBackdrop');
   if (!bd) return;
   bd.classList.remove('is-open');
+  bd.setAttribute('inert', '');
   bd.setAttribute('aria-hidden', 'true');
   syncFabVisibility();
   if (lastTriggerEl && lastTriggerEl.isConnected) {

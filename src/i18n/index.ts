@@ -51,6 +51,8 @@ export function setLocale(locale: Locale, persist = true): void {
   if (typeof document !== 'undefined') {
     document.documentElement.lang = locale;
     applyDomTranslations(document);
+    const description = document.querySelector('meta[name="description"]');
+    if (description) description.setAttribute('content', t('meta.description'));
     document.querySelectorAll<HTMLButtonElement>('#langSettingCtl .ds-seg-btn').forEach(btn => {
       btn.setAttribute('aria-pressed', String(btn.dataset.val === locale));
     });
