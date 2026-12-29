@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { serializeRecordsToCSV } from '@token-goblin/core/exporters';
 import { importUsageText } from '@token-goblin/core/importers';
+import type { TokenGoblinPayload } from '@token-goblin/core/types';
 
 describe('core/importers', () => {
   it('imports ccusage daily JSON seamlessly', () => {
@@ -118,5 +121,20 @@ describe('core/importers', () => {
     expect(res.payload.records[0].calls).toBe(1);
     expect(res.payload.records[0].tokens.answer).toBe(450);
     expect(res.payload.hourly?.[0].hour).toBe(14);
+  });
+
+  it('keeps the demo payload internally consistent', () => {
+    const demo = JSON.parse(
+      readFileSync(path.resolve('public/data/demo.v2.json'), 'utf8'),
+    ) as TokenGoblinPayload;
+    expect(demo.hourly?.length).toBeGreaterThan(0);
+    for (const status of demo.sourcesStatus) {
+      const listed = demo.sessions.filter(session => session.tool === status.tool).length;
+      expect(listed).toBe(status.sessions);
+    }
+    const claudeReasoning = demo.records
+      .filter(record => record.model.startsWith('claude'))
+      .reduce((sum, record) => sum + record.tokens.reasoning, 0);
+    expect(claudeReasoning).toBe(0);
   });
 });
