@@ -66,7 +66,7 @@ python3 -m collector.cli export --format csv --period 30d --anonymize
 
 # Or install the Python CLI and run the optional local web server (http://127.0.0.1:4173)
 pip install -e .
-npm install && npm run build
+bun install --frozen-lockfile && npm run build
 token-goblin serve
 ```
 
