@@ -1215,8 +1215,10 @@
     border-bottom: 0;
   }
 
-  .ds-table tbody tr:hover td {
-    background: var(--surface-hover);
+  @media (hover: hover) {
+    .ds-table tbody tr:hover td {
+      background: var(--surface-hover);
+    }
   }
 
   .ds-table--compact th,

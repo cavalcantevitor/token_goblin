@@ -52,7 +52,8 @@
   .modal-handle-wrap { display: flex; }
   .ds-modal-head { padding: var(--space-2-5) var(--space-5) var(--space-3); }
   .ds-modal-body { padding: var(--space-4) var(--space-5); }
-  .ds-modal-foot { padding: var(--space-3) var(--space-5) calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); }
+  .ds-modal-foot { padding: var(--space-3) calc(var(--space-5) + env(safe-area-inset-right, 0px)) calc(var(--space-4) + env(safe-area-inset-bottom, 0px)) calc(var(--space-5) + env(safe-area-inset-left, 0px)); }
+  .ds-modal-body { padding-left: calc(var(--space-5) + env(safe-area-inset-left, 0px)); padding-right: calc(var(--space-5) + env(safe-area-inset-right, 0px)); }
   .d-top-grid { grid-template-columns: 1fr; }
   .d-stat-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

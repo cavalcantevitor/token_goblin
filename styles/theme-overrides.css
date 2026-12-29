@@ -101,8 +101,10 @@ html[data-theme="light"] .hourly-stat,
 html[data-theme="light"] .mob-card {
   background: oklch(0.964 0.004 285);
 }
-html[data-theme="light"] .cat-btn:hover {
-  background: oklch(0.948 0.006 285);
+@media (hover: hover) {
+  html[data-theme="light"] .cat-btn:hover {
+    background: oklch(0.948 0.006 285);
+  }
 }
 html[data-theme="light"] .cat-btn[aria-pressed="true"] {
   background: var(--accent-soft);
