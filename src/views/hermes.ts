@@ -145,7 +145,7 @@ export function renderHermes(): void {
     ${
       tasks.length
         ? `<div class="stack" style="margin-bottom:14px">${taskBarSegs}</div>
-          <div class="ds-table-wrap">
+          <div class="ds-table-wrap desktop-table-only">
             <table class="ds-table">
               <thead><tr><th>${esc(t('hermes.colActivity'))}</th><th>${esc(t('hermes.colModels'))}</th><th class="is-num">${esc(t('sessions.colCallsShort'))}</th><th class="is-num">${esc(t('hermes.colBillPct'))}</th><th class="is-num">${esc(t('sessions.colCost'))}</th></tr></thead>
               <tbody>${tasks
@@ -160,7 +160,15 @@ export function renderHermes(): void {
                 )
                 .join('')}</tbody>
             </table>
-          </div>`
+          </div>
+          <div class="mob-cards">${tasks
+            .map(
+              task => `<div class="mob-card">
+                <div class="mob-card-top"><span class="mob-card-title">${esc(labelTask(task.task))}</span><span class="mob-card-cost">${usd(task.cost, 2)}</span></div>
+                <div class="mob-card-meta"><span>${renderModelChips(task.models)}</span><span class="ds-mono">${int(task.calls)} ${esc(t('sessions.colCallsShort'))}</span><span class="ds-mono">${pct(task.share, 1)}</span></div>
+              </div>`,
+            )
+            .join('')}</div>`
         : `<div class="empty-msg">${emptyHermes}</div>`
     }`;
 

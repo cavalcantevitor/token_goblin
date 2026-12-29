@@ -37,6 +37,9 @@
 .d-stat-k { font-size: 11.5px; color: var(--text-muted); }
 .d-stat-v { font-family: var(--font-mono); font-size: var(--text-base); font-weight: 600; margin-top: 2px; }
 .d-note { font-size: var(--text-xs); color: var(--status-warn); padding: var(--space-2-5) var(--space-3); border-radius: var(--radius-sm); background: var(--status-warn-bg); }
+.d-cat-list { display: none; flex-direction: column; gap: var(--space-2); }
+.d-cat-row { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: var(--space-2); align-items: center; font-size: var(--text-xs); }
+.d-cat-row .ds-mono { text-align: right; }
 .d-foot-meta { font-size: var(--text-xs); color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .modal-handle-wrap { display: none; justify-content: center; padding: var(--space-2-5) 0 0; touch-action: none; cursor: grab; }
 .snowball-box { background: var(--bg-subtle); border-radius: var(--radius-sm); padding: var(--space-3); }
@@ -55,6 +58,9 @@
 }
 @media (max-width: 760px) {
   .ds-modal-foot .ds-btn--primary { width: 100%; }
+}
+@media (max-width: 767px) {
+  .d-cat-list { display: flex; }
 }
 @media (max-width: 560px) {
   .raiox-tools-tbl th:nth-child(5),
