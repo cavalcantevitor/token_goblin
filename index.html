@@ -10,12 +10,58 @@
   <div id="svgSpriteHost" style="display:none" aria-hidden="true"></div>
 
   <div class="page-scroll" id="pageScroll">
-    <header class="ds-topbar">
+    <div class="ds-topbar">
       <div class="ds-topbar-inner">
-        <div class="ds-brand-group" style="gap:8px">
-          <span class="ds-wordmark">Token Goblin</span>
-          <span class="ds-badge ds-badge--accent" id="demoBadge" hidden data-i18n="common.demo">Demo</span>
-        </div>
+        <header class="ds-topbar-row">
+          <div class="ds-brand-group" style="gap:8px">
+            <span class="ds-wordmark">Token Goblin</span>
+            <span class="ds-badge ds-badge--accent" id="demoBadge" hidden data-i18n="common.demo">Demo</span>
+          </div>
+
+          <div class="ds-topbar-controls">
+            <button class="ds-btn ds-btn--ghost ds-btn--sm ds-btn--icon topbar-icon-btn" id="loadJsonBtn" type="button" hidden aria-label="Import data" data-i18n-aria-label="topbar.loadJson" title="Load usage JSON, CSV, or JSONL locally in your browser (never uploaded)" data-i18n-title="topbar.loadJsonTitle">
+              <svg class="ds-icon" aria-hidden="true"><use href="#ic-upload"/></svg>
+            </button>
+            <input id="loadJsonInput" type="file" accept=".json,.csv,.jsonl,application/json,text/csv" hidden />
+            <button class="ds-btn ds-btn--ghost ds-btn--sm ds-btn--icon topbar-icon-btn" id="refreshBtn" type="button" hidden aria-label="Refresh" data-i18n-aria-label="topbar.refresh" title="Refresh local data (key R)" data-i18n-title="topbar.refreshTitle">
+              <svg class="ds-icon" aria-hidden="true"><use href="#ic-refresh"/></svg>
+            </button>
+            <div class="ds-dropdown settings-dropdown" id="settingsDropdown">
+              <button class="ds-btn ds-btn--ghost ds-btn--sm ds-btn--icon topbar-icon-btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Settings" data-i18n-aria-label="topbar.settings" title="Settings" data-i18n-title="topbar.settings">
+                <svg class="ds-icon" aria-hidden="true"><use href="#ic-settings"/></svg>
+              </button>
+              <div class="ds-menu settings-menu" id="settingsMenu" role="dialog" aria-label="Settings" data-i18n-aria-label="topbar.settings">
+                <div class="settings-row">
+                  <span class="settings-label" data-i18n="topbar.themeLabel">Theme</span>
+                  <div class="ds-segmented ds-segmented--sm" id="themeSettingCtl" role="group" aria-label="Theme" data-i18n-aria-label="topbar.themeLabel">
+                    <button class="ds-seg-btn" data-val="dark" type="button" aria-pressed="true"><svg class="ds-icon ds-icon--xs" aria-hidden="true"><use href="#ic-moon"/></svg><span data-i18n="topbar.themeDark">Dark</span></button>
+                    <button class="ds-seg-btn" data-val="light" type="button" aria-pressed="false"><svg class="ds-icon ds-icon--xs" aria-hidden="true"><use href="#ic-sun"/></svg><span data-i18n="topbar.themeLight">Light</span></button>
+                  </div>
+                </div>
+                <div class="settings-row">
+                  <span class="settings-label" data-i18n="topbar.langSettingLabel">Language</span>
+                  <div class="ds-segmented ds-segmented--sm" id="langSettingCtl" role="group" aria-label="Language" data-i18n-aria-label="topbar.langSettingLabel">
+                    <button class="ds-seg-btn" data-val="en" type="button" aria-pressed="true">EN</button>
+                    <button class="ds-seg-btn" data-val="pt-BR" type="button" aria-pressed="false">PT-BR</button>
+                  </div>
+                </div>
+                <button class="settings-action" id="settingsLinkFileBtn" type="button" hidden>
+                  <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-upload"/></svg>
+                  <span data-i18n="topbar.linkFile">Link local file</span>
+                </button>
+                <button class="settings-action" id="settingsClearLocalBtn" type="button" hidden>
+                  <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-x"/></svg>
+                  <span data-i18n="topbar.clearLocalData">Clear saved browser data</span>
+                </button>
+                <button class="settings-action" id="settingsShortcutsBtn" type="button">
+                  <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-keyboard"/></svg>
+                  <span data-i18n="modal.shortcutsTitle">Keyboard shortcuts</span>
+                  <kbd class="kbd-key">?</kbd>
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
 
         <nav class="ds-tabs" id="mainTabs" role="tablist" aria-label="Dashboard sections" data-i18n-aria-label="topbar.navAria">
           <button class="ds-tab" data-tab="overview" role="tab" aria-selected="true">
@@ -35,52 +81,8 @@
             <span data-i18n="topbar.tabHermes">Hermes</span>
           </button>
         </nav>
-
-        <div class="ds-topbar-controls">
-          <button class="ds-btn ds-btn--ghost ds-btn--sm ds-btn--icon topbar-icon-btn" id="loadJsonBtn" type="button" hidden aria-label="Import data" data-i18n-aria-label="topbar.loadJson" title="Load usage JSON, CSV, or JSONL locally in your browser (never uploaded)" data-i18n-title="topbar.loadJsonTitle">
-            <svg class="ds-icon" aria-hidden="true"><use href="#ic-upload"/></svg>
-          </button>
-          <input id="loadJsonInput" type="file" accept=".json,.csv,.jsonl,application/json,text/csv" hidden />
-          <button class="ds-btn ds-btn--ghost ds-btn--sm ds-btn--icon topbar-icon-btn" id="refreshBtn" type="button" hidden aria-label="Refresh" data-i18n-aria-label="topbar.refresh" title="Refresh local data (key R)" data-i18n-title="topbar.refreshTitle">
-            <svg class="ds-icon" aria-hidden="true"><use href="#ic-refresh"/></svg>
-          </button>
-          <div class="ds-dropdown settings-dropdown" id="settingsDropdown">
-            <button class="ds-btn ds-btn--ghost ds-btn--sm ds-btn--icon topbar-icon-btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Settings" data-i18n-aria-label="topbar.settings" title="Settings" data-i18n-title="topbar.settings">
-              <svg class="ds-icon" aria-hidden="true"><use href="#ic-settings"/></svg>
-            </button>
-            <div class="ds-menu settings-menu" id="settingsMenu" role="dialog" aria-label="Settings" data-i18n-aria-label="topbar.settings">
-              <div class="settings-row">
-                <span class="settings-label" data-i18n="topbar.themeLabel">Theme</span>
-                <div class="ds-segmented ds-segmented--sm" id="themeSettingCtl" role="group" aria-label="Theme" data-i18n-aria-label="topbar.themeLabel">
-                  <button class="ds-seg-btn" data-val="dark" type="button" aria-pressed="true"><svg class="ds-icon ds-icon--xs" aria-hidden="true"><use href="#ic-moon"/></svg><span data-i18n="topbar.themeDark">Dark</span></button>
-                  <button class="ds-seg-btn" data-val="light" type="button" aria-pressed="false"><svg class="ds-icon ds-icon--xs" aria-hidden="true"><use href="#ic-sun"/></svg><span data-i18n="topbar.themeLight">Light</span></button>
-                </div>
-              </div>
-              <div class="settings-row">
-                <span class="settings-label" data-i18n="topbar.langSettingLabel">Language</span>
-                <div class="ds-segmented ds-segmented--sm" id="langSettingCtl" role="group" aria-label="Language" data-i18n-aria-label="topbar.langSettingLabel">
-                  <button class="ds-seg-btn" data-val="en" type="button" aria-pressed="true">EN</button>
-                  <button class="ds-seg-btn" data-val="pt-BR" type="button" aria-pressed="false">PT-BR</button>
-                </div>
-              </div>
-              <button class="settings-action" id="settingsLinkFileBtn" type="button" hidden>
-                <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-upload"/></svg>
-                <span data-i18n="topbar.linkFile">Link local file</span>
-              </button>
-              <button class="settings-action" id="settingsClearLocalBtn" type="button" hidden>
-                <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-x"/></svg>
-                <span data-i18n="topbar.clearLocalData">Clear saved browser data</span>
-              </button>
-              <button class="settings-action" id="settingsShortcutsBtn" type="button">
-                <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-keyboard"/></svg>
-                <span data-i18n="modal.shortcutsTitle">Keyboard shortcuts</span>
-                <kbd class="kbd-key">?</kbd>
-              </button>
-            </div>
-          </div>
-        </div>
       </div>
-    </header>
+    </div>
 
     <div class="app-shell" id="appShell">
       <div class="sidebar-pane" id="sidebarPane">

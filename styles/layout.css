@@ -17,7 +17,8 @@
   justify-content: space-between;
   gap: var(--space-4);
 }
-.ds-brand-group { display: flex; align-items: center; }
+.ds-topbar-row { display: contents; }
+.ds-brand-group { display: flex; align-items: center; order: 1; }
 .ds-wordmark {
   font-size: var(--text-md);
   font-weight: 700;
@@ -25,7 +26,7 @@
   color: var(--text-primary);
   white-space: nowrap;
 }
-.ds-topbar-controls { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
+.ds-topbar-controls { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; order: 3; }
 
 /* Borderless Topbar Icon Controls & Gear Settings Menu */
 .topbar-icon-btn { border: 0; background: transparent; box-shadow: none; color: var(--text-secondary); }
@@ -104,7 +105,7 @@
 /* Tabs & Workspace Transitions — flush with single topbar border, zero double line */
 .ds-tabs {
   position: relative; display: flex; align-items: stretch; align-self: stretch;
-  gap: var(--space-1); border-bottom: 0 !important;
+  gap: var(--space-1); border-bottom: 0 !important; order: 2;
 }
 .ds-tab {
   appearance: none; border: 0; background: transparent; color: var(--text-muted);
@@ -288,10 +289,30 @@ th.is-num .th-with-tip { justify-content: flex-end; }
   .sidebar-pane { position: static; max-height: none; overflow: visible; padding: 0; }
   .main-scroll { padding: var(--space-5) var(--space-5) var(--space-6); }
   .ds-footer { padding: var(--space-4) var(--space-5) calc(var(--space-10) + 56px); }
-  .ds-topbar-inner { flex-wrap: wrap; align-items: center; padding: var(--space-2) var(--space-5) 0; row-gap: 0; }
-  .ds-brand-group, .ds-topbar-controls { padding-bottom: var(--space-2); }
-  .ds-tabs { order: 3; width: 100%; border-top: 1px solid var(--border-subtle); overflow-x: auto; }
+  .ds-topbar,
+  .ds-topbar-inner { display: contents; }
+  .ds-topbar-row {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+    padding: var(--space-2) var(--space-5); background: var(--bg-surface);
+  }
+  .ds-tabs {
+    order: 0; width: 100%; padding: 0 var(--space-5); background: var(--bg-surface);
+    border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border) !important;
+    overflow-x: auto;
+  }
   .ds-tab { padding: var(--space-2-5) var(--space-3); }
+}
+
+/* Portrait compact screens: keep only the tab strip sticky while the brand scrolls away */
+@media (max-width: 1100px) and (orientation: portrait) and (min-height: 431px) {
+  .ds-tabs {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+  }
+}
+@media (max-width: 1100px) and (max-height: 430px) {
+  .ds-tabs { position: static; }
 }
 
 /* Phone: FAB and bottom sheet. Includes short landscape phones up to 932px wide. */
@@ -345,7 +366,8 @@ th.is-num .th-with-tip { justify-content: flex-end; }
 }
 
 @media (max-width: 760px) {
-  .ds-topbar-inner { padding: var(--space-2) var(--space-4) 0; }
+  .ds-topbar-row { padding: var(--space-2) var(--space-4); }
+  .ds-tabs { padding-inline: var(--space-4); }
   .main-scroll { padding: var(--space-4) var(--space-4) var(--space-5); }
   .ds-footer { padding: var(--space-4) var(--space-4) calc(var(--space-10) + 56px); }
 }
