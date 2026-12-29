@@ -3,6 +3,7 @@ export interface DragSheetOptions {
   scrollEl?: HTMLElement | null;
   backdropEl?: HTMLElement | null;
   extraHandles?: (HTMLElement | null)[];
+  isEnabled?: () => boolean;
 }
 
 export function attachDragToDismiss(
@@ -32,7 +33,8 @@ export function attachDragToDismiss(
   sheetEl.addEventListener(
     'touchstart',
     e => {
-      if (window.innerWidth > 1100 || e.touches.length !== 1) return;
+      const enabled = options.isEnabled ? options.isEnabled() : window.innerWidth <= 1100;
+      if (!enabled || e.touches.length !== 1) return;
       const target = e.target as HTMLElement | null;
       fromHandle = isTargetInsideHandles(target);
       const isInteractive = !!target?.closest('input, select, textarea, button, a, .ds-menu');

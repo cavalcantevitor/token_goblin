@@ -21,6 +21,7 @@ import { clearSavedPayload, loadSavedPayload, saveLocalPayload } from './core/we
 import { LEVEL_FILTER_KEYS, computeReasoningGroups, levelMatch, periodMatch } from './core/metrics';
 import { getLocale, initLocale, setLocale, t, toggleLocale, type Locale } from './i18n';
 import { TAB_ORDER, store } from './state/store';
+import { isCompactLayout } from './ui/layout';
 import { applyTheme, initTheme, syncThemeButtonLabel } from './state/theme';
 import type { CatKey, MetricKey, MonthMetricKey, TabId, TokenGoblinPayload } from './types/payload';
 import {
@@ -100,7 +101,7 @@ function renderCurrentTab(): void {
 
 function scrollPageToTop(smooth = false): void {
   const behavior: ScrollBehavior = smooth && !prefersReducedMotion() ? 'smooth' : 'auto';
-  if (window.innerWidth <= 1100) {
+  if (isCompactLayout()) {
     window.scrollTo({ top: 0, behavior });
   } else {
     document.getElementById('pageScroll')?.scrollTo({ top: 0, behavior });
@@ -132,7 +133,7 @@ function setTab(tab: TabId, swipeDir = 0, pushHistory = true): void {
   document.querySelectorAll<HTMLButtonElement>('#mainTabs .ds-tab').forEach(b => {
     const active = b.dataset.tab === tab;
     b.setAttribute('aria-selected', String(active));
-    if (active && window.innerWidth <= 1100) {
+    if (active && isCompactLayout()) {
       b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     }
   });

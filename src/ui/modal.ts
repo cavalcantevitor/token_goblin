@@ -23,6 +23,7 @@ import { t } from '../i18n';
 import { store } from '../state/store';
 import type { HermesSessionDetail, SessionItem } from '../types/payload';
 import { attachDragToDismiss } from './drag-sheet';
+import { isCompactLayout } from './layout';
 import { syncFabVisibility } from './filters';
 import { attachModalSwipe } from './swipe';
 import { showToast } from './toast';
@@ -508,6 +509,7 @@ export function initModal(): void {
     scrollEl: document.getElementById('dBody'),
     backdropEl: backdrop,
     extraHandles: [document.getElementById('modalHead')],
+    isEnabled: isCompactLayout,
   });
 
   attachModalSwipe(

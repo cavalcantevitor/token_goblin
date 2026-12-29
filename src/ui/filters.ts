@@ -7,7 +7,7 @@ import { attachDragToDismiss } from './drag-sheet';
 import { syncAllSegmentedSliders } from './segmented';
 import { showToast } from './toast';
 
-const isMobileLayout = () => window.innerWidth <= 1100;
+import { isCompactLayout, isPhoneLayout } from './layout';
 
 interface PopoverDef {
   menuId: string;
@@ -35,7 +35,7 @@ let activePopover: PopoverDef | null = null;
 export function syncScrollLock(): void {
   const sheetOpen = document.getElementById('filterSidebar')?.classList.contains('is-sheet-open') ?? false;
   const modalOpen = document.getElementById('drawerBackdrop')?.classList.contains('is-open') ?? false;
-  document.documentElement.classList.toggle('is-scroll-locked', (sheetOpen || modalOpen) && isMobileLayout());
+  document.documentElement.classList.toggle('is-scroll-locked', (sheetOpen && isPhoneLayout()) || (modalOpen && isCompactLayout()));
 }
 
 export function syncFabVisibility(): void {
@@ -59,7 +59,7 @@ function positionPopover(def: PopoverDef): void {
   const trigger = document.getElementById(def.triggerId);
   if (!menu || !trigger) return;
 
-  const usePortal = def.alwaysPortal || !isMobileLayout();
+  const usePortal = def.alwaysPortal || !isPhoneLayout();
   if (!usePortal) {
     restoreMenuHome(menu);
     return;
@@ -768,6 +768,7 @@ export function initFilters(onUpdate: () => void): void {
       scrollEl: document.getElementById('filterSidebar'),
       backdropEl: document.getElementById('sidebarBackdrop'),
       extraHandles: [document.querySelector<HTMLElement>('.sheet-head-mob')],
+      isEnabled: isPhoneLayout,
     },
   );
 
@@ -775,7 +776,7 @@ export function initFilters(onUpdate: () => void): void {
     if (activePopover) positionPopover(activePopover);
   };
   window.addEventListener('resize', () => {
-    if (!isMobileLayout()) setBottomSheet(false);
+    if (!isPhoneLayout()) setBottomSheet(false);
     syncScrollLock();
     repositionActive();
   });
