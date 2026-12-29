@@ -208,7 +208,7 @@
 
 /* Floating Bottom-Right Filter Button (Mobile & Tablet) */
 .filter-fab {
-  display: none; position: fixed; right: var(--space-4);
+  display: none; position: fixed; right: calc(var(--space-4) + env(safe-area-inset-right, 0px));
   bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
   z-index: calc(var(--z-sticky) + 10); height: 46px; padding: 0 var(--space-4);
   border-radius: var(--radius-md); border: 1px solid var(--border-strong);
@@ -356,6 +356,49 @@ th.is-num .th-with-tip { justify-content: flex-end; }
   .ds-tabs { justify-content: space-between; gap: 0; padding-inline: 2px; }
   .ds-tab { padding: var(--space-2-5) 6px; font-size: var(--text-xs); gap: 4px; }
   .ds-tab .ds-icon { display: none; }
+}
+
+/* Compact tap targets, 16px fields, and readable secondary type */
+@media (max-width: 1100px) {
+  .ds-tab { min-height: 44px; }
+  .topbar-icon-btn,
+  #sheetCloseMob,
+  #dClose,
+  #modalPrev,
+  #modalNext {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+  }
+  .ds-seg-btn { min-height: 44px; }
+  .ds-segmented,
+  .ds-segmented--sm { height: auto; min-height: 44px; }
+  .ds-pill,
+  .pop-pills .ds-pill { min-height: 44px; height: auto; }
+  .filter-trigger,
+  .filter-field .ds-select { min-height: 44px; }
+  .filter-chip-x { min-width: 44px; min-height: 44px; width: 44px; height: 44px; }
+  .info-tip { position: relative; width: 22px; height: 22px; padding: 0; }
+  .info-tip::after { content: ""; position: absolute; inset: -11px; }
+  .info-tip .ds-icon { width: 17px; height: 17px; }
+  .pop-row { min-height: 44px; }
+  .mob-card { min-height: 44px; }
+  .mob-prov-chip { min-height: 44px; font-size: 12px; }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  .ds-input,
+  .ds-select,
+  .ds-input--sm,
+  .ds-select--sm,
+  .filter-field .ds-select,
+  .filter-field .filter-trigger { font-size: 16px; min-height: 44px; height: auto; }
+  .kpi-sub { font-size: 12px; }
+  .msub { font-size: 12px; }
+  .filter-sidebar {
+    padding-left: calc(var(--space-5) + env(safe-area-inset-left, 0px));
+    padding-right: calc(var(--space-5) + env(safe-area-inset-right, 0px));
+  }
 }
 
 /* Zero layout-shift on tab/segmented selection */
