@@ -5,7 +5,9 @@ import { isCompactLayout } from './layout';
 const isMobileLayout = () => isCompactLayout();
 
 export function hideTip(): void {
-  document.getElementById('tip')?.classList.remove('is-show');
+  const tip = document.getElementById('tip');
+  tip?.classList.remove('is-show');
+  tip?.setAttribute('aria-hidden', 'true');
   document.getElementById('touchTipSheet')?.classList.remove('is-open');
 }
 
@@ -46,6 +48,8 @@ export function showTipForEl(el: HTMLElement, cx?: number, cy?: number): void {
   tip.classList.toggle('is-wide', el.hasAttribute('data-tip-wide'));
   tip.innerHTML = `<b>${esc(title)}</b><span>${esc(detail || '')}</span>`;
   tip.classList.add('is-show');
+  tip.setAttribute('aria-hidden', 'false');
+  tip.setAttribute('aria-label', title || 'Details');
   if (cx != null && cy != null) {
     positionTip(tip, cx + 14, cy + 14);
   } else {
@@ -117,7 +121,7 @@ export function initTooltips(): void {
     if (isMobileLayout()) return;
     const el = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-tip]');
     if (!el) {
-      document.getElementById('tip')?.classList.remove('is-show');
+      hideTip();
       return;
     }
     showTipForEl(el, e.clientX, e.clientY);
@@ -140,7 +144,7 @@ export function initTooltips(): void {
 
   document.addEventListener('focusout', e => {
     if ((e.target as HTMLElement | null)?.closest('.info-tip')) {
-      document.getElementById('tip')?.classList.remove('is-show');
+      hideTip();
     }
   });
 
