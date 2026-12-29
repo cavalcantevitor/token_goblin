@@ -24,6 +24,7 @@ classifiers = [
 
 [project.scripts]
 token-goblin = "collector.cli:main"
+token-goblin-collector = "collector.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["collector*"]
