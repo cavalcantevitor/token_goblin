@@ -1,6 +1,8 @@
 import { esc } from '../core/format';
 
-const isMobileLayout = () => window.innerWidth <= 1100;
+import { isCompactLayout } from './layout';
+
+const isMobileLayout = () => isCompactLayout();
 
 export function hideTip(): void {
   document.getElementById('tip')?.classList.remove('is-show');

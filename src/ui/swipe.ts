@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { TAB_ORDER, store } from '../state/store';
 import type { TabId } from '../types/payload';
+import { isCompactLayout } from './layout';
 import { prefersReducedMotion } from './motion';
 
 function visibleTabs(): TabId[] {
@@ -32,7 +33,7 @@ export function initSwipeNavigation(onSwitchTab: (tab: TabId, dir: number) => vo
   document.addEventListener(
     'touchstart',
     e => {
-      if (window.innerWidth > 1100 || e.touches.length !== 1) {
+      if (!isCompactLayout() || e.touches.length !== 1) {
         ignore = true;
         return;
       }
@@ -121,7 +122,7 @@ export function attachModalSwipe(
   modalEl.addEventListener(
     'touchstart',
     e => {
-      if (window.innerWidth > 1100 || e.touches.length !== 1) {
+      if (!isCompactLayout() || e.touches.length !== 1) {
         ignore = true;
         return;
       }
@@ -171,7 +172,7 @@ export function initPullToRefresh(
   document.addEventListener(
     'touchstart',
     e => {
-      if (busy || window.innerWidth > 1100 || !isEnabled() || e.touches.length !== 1) return;
+      if (busy || !isCompactLayout() || !isEnabled() || e.touches.length !== 1) return;
       if (
         scroll.scrollTop > 2 ||
         document.getElementById('filterSidebar')?.classList.contains('is-sheet-open') ||

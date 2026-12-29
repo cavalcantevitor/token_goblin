@@ -292,8 +292,11 @@ th.is-num .th-with-tip { justify-content: flex-end; }
   .ds-brand-group, .ds-topbar-controls { padding-bottom: var(--space-2); }
   .ds-tabs { order: 3; width: 100%; border-top: 1px solid var(--border-subtle); overflow-x: auto; }
   .ds-tab { padding: var(--space-2-5) var(--space-3); }
-  .filter-fab { display: inline-flex; }
+}
 
+/* Phone: FAB and bottom sheet. Includes short landscape phones up to 932px wide. */
+@media (max-width: 767px), (max-height: 430px) and (max-width: 932px) {
+  .filter-fab { display: inline-flex; }
   .filter-sidebar {
     position: fixed; left: 0; right: 0; bottom: 0; width: 100%; max-width: 640px; margin: 0 auto;
     max-height: 84dvh; border-radius: var(--radius-lg) var(--radius-lg) 0 0;
@@ -316,6 +319,28 @@ th.is-num .th-with-tip { justify-content: flex-end; }
   .filter-sidebar .ds-menu { position: static; width: 100%; max-width: none; margin-top: var(--space-1-5); box-shadow: none; }
   .filter-sidebar .pop-list { max-height: 220px; }
   .filter-sidebar .ds-dropdown { flex-direction: column; }
+}
+
+/* Tablet: inline filter bar, no FAB. */
+@media (min-width: 768px) and (max-width: 1100px) and (min-height: 431px) {
+  .filter-fab,
+  .sidebar-backdrop { display: none !important; }
+  .sidebar-pane { margin: var(--space-4) var(--space-5) 0; }
+  .filter-sidebar {
+    position: static;
+    transform: none;
+    max-height: none;
+    width: auto;
+    max-width: none;
+  }
+  .sidebar-fields {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .filter-field { flex: 1 1 160px; }
+  .filter-field--full, .sidebar-reset, .sidebar-hint { flex-basis: 100%; }
 }
 
 @media (max-width: 760px) {
