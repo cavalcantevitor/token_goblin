@@ -136,6 +136,11 @@ def slice_payload(
     return out
 
 
+def record_total_cost(r: dict[str, Any]) -> float:
+    """Base-rate cost plus the stored long-context extra. Does not reprice aggregated tokens."""
+    return record_base_cost(r) + float(r.get("longExtraCost") or 0.0)
+
+
 def record_base_cost(r: dict[str, Any]) -> float:
     tok = r.get("tokens", {})
     p = r.get("pricing", {})
@@ -164,7 +169,7 @@ def serialize_records_csv(payload: dict[str, Any]) -> str:
         re_t = int(tok.get("reasoning", 0))
         an = int(tok.get("answer", 0))
         tot_tok = inp + cr + cw + re_t + an
-        cost = record_base_cost(r)
+        cost = record_total_cost(r)
         writer.writerow([
             r.get("date") or f"{r.get('month', '2026-01')}-01",
             r.get("month", ""),

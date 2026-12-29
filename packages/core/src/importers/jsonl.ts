@@ -194,7 +194,7 @@ export function tryParseJsonlSession(text: string, filename = 'session.jsonl'): 
         hb.tokens.cacheWrite += ev.cw;
         hb.tokens.reasoning += ev.reas;
         hb.tokens.answer += ev.ans;
-        hb.cost += base;
+        hb.cost += base + extra;
       } else {
         hourlyMap.set(hk, {
           date,
@@ -205,7 +205,7 @@ export function tryParseJsonlSession(text: string, filename = 'session.jsonl'): 
           billing: 'subscription',
           calls: 1,
           tokens: { input: ev.inp, cacheHit: ev.cr, cacheWrite: ev.cw, reasoning: ev.reas, answer: ev.ans },
-          cost: base,
+          cost: base + extra,
         });
       }
     }

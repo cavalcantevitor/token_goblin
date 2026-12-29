@@ -1,5 +1,6 @@
 import { BoxRenderable, TextRenderable, type CliRenderer, type TextChunk } from '@opentui/core';
 import { CATS, fmtDayShort, fmtHour, fmtMonth, int, levelLabel, pct, tok, usd2 } from '@token-goblin/core/format';
+import { sessionDisplayCost } from '@token-goblin/core/metrics';
 import type { TuiState, TuiViewData } from '../state';
 import {
   buildHorizontalBar,
@@ -250,7 +251,7 @@ export function createDailyView(
       chunk(padRight(s.tool, 14), { fg: palette.textSecondary }),
       chunk(padRight(modLbl, 26), { fg: palette.textSecondary }),
       chunk(padLeft(int(s.calls), 6), { fg: palette.textSecondary }),
-      chunk(padLeft(usd2(s.cost), 10), { fg: palette.accent, bold: true }),
+      chunk(padLeft(usd2(sessionDisplayCost(s)), 10), { fg: palette.accent, bold: true }),
     ]);
   }
   if (!daySessions.length) {

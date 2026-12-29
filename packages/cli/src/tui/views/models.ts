@@ -175,7 +175,8 @@ export function createModelsView(
     const cats = CATS.filter(c => c.key !== 'cacheWrite' || hasCw);
     for (const c of cats) {
       const val = selected.cost[c.key];
-      const share = selected.cost.total > 0 ? val / selected.cost.total : 0;
+      const baseCostTotal = CATS.reduce((sum, cat) => sum + selected.cost[cat.key], 0);
+      const share = baseCostTotal > 0 ? val / baseCostTotal : 0;
       inspLines.push([
         chunk(padRight(c.label, 12), { fg: palette.textSecondary }),
         ...buildHorizontalBar(share, barW, palette.cats[c.key], palette.border),

@@ -14,7 +14,7 @@ from typing import Any
 from collector.aggregator import extract_all
 from collector.exporters import (
     inject_standalone,
-    record_base_cost,
+    record_total_cost,
     slice_payload,
     write_json,
     write_records_csv,
@@ -47,7 +47,7 @@ def _open_browser_soon(url: str) -> None:
 
 
 def _print_payload_summary(payload: dict[str, Any], out_label: str | None = None) -> None:
-    tot_base = sum(record_base_cost(r) for r in payload.get("records", []))
+    tot_base = sum(record_total_cost(r) for r in payload.get("records", []))
     tot_tokens = sum(
         sum(int(v) for v in (r.get("tokens") or {}).values())
         for r in payload.get("records", [])
@@ -68,7 +68,7 @@ def _print_payload_summary(payload: dict[str, Any], out_label: str | None = None
 
     by_model: dict[str, float] = defaultdict(float)
     for r in payload.get("records", []):
-        by_model[r["model"]] += record_base_cost(r)
+        by_model[r["model"]] += record_total_cost(r)
     top_models = sorted(by_model.items(), key=lambda kv: -kv[1])[:5]
     if top_models:
         top_str = ", ".join(f"{m} (US$ {c:.2f})" for m, c in top_models)

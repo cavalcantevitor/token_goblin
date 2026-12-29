@@ -5,6 +5,6 @@
   "longCalls": 1,
   "baseCost": 0.199,
   "longExtraCost": 0.18,
-  "hourlyCostIncludesExtra": false,
-  "hourlyCost": 0.199
+  "hourlyCostIncludesExtra": true,
+  "hourlyCost": 0.379
 }

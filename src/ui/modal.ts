@@ -141,6 +141,7 @@ export function openModelDetail(id: string, navIds?: string[]): void {
   const outTok = r.tokens.reasoning + r.tokens.answer;
   const hr = r.tokens.cacheHit + r.tokens.input ? r.tokens.cacheHit / (r.tokens.cacheHit + r.tokens.input) : 0;
   const per1m = r.tokens.total ? r.cost.total / (r.tokens.total / 1e6) : 0;
+  const baseCostTotal = CATS.reduce((sum, c) => sum + r.cost[c.key], 0);
 
   const listIds = navIds && navIds.length > 1 ? navIds : scope.map(x => x.id);
   const curIdx = listIds.indexOf(id);
@@ -172,7 +173,7 @@ export function openModelDetail(id: string, navIds?: string[]): void {
     </div>
     <div class="d-sec">
       <h4>${esc(t('modal.compositionTitle'))}</h4>
-      <div class="anat-row" style="grid-template-columns:52px 1fr;margin-bottom:8px"><span class="anat-label">${esc(t('common.cost'))}</span><div class="stack">${segs(CATS.map(c => r.cost[c.key]), r.cost.total, 0.1)}</div></div>
+      <div class="anat-row" style="grid-template-columns:52px 1fr;margin-bottom:8px"><span class="anat-label">${esc(t('common.cost'))}</span><div class="stack">${segs(CATS.map(c => r.cost[c.key]), baseCostTotal, 0.1)}</div></div>
       <div class="anat-row" style="grid-template-columns:52px 1fr"><span class="anat-label">${esc(t('common.tokens'))}</span><div class="stack stack--thin">${segs(CATS.map(c => r.tokens[c.key]), r.tokens.total, 0.12)}</div></div>
     </div>
     <div class="d-sec">
@@ -183,9 +184,9 @@ export function openModelDetail(id: string, navIds?: string[]): void {
           <tbody>${visibleCats
             .map(
               c =>
-                `<tr><td><span class="lvl"><span class="sw c-${c.key}"></span>${c.label}</span></td><td class="is-num">${tok(r.tokens[c.key])}</td><td class="is-num">${usd2(r.pricing[c.price])}</td><td class="is-num">${usd(r.cost[c.key], 2)}</td><td class="is-num">${pct(r.cost.total ? r.cost[c.key] / r.cost.total : 0, 1)}</td></tr>`,
+                `<tr><td><span class="lvl"><span class="sw c-${c.key}"></span>${c.label}</span></td><td class="is-num">${tok(r.tokens[c.key])}</td><td class="is-num">${usd2(r.pricing[c.price])}</td><td class="is-num">${usd(r.cost[c.key], 2)}</td><td class="is-num">${pct(baseCostTotal ? r.cost[c.key] / baseCostTotal : 0, 1)}</td></tr>`,
             )
-            .join('')}</tbody>
+            .join('')}${r.longExtraCost > 0 ? `<tr><td>${esc(t('modal.longContextExtra'))}</td><td class="is-num">—</td><td class="is-num">—</td><td class="is-num">${usd(r.longExtraCost, 2)}</td><td class="is-num">—</td></tr>` : ''}</tbody>
         </table>
       </div>
     </div>
@@ -214,7 +215,8 @@ export function openSessionDetail(s: SessionItem, list?: SessionItem[]): void {
   isShortcutsOpen = false;
   store.state.detail = s.id;
   const hr = s.input + s.cacheHit ? s.cacheHit / (s.input + s.cacheHit) : 0;
-  const per1m = s.tokens ? s.cost / (s.tokens / 1e6) : 0;
+  const displayCost = s.cost + (s.longExtraCost || 0);
+  const per1m = s.tokens ? displayCost / (s.tokens / 1e6) : 0;
 
   if (list && list.length > 1) {
     const idx = list.findIndex(x => x.id === s.id);
@@ -229,7 +231,7 @@ export function openSessionDetail(s: SessionItem, list?: SessionItem[]): void {
 
   document.getElementById('dBody')!.innerHTML = `
     <div class="d-stat-grid d-stat-grid--4">
-      <div class="d-stat"><div class="d-stat-k">${esc(t('modal.totalCost'))}</div><div class="d-stat-v">${usd(s.cost, 2)}</div></div>
+      <div class="d-stat"><div class="d-stat-k">${esc(t('modal.totalCost'))}</div><div class="d-stat-v">${usd(displayCost, 2)}</div></div>
       <div class="d-stat"><div class="d-stat-k">${esc(t('sessions.colCalls'))}</div><div class="d-stat-v">${int(s.calls)}</div></div>
       <div class="d-stat"><div class="d-stat-k">${esc(t('sessions.colPeakPrompt'))}</div><div class="d-stat-v">${tok(s.maxPrompt)}</div></div>
       <div class="d-stat"><div class="d-stat-k">${esc(t('modal.statCacheHit'))}</div><div class="d-stat-v">${pct(hr, 1)}</div></div>

@@ -152,7 +152,8 @@ export function createOverviewView(
   );
   const legendChunks: TextChunk[] = [];
   for (const c of visibleCats) {
-    const share = totals.cost.total > 0 ? totals.cost[c.key] / totals.cost.total : 0;
+    const baseCostTotal = visibleCats.reduce((sum, cat) => sum + totals.cost[cat.key], 0);
+    const share = baseCostTotal > 0 ? totals.cost[c.key] / baseCostTotal : 0;
     legendChunks.push(chunk('■ ', { fg: palette.cats[c.key] }));
     legendChunks.push(chunk(`${c.label} `, { fg: palette.textSecondary }));
     legendChunks.push(chunk(`${pct(share, 1)} (${usd2(totals.cost[c.key])})   `, { fg: palette.muted }));

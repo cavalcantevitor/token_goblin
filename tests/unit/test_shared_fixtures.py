@@ -9,6 +9,7 @@ from pathlib import Path
 
 from collector.adapters.claude_code import collect_claude_code
 from collector.adapters.codex import collect_codex
+from collector.aggregator import extract_all
 from collector.pricing import ZERO_PRICING, call_cost, ts_to_month_date_hour
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -125,9 +126,37 @@ class TestSharedFixtures(unittest.TestCase):
         self.assertEqual(long_calls, expected["longCalls"])
         self.assertAlmostEqual(base_total, expected["baseCost"], places=6)
         self.assertAlmostEqual(extra_total, expected["longExtraCost"], places=6)
-        # Current collector hourly buckets store base cost only. PR 1.2 flips this.
-        self.assertFalse(expected["hourlyCostIncludesExtra"])
-        self.assertAlmostEqual(expected["hourlyCost"], expected["baseCost"], places=6)
+        self.assertTrue(expected["hourlyCostIncludesExtra"])
+        self.assertAlmostEqual(expected["hourlyCost"], expected["baseCost"] + expected["longExtraCost"], places=6)
+
+    def test_collector_hourly_cost_includes_long_context_extra(self) -> None:
+        line = {
+            "type": "assistant",
+            "requestId": "req_long",
+            "timestamp": "2026-04-18T16:00:00Z",
+            "message": {
+                "model": "gpt-5.4",
+                "usage": {
+                    "input_tokens": 50000,
+                    "cache_read_input_tokens": 230000,
+                    "cache_creation_input_tokens": 0,
+                    "output_tokens": 2000,
+                },
+            },
+        }
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            proj = home / ".claude" / "projects" / "-tmp-long"
+            proj.mkdir(parents=True)
+            (proj / "session.jsonl").write_text(json.dumps(line) + "\n", encoding="utf-8")
+            payload = extract_all(home=home, use_cache=False, cache_path=home / "cache.json")
+        self.assertEqual(len(payload["hourly"]), 1)
+        hourly_cost = payload["hourly"][0]["cost"]
+        record = payload["records"][0]
+        self.assertGreater(record["longExtraCost"], 0)
+        session = payload["sessions"][0]
+        self.assertAlmostEqual(session["cost"] + session["longExtraCost"], hourly_cost, places=5)
+        self.assertLess(session["cost"], hourly_cost)
 
     def test_unpriced_model_costs_zero(self) -> None:
         catalog = _load("pricing/catalog.min.json")

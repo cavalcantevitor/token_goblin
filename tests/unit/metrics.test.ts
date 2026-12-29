@@ -183,6 +183,25 @@ describe('core/metrics', () => {
     expect(apiOnly[0].tool).toBe('Hermes');
   });
 
+  it('adds stored long-context extra to the total without changing category costs', () => {
+    const record: UsageRecord = {
+      ...SAMPLE_RECORDS[0],
+      longCalls: 1,
+      longExtraCost: 1.25,
+    };
+    const [row] = enrichRecords([record]);
+    const base =
+      (record.tokens.input * record.pricing.input +
+        record.tokens.cacheHit * record.pricing.cache_read +
+        record.tokens.cacheWrite * record.pricing.cache_write +
+        (record.tokens.reasoning + record.tokens.answer) * record.pricing.output) /
+      1e6;
+    expect(row.cost.input).toBeCloseTo((record.tokens.input * record.pricing.input) / 1e6, 6);
+    expect(row.cost.total).toBeCloseTo(base + 1.25, 6);
+    expect(agg([row]).cost.total).toBeCloseTo(base + 1.25, 6);
+    expect(agg([row]).longExtraCost).toBeCloseTo(1.25, 6);
+  });
+
   it('aggregates totals and collapses by key accurately without double counting', () => {
     const rows = enrichRecords(SAMPLE_RECORDS);
     const pricingMap = { 'gpt-5.4': PRICING_GPT, 'gemini-3-flash': PRICING_FLASH };

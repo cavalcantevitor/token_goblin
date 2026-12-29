@@ -174,7 +174,7 @@ export function renderTopSessions(): void {
             <td class="is-num">${int(s.calls)}</td>
             <td class="is-num">${tok(s.maxPrompt)}</td>
             <td class="is-num">${pct(hr)}</td>
-            <td class="is-num" style="font-weight:600">${usd(s.cost, 2)}</td>
+            <td class="is-num" style="font-weight:600">${usd(s.cost + (s.longExtraCost || 0), 2)}</td>
             <td class="col-cue"><span class="row-cue" aria-hidden="true">${ic('chev-right')}</span></td>
           </tr>`;
         })
@@ -188,7 +188,7 @@ export function renderTopSessions(): void {
           return `<button class="mob-card" data-sess-id="${esc(s.id)}" type="button">
             <div class="mob-card-top">
               <span class="mob-card-title">${esc(s.title)}</span>
-              <span class="mob-card-cost">${usd(s.cost, 2)}</span>
+              <span class="mob-card-cost">${usd(s.cost + (s.longExtraCost || 0), 2)}</span>
             </div>
             <div class="mob-card-meta">
               <span>${esc(s.tool)}</span>

@@ -81,7 +81,9 @@ export function enrichRecords(records: UsageRecord[]): EnrichedRecord[] {
     for (const c of CATS) {
       cost[c.key] = (r.tokens[c.key] * r.pricing[c.price]) / 1e6;
     }
-    cost.total = CATS.reduce((s, c) => s + cost[c.key], 0);
+    const baseTotal = CATS.reduce((s, c) => s + cost[c.key], 0);
+    // Category amounts stay on base rates. The stored long-context extra is added only to the total.
+    cost.total = baseTotal + (r.longExtraCost || 0);
     const totalTokens = CATS.reduce((s, c) => s + r.tokens[c.key], 0);
     const savings = (r.tokens.cacheHit * (r.pricing.input - r.pricing.cache_read)) / 1e6;
     return {
@@ -120,6 +122,16 @@ export interface AggResult {
   longCalls: number;
   longExtraCost: number;
   ctxBuckets: Record<string, number>;
+}
+
+/** Sum of the five base-rate category costs. Use this as the denominator for category shares. */
+export function categoryCostBase(cost: Record<CatKey, number>): number {
+  return CATS.reduce((sum, c) => sum + (cost[c.key] || 0), 0);
+}
+
+/** Session payloads store base cost. Display adds the long-context extra without rewriting the payload. */
+export function sessionDisplayCost(session: { cost: number; longExtraCost?: number }): number {
+  return session.cost + (session.longExtraCost || 0);
 }
 
 export function agg(rows: (EnrichedRecord | CollapsedRow)[]): AggResult {
