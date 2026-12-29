@@ -1,8 +1,12 @@
 import json
 import sqlite3
 import tempfile
+import threading
 import unittest
+import urllib.error
+import urllib.request
 from pathlib import Path
+from unittest.mock import patch
 
 from collector.adapters.acp import collect_acp
 from collector.adapters.antigravity import load_ag_enums
@@ -419,6 +423,80 @@ class TestCollector(unittest.TestCase):
             many.append({"id": "today-cheap", "date": "2026-04-18", "hour": 21, "cost": 0.15, "tool": "Codex", "title": "today"})
             merged = _merge_top_and_recent_sessions(many, limit_each=80)
             self.assertIn("today-cheap", {s["id"] for s in merged})
+
+    def test_refresh_requires_token_and_local_origin(self) -> None:
+        from collector.server import run_server
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            dist = root / "dist"
+            dist.mkdir()
+            (dist / "index.html").write_text(
+                "<!DOCTYPE html><html><head><title>Token Goblin</title></head>"
+                "<body><script type=\"module\" src=\"./assets/app.js\"></script></body></html>",
+                encoding="utf-8",
+            )
+            data_path = root / "usage.v2.json"
+            payload = {"schemaVersion": 2, "records": [], "sessions": [], "sourcesStatus": []}
+            started = threading.Event()
+            holder: dict[str, object] = {}
+
+            def fake_extract(**_kwargs):
+                return payload
+
+            def serve() -> None:
+                from http.server import ThreadingHTTPServer
+                from collector import server as server_mod
+
+                original = server_mod.ThreadingHTTPServer
+
+                def capture(addr, handler):
+                    httpd = original(addr, handler)
+                    holder["httpd"] = httpd
+                    started.set()
+                    return httpd
+
+                with patch.object(server_mod, "extract_all", fake_extract), patch.object(
+                    server_mod, "ThreadingHTTPServer", capture
+                ):
+                    run_server(root, data_path, host="127.0.0.1", port=0)
+
+            thread = threading.Thread(target=serve, daemon=True)
+            thread.start()
+            self.assertTrue(started.wait(5))
+            httpd = holder["httpd"]
+            port = httpd.server_address[1]
+            base = f"http://127.0.0.1:{port}"
+            try:
+                with urllib.request.urlopen(base + "/", timeout=5) as resp:
+                    html = resp.read().decode("utf-8")
+                    csp = resp.headers.get("Content-Security-Policy", "")
+                self.assertIn('name="tg-refresh-token"', html)
+                self.assertIn("script-src 'self'", csp)
+                self.assertNotIn("unsafe-inline", csp.split("script-src", 1)[1])
+                token = html.split('name="tg-refresh-token" content="', 1)[1].split('"', 1)[0]
+
+                def post(headers: dict[str, str]) -> int:
+                    req = urllib.request.Request(base + "/api/refresh", method="POST", headers=headers)
+                    try:
+                        with urllib.request.urlopen(req, timeout=5) as resp:
+                            return resp.status
+                    except urllib.error.HTTPError as err:
+                        return err.code
+
+                self.assertEqual(post({}), 403)
+                self.assertEqual(
+                    post({"X-Token-Goblin-Refresh": token, "Origin": f"http://127.0.0.1:{port}"}),
+                    200,
+                )
+                self.assertEqual(
+                    post({"X-Token-Goblin-Refresh": token, "Origin": "http://evil.example"}),
+                    403,
+                )
+            finally:
+                httpd.shutdown()
+                httpd.server_close()
+                thread.join(timeout=5)
 
 
 if __name__ == "__main__":

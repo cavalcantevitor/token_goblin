@@ -220,7 +220,15 @@ async function refreshLiveData(): Promise<void> {
   }
   try {
     if (store.apiAvailable) {
-      const res = await fetch('/api/refresh', { method: 'POST' });
+      const refreshToken = document.querySelector('meta[name="tg-refresh-token"]')?.getAttribute('content') || '';
+      const res = await fetch('/api/refresh', {
+        method: 'POST',
+        headers: refreshToken ? { 'X-Token-Goblin-Refresh': refreshToken } : undefined,
+      });
+      if (res.status === 403) {
+        showToast(t('toast.refreshForbidden'));
+        return;
+      }
       if (!res.ok) throw new Error('Refresh failed');
       const next = (await res.json()) as TokenGoblinPayload;
       store.setPayload(next, true);
