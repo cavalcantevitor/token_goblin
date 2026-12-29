@@ -474,6 +474,8 @@ export const en = {
   'toast.refreshUnavailable': 'Local server unavailable for refresh',
   'toast.jsonLoaded': 'Data loaded ({count} records)',
   'toast.fileImported': 'Imported {format} ({count} records)',
+  'toast.importWarnings': 'Imported with {count} warnings',
+  'sessions.unpricedModel': 'No price for model: {model}',
   'toast.jsonInvalid': 'Unsupported or invalid file (expected Token Goblin JSON, ccusage, tokscale, CSV, or JSONL)',
   'toast.linkedFileRefreshed': 'Linked file refreshed ({count} records)',
   'toast.linkedFileSaved': 'File linked locally — press R or Refresh anytime',

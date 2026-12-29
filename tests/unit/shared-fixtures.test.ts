@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { tryParseJsonlSession } from '@token-goblin/core/importers';
+import { importUsageText } from '@token-goblin/core/importers';
 import { callCost, tsToMonthDateHour, ZERO_PRICING } from '@token-goblin/core/pricing';
 import type { ModelPricing, TokenBreakdown, UsageRecord } from '@token-goblin/core/types';
 
@@ -95,6 +96,18 @@ describe('shared fixtures', () => {
     expect(extraTotal).toBeCloseTo(expected.longExtraCost, 6);
     expect(expected.hourlyCostIncludesExtra).toBe(true);
     expect(expected.hourlyCost).toBeCloseTo(expected.baseCost + expected.longExtraCost, 6);
+  });
+
+  it('warns when an imported model has no price', () => {
+    const expected = load<{ model: string; warning: string }>('pricing/unpriced-model.expected.json');
+    const line = JSON.stringify({
+      type: 'assistant',
+      requestId: 'req_unpriced',
+      timestamp: '2026-04-18T18:00:00Z',
+      message: { model: expected.model, usage: { input_tokens: 1000, output_tokens: 100 } },
+    });
+    const parsed = importUsageText(line, 'unpriced.jsonl');
+    expect(parsed.warnings).toContain(expected.warning);
   });
 
   it('prices an unknown model at zero', () => {

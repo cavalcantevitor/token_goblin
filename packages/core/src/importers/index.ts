@@ -1,4 +1,5 @@
 import type { ImportFormat, ImportResult } from '../types/payload';
+import { isUnpricedModel } from '../pricing';
 import { isCcusagePayload, parseCcusagePayload } from './ccusage';
 import { tryParseCsvUsage } from './csv';
 import { tryParseJsonlSession } from './jsonl';
@@ -18,6 +19,19 @@ export const IMPORT_FORMAT_LABELS: Record<ImportFormat, string> = {
   'jsonl-codex': 'Codex JSONL',
 };
 
+function withUnpricedWarnings(result: ImportResult): ImportResult {
+  const warnings = [...result.warnings];
+  for (const record of result.payload.records) {
+    const tokens = record.tokens.input + record.tokens.cacheHit + record.tokens.cacheWrite + record.tokens.reasoning + record.tokens.answer;
+    if (tokens <= 0 || !isUnpricedModel(record.model, result.payload.pricing)) continue;
+    const code = `unpriced-model:${record.model}`;
+    if (!warnings.includes(code)) warnings.push(code);
+    const status = result.payload.sourcesStatus.find(s => s.tool === record.tool);
+    if (status && !status.warnings.includes(code)) status.warnings.push(code);
+  }
+  return { ...result, warnings };
+}
+
 export function importUsageText(text: string, filename = ''): ImportResult {
   const trimmed = text.trim();
   if (!trimmed) {
@@ -29,25 +43,25 @@ export function importUsageText(text: string, filename = ''): ImportResult {
     try {
       const parsed = JSON.parse(trimmed) as unknown;
       if (isTokenGoblinPayload(parsed)) {
-        return normalizeTokenGoblinPayload(parsed);
+        return withUnpricedWarnings(normalizeTokenGoblinPayload(parsed));
       }
       if (isCcusagePayload(parsed)) {
-        return parseCcusagePayload(parsed as Record<string, unknown>);
+        return withUnpricedWarnings(parseCcusagePayload(parsed as Record<string, unknown>));
       }
       if (isTokscalePayload(parsed)) {
-        return parseTokscalePayload(parsed as Record<string, unknown>);
+        return withUnpricedWarnings(parseTokscalePayload(parsed as Record<string, unknown>));
       }
     } catch {
       // Could be newline-delimited JSONL
     }
 
     const jsonl = tryParseJsonlSession(trimmed, filename || 'session.jsonl');
-    if (jsonl) return jsonl;
+    if (jsonl) return withUnpricedWarnings(jsonl);
   }
 
   // 2. Try CSV billing / usage formats
   const csv = tryParseCsvUsage(trimmed);
-  if (csv) return csv;
+  if (csv) return withUnpricedWarnings(csv);
 
   throw new Error('Unsupported or invalid usage file format');
 }

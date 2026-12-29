@@ -310,6 +310,13 @@ export function renderTable(): void {
     : '';
 }
 
+function labelWarning(warning: string): string {
+  if (warning.startsWith('unpriced-model:')) {
+    return t('sessions.unpricedModel', { model: warning.slice('unpriced-model:'.length) });
+  }
+  return warning;
+}
+
 export function renderSourcesStatus(): void {
   const list = store.payload.sourcesStatus || [];
   const totalWarn = list.reduce((s, x) => s + (x.warnings?.length || 0), 0);
@@ -328,7 +335,7 @@ export function renderSourcesStatus(): void {
         <div class="src-item-top"><span>${esc(st.tool)}</span>${st.warnings?.length ? `<span class="ds-badge ds-badge--warn">${esc(st.warnings.length === 1 ? t('sessions.warningOne') : t('sessions.warningMany', { count: st.warnings.length }))}</span>` : '<span class="src-ok">OK</span>'}</div>
         <div class="ds-mono" style="color:var(--text-muted)">${esc(t('sessions.lastData', { date: st.lastActivityAt || '—' }))}</div>
         <div class="meta-row ds-mono" style="color:var(--text-muted)"><span>${int(st.sessions)} ${esc(t('common.sessions'))}</span><span>${int(st.calls)} ${esc(t('common.callsShort'))}</span></div>
-        ${st.warnings?.length ? `<div style="color:var(--status-warn);margin-top:4px">${st.warnings.map(esc).join('<br>')}</div>` : ''}
+        ${st.warnings?.length ? `<div style="color:var(--status-warn);margin-top:4px">${st.warnings.map(w => esc(labelWarning(w))).join('<br>')}</div>` : ''}
       </div>`,
     )
     .join('')}</div>`;

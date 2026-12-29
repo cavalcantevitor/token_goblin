@@ -476,6 +476,8 @@ export const ptBR: Messages = {
   'toast.refreshUnavailable': 'Servidor local indisponível para atualização',
   'toast.jsonLoaded': 'Dados carregados ({count} registros)',
   'toast.fileImported': 'Importado {format} ({count} registros)',
+  'toast.importWarnings': 'Importado com {count} avisos',
+  'sessions.unpricedModel': 'Sem preço para o modelo: {model}',
   'toast.jsonInvalid': 'Arquivo inválido ou não suportado (aceita JSON Token Goblin, ccusage, tokscale, CSV ou JSONL)',
   'toast.linkedFileRefreshed': 'Arquivo conectado atualizado ({count} registros)',
   'toast.linkedFileSaved': 'Arquivo conectado localmente — aperte R para atualizar',

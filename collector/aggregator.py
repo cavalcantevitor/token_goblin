@@ -93,6 +93,9 @@ def extract_all(
         prompt = inp + cr + cw
         if prompt > 0:
             r["ctxBuckets"][ctx_bucket(prompt)] += 1
+        token_total = inp + cr + cw + reas + ans
+        if model != "big-pickle" and model not in prices and token_total > 0:
+            unpriced_by_tool[tool].add(model)
         p = prices.get(model, ZERO_PRICING)
         base_c, extra, is_long = call_cost(p, inp, cr, cw, reas, ans)
         if is_long:
@@ -111,6 +114,7 @@ def extract_all(
 
     sessions_list: list[dict[str, Any]] = []
     sources_status: list[dict[str, Any]] = []
+    unpriced_by_tool: dict[str, set[str]] = defaultdict(set)
 
     codex_sess, codex_st = collect_codex(home, prices, add_call, cache=parse_cache)
     sessions_list.extend(codex_sess)
@@ -145,6 +149,13 @@ def extract_all(
         sessions_list.extend(extra_sess)
         if extra_st["sessions"] > 0 or extra_st["calls"] > 0 or extra_st["warnings"]:
             sources_status.append(extra_st)
+
+    for status in sources_status:
+        missing = sorted(unpriced_by_tool.get(status.get("tool"), set()))
+        for model in missing:
+            code = f"unpriced-model:{model}"
+            if code not in status.setdefault("warnings", []):
+                status["warnings"].append(code)
 
     parse_cache.save()
 

@@ -158,6 +158,48 @@ class TestSharedFixtures(unittest.TestCase):
         self.assertAlmostEqual(session["cost"] + session["longExtraCost"], hourly_cost, places=5)
         self.assertLess(session["cost"], hourly_cost)
 
+    def test_unpriced_model_emits_warning(self) -> None:
+        expected = _load("pricing/unpriced-model.expected.json")
+        line = {
+            "type": "assistant",
+            "requestId": "req_unpriced",
+            "timestamp": "2026-04-18T18:00:00Z",
+            "message": {
+                "model": expected["model"],
+                "usage": {"input_tokens": 1000, "output_tokens": 100},
+            },
+        }
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            proj = home / ".claude" / "projects" / "-tmp-unpriced"
+            proj.mkdir(parents=True)
+            (proj / "session.jsonl").write_text(json.dumps(line) + "\n", encoding="utf-8")
+            from collector.aggregator import extract_all
+            payload = extract_all(home=home, use_cache=False, cache_path=home / "cache.json")
+        claude = next(s for s in payload["sourcesStatus"] if s["tool"] == "Claude Code")
+        self.assertIn(expected["warning"], claude["warnings"])
+        self.assertEqual(payload["records"][0]["tokens"]["input"], 1000)
+
+    def test_big_pickle_does_not_warn_as_unpriced(self) -> None:
+        line = {
+            "type": "assistant",
+            "requestId": "req_pickle",
+            "timestamp": "2026-04-18T18:00:00Z",
+            "message": {
+                "model": "big-pickle",
+                "usage": {"input_tokens": 1000, "output_tokens": 100},
+            },
+        }
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            proj = home / ".claude" / "projects" / "-tmp-pickle"
+            proj.mkdir(parents=True)
+            (proj / "session.jsonl").write_text(json.dumps(line) + "\n", encoding="utf-8")
+            from collector.aggregator import extract_all
+            payload = extract_all(home=home, use_cache=False, cache_path=home / "cache.json")
+        claude = next(s for s in payload["sourcesStatus"] if s["tool"] == "Claude Code")
+        self.assertFalse(any(w.startswith("unpriced-model:") for w in claude["warnings"]))
+
     def test_unpriced_model_costs_zero(self) -> None:
         catalog = _load("pricing/catalog.min.json")
         spec = _load("pricing/unpriced-model.calls.json")
