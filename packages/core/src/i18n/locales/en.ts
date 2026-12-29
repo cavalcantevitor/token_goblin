@@ -165,7 +165,7 @@ export const en = {
   'endReason.error': 'Execution error',
   'endReason.active': 'In progress',
 
-  'note.claudeAntigravity': 'Local Antigravity logs do not separate thinking from answer tokens on this model.',
+  'note.claudeAntigravity': 'These local logs do not separate thinking tokens from answer tokens. Reasoning stays inside Answer.',
   'note.opencodeFree': 'Free model on OpenCode.',
 
   // Overview tab

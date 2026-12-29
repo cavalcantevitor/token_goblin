@@ -167,7 +167,7 @@ export const ptBR: Messages = {
   'endReason.error': 'Erro na execução',
   'endReason.active': 'Em andamento',
 
-  'note.claudeAntigravity': 'Os logs locais do Antigravity não separam thinking da resposta neste modelo.',
+  'note.claudeAntigravity': 'Estes logs locais não separam tokens de thinking dos tokens de resposta. O raciocínio permanece em Answer.',
   'note.opencodeFree': 'Modelo gratuito no OpenCode.',
 
   // Overview tab
