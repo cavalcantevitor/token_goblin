@@ -1,0 +1,19 @@
+{
+  "model": "gpt-5.4",
+  "calls": [
+    {
+      "input": 1000,
+      "cacheHit": 0,
+      "cacheWrite": 0,
+      "reasoning": 0,
+      "answer": 100
+    },
+    {
+      "input": 50000,
+      "cacheHit": 160000,
+      "cacheWrite": 0,
+      "reasoning": 1000,
+      "answer": 1000
+    }
+  ]
+}

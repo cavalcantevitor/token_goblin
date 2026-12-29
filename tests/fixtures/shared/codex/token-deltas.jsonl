@@ -1,0 +1,4 @@
+{"type":"turn_context","timestamp":"2026-04-18T11:00:00Z","payload":{"model":"gpt-5.4","cwd":"/tmp/proj","effort":"high"}}
+{"type":"event_msg","timestamp":"2026-04-18T11:00:01Z","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":1000,"cached_input_tokens":400,"output_tokens":200,"reasoning_output_tokens":50}}}}
+{"type":"event_msg","timestamp":"2026-04-18T11:00:02Z","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":1000,"cached_input_tokens":400,"output_tokens":200,"reasoning_output_tokens":50}}}}
+{"type":"event_msg","timestamp":"2026-04-18T11:05:00Z","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":1600,"cached_input_tokens":700,"output_tokens":350,"reasoning_output_tokens":80}}}}

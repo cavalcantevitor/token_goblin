@@ -1,0 +1,10 @@
+{
+  "fixtureVersion": 1,
+  "kind": "long-context",
+  "model": "gpt-5.4",
+  "longCalls": 1,
+  "baseCost": 0.199,
+  "longExtraCost": 0.18,
+  "hourlyCostIncludesExtra": false,
+  "hourlyCost": 0.199
+}

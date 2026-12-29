@@ -1,0 +1,16 @@
+{
+  "fixtureVersion": 1,
+  "kind": "codex-jsonl",
+  "calls": 2,
+  "model": "gpt-5.4",
+  "level": "medium",
+  "date": "2026-04-18",
+  "tokens": {
+    "input": 900,
+    "cacheHit": 250,
+    "cacheWrite": 0,
+    "reasoning": 30,
+    "answer": 110
+  },
+  "notes": "Second call uses last_token_usage: input 100, cacheHit 50, reasoning 10, answer 30. First call: input 800, cacheHit 200, reasoning 20, answer 80."
+}
