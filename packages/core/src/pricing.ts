@@ -64,6 +64,13 @@ export function resolveModelPricing(
   return { ...ZERO_PRICING };
 }
 
+/** True when the model is absent from the catalog and is not the intentional free OpenCode id. */
+export function isUnpricedModel(model: string, catalog: Record<string, ModelPricing> = getBundledPricing()): boolean {
+  if (!model || model === 'big-pickle') return false;
+  const resolved = resolveModelPricing(model, catalog);
+  return resolved.input === 0 && resolved.output === 0 && resolved.cache_read === 0 && resolved.cache_write === 0;
+}
+
 export function callCost(
   pricing: ModelPricing,
   inp: number,

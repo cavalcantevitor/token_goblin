@@ -305,10 +305,12 @@ async function bootstrap(): Promise<void> {
       applyLoadedPayload(result.payload, false);
       syncZeroServerControls();
       showToast(
-        t('toast.fileImported', {
-          format: IMPORT_FORMAT_LABELS[result.format],
-          count: result.recordCount,
-        }),
+        result.warnings.length
+          ? t('toast.importWarnings', { count: result.warnings.length })
+          : t('toast.fileImported', {
+              format: IMPORT_FORMAT_LABELS[result.format],
+              count: result.recordCount,
+            }),
       );
     } catch {
       showToast(t('toast.jsonInvalid'));
