@@ -38,6 +38,7 @@ export function tryParseJsonlSession(text: string, filename = 'session.jsonl'): 
   let curModel = 'unknown';
   let curEffort = 'default';
   let prevCodexTot: { input_tokens: number; cached_input_tokens: number; output_tokens: number; reasoning_output_tokens: number } | null = null;
+  let codexNegativeDelta = false;
   const codexCalls: { model: string; level: string; ts: unknown; inp: number; cr: number; reas: number; ans: number }[] = [];
   let seq = 0;
 
@@ -106,16 +107,30 @@ export function tryParseJsonlSession(text: string, filename = 'session.jsonl'): 
           ? cur.reasoning_output_tokens - prevCodexTot.reasoning_output_tokens
           : cur.reasoning_output_tokens;
         prevCodexTot = cur;
-        if (di < 0 || do_ < 0) continue;
+        let useDi = di;
+        let useDc = dc;
+        let useDo = do_;
+        let useDr = dr;
+        if (di < 0 || do_ < 0) {
+          const last = info.last_token_usage as Record<string, number> | undefined;
+          if (!last) {
+            codexNegativeDelta = true;
+            continue;
+          }
+          useDi = Number(last.input_tokens) || 0;
+          useDc = Number(last.cached_input_tokens) || 0;
+          useDo = Number(last.output_tokens) || 0;
+          useDr = Number(last.reasoning_output_tokens) || 0;
+        }
         const model = curModel === 'codex-auto-review' ? 'gpt-5.4' : normalizeModelId(curModel);
         codexCalls.push({
           model,
           level: curEffort,
           ts: obj.timestamp,
-          inp: Math.max(0, di - dc),
-          cr: Math.max(0, dc),
-          reas: Math.max(0, dr),
-          ans: Math.max(0, do_ - dr),
+          inp: Math.max(0, useDi - useDc),
+          cr: Math.max(0, useDc),
+          reas: Math.max(0, useDr),
+          ans: Math.max(0, useDo - useDr),
         });
       }
     }
@@ -255,6 +270,7 @@ export function tryParseJsonlSession(text: string, filename = 'session.jsonl'): 
 
   const records = [...recordMap.values()];
   const warnings = records.some(r => r.date === INVALID_TIMESTAMP_DATE) ? ['invalid-timestamp'] : [];
+  if (codexNegativeDelta) warnings.push('codex-negative-delta');
   const payload: TokenGoblinPayload = {
     schemaVersion: 2,
     generatedAt: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC',

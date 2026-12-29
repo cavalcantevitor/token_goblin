@@ -66,7 +66,36 @@ describe('shared fixtures', () => {
     expect(sumTokens(records)).toEqual(expected.tokens);
   });
 
-  it.todo('codex negative delta matches Python last_token_usage');
+  it('matches Codex negative delta via last_token_usage', () => {
+    const expected = load<{
+      calls: number;
+      model: string;
+      level: string;
+      date: string;
+      tokens: TokenBreakdown;
+    }>('codex/negative-delta.expected.json');
+    const text = readFileSync(path.join(FIXTURES, 'codex/negative-delta.jsonl'), 'utf8');
+    const parsed = tryParseJsonlSession(text, 'negative-delta.jsonl');
+    expect(parsed).not.toBeNull();
+    const records = parsed!.payload.records;
+    expect(records.reduce((n, r) => n + r.calls, 0)).toBe(expected.calls);
+    expect(records[0].model).toBe(expected.model);
+    expect(records[0].level).toBe(expected.level);
+    expect(records[0].date).toBe(expected.date);
+    expect(sumTokens(records)).toEqual(expected.tokens);
+  });
+
+  it('skips a Codex negative delta when last_token_usage is missing', () => {
+    const expected = load<{ calls: number; warning: string; tokens: TokenBreakdown }>(
+      'codex/negative-delta-missing.expected.json',
+    );
+    const text = readFileSync(path.join(FIXTURES, 'codex/negative-delta-missing.jsonl'), 'utf8');
+    const parsed = tryParseJsonlSession(text, 'negative-delta-missing.jsonl');
+    expect(parsed).not.toBeNull();
+    expect(parsed!.payload.records.reduce((n, r) => n + r.calls, 0)).toBe(expected.calls);
+    expect(sumTokens(parsed!.payload.records)).toEqual(expected.tokens);
+    expect(parsed!.warnings).toContain(expected.warning);
+  });
 
   it('matches long-context call cost expected values', () => {
     const catalog = load<Record<string, ModelPricing>>('pricing/catalog.min.json');
