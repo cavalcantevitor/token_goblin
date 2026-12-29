@@ -178,7 +178,7 @@ export function openModelDetail(id: string, navIds?: string[]): void {
     </div>
     <div class="d-sec">
       <h4>${esc(t('modal.catBreakdownTitle'))}</h4>
-      <div class="ds-table-wrap">
+      <div class="ds-table-wrap desktop-table-only">
         <table class="ds-table">
           <thead><tr><th>${esc(t('modal.colCategory'))}</th><th class="is-num">${esc(t('common.tokens'))}</th><th class="is-num">${esc(t('common.currencyPer1m'))}</th><th class="is-num">${esc(t('common.cost'))}</th><th class="is-num">%</th></tr></thead>
           <tbody>${visibleCats
@@ -188,6 +188,14 @@ export function openModelDetail(id: string, navIds?: string[]): void {
             )
             .join('')}${r.longExtraCost > 0 ? `<tr><td>${esc(t('modal.longContextExtra'))}</td><td class="is-num">—</td><td class="is-num">—</td><td class="is-num">${usd(r.longExtraCost, 2)}</td><td class="is-num">—</td></tr>` : ''}</tbody>
         </table>
+      </div>
+      <div class="d-cat-list">
+        ${visibleCats
+          .map(
+            c => `<div class="d-cat-row"><span class="lvl"><span class="sw c-${c.key}"></span>${esc(c.label)}</span><span class="ds-mono">${tok(r.tokens[c.key])}</span><span class="ds-mono">${usd(r.cost[c.key], 2)}</span><span class="ds-mono">${pct(baseCostTotal ? r.cost[c.key] / baseCostTotal : 0, 1)}</span></div>`,
+          )
+          .join('')}
+        ${r.longExtraCost > 0 ? `<div class="d-cat-row"><span>${esc(t('modal.longContextExtra'))}</span><span class="ds-mono">—</span><span class="ds-mono">${usd(r.longExtraCost, 2)}</span><span class="ds-mono">—</span></div>` : ''}
       </div>
     </div>
     ${noteText ? `<div class="d-note">${esc(noteText)}</div>` : ''}`;

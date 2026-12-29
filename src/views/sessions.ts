@@ -308,6 +308,29 @@ export function renderTable(): void {
         .map(c => `<td class="is-num">${u === 'cost' ? usd(a.cost[c.key], 2) : tok(a.tokens[c.key])}</td>`)
         .join('')}<td class="is-num">${pct(totHr)}</td><td class="is-num">${u === 'cost' ? usd(a.cost.total, 2) : tok(a.tokens.total)}</td><td class="is-num">${usd2(a.tokens.total ? a.cost.total / (a.tokens.total / 1e6) : 0)}</td></tr>`
     : '';
+
+  const cards = document.getElementById('breakdownMobCards');
+  if (cards) {
+    cards.innerHTML = sorted.length
+      ? sorted
+          .map(r => {
+            const per1m = r.tokens.total ? r.cost.total / (r.tokens.total / 1e6) : 0;
+            return `<button class="mob-card" data-row="${esc(r.id)}" type="button">
+              <div class="mob-card-top">
+                <span class="mob-card-title">${esc(r.model)}</span>
+                <span class="mob-card-cost">${usd(r.cost.total, 2)}</span>
+              </div>
+              <div class="mob-card-meta">
+                <span>${esc(levelLabel(r.level))}</span>
+                <span>${esc(r.tools.join(' + '))}</span>
+                <span class="ds-mono">${tok(r.tokens.total)} ${esc(t('common.tokens'))}</span>
+                <span class="ds-mono">${usd2(per1m)} ${esc(t('common.currencyPer1m'))}</span>
+              </div>
+            </button>`;
+          })
+          .join('')
+      : `<div class="empty-msg">${esc(t('sessions.emptyRows'))}</div>`;
+  }
 }
 
 function labelWarning(warning: string): string {

@@ -653,7 +653,7 @@ async function bootstrap(): Promise<void> {
     }
     const row = target.closest<HTMLElement>('[data-row]');
     if (row?.dataset.row && !target.closest('.ds-modal')) {
-      const container = row.closest('#rankRows, #tbody');
+      const container = row.closest('#rankRows, #tbody, #breakdownMobCards');
       const siblingIds = container
         ? Array.from(container.querySelectorAll<HTMLElement>('[data-row]'))
             .map(el => el.dataset.row!)

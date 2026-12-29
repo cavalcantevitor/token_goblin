@@ -353,6 +353,8 @@
   .tier-grid, .vs-pick, .roi-grid { grid-template-columns: 1fr; }
   .cache-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; }
   .cache-row .ds-meter { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 767px) {
   .desktop-table-only { display: none !important; }
   .mob-cards { display: flex; }
 }
