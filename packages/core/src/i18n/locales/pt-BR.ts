@@ -172,6 +172,7 @@ export const ptBR: Messages = {
 
   // Overview tab
   'overview.totalSpend': 'Gasto total',
+  'overview.longContextShare': 'Inclui {val} de contexto longo',
   'overview.apiShort': 'API',
   'overview.subShort': 'Assin.',
   'overview.tokensProcessed': 'Tokens processados',
@@ -414,6 +415,7 @@ export const ptBR: Messages = {
   'modal.statCacheHit': 'Cache hit',
   'modal.compositionTitle': 'Composição (custo e tokens)',
   'modal.catBreakdownTitle': 'Detalhamento por categoria',
+  'modal.longContextExtra': 'Contexto longo',
   'modal.colCategory': 'Categoria',
   'modal.outputInReasoning': 'Output em reasoning:',
   'modal.copySummary': 'Copiar resumo',

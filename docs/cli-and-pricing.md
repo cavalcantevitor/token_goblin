@@ -109,6 +109,8 @@ Token Goblin estimates costs completely offline using a 3-layer priority cascade
 
 All rates are in **USD per 1M tokens**. Long-context fields (`long_*`) apply when a single call's total prompt (`input + cacheHit + cacheWrite`) exceeds `long_threshold`.
 
+Record CSV `total_usd` is the base-rate cost plus `long_extra_usd`. Do not add those two columns together. Session CSV `cost_usd` stays the stored base session cost; the long-context extra remains in the session payload as `longExtraCost`.
+
 ```json
 {
   "my-custom-model": {

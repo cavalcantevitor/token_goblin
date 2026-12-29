@@ -73,9 +73,13 @@ describe('shared fixtures', () => {
       model: string;
       calls: { input: number; cacheHit: number; cacheWrite: number; reasoning: number; answer: number }[];
     }>('pricing/long-context.calls.json');
-    const expected = load<{ longCalls: number; baseCost: number; longExtraCost: number; hourlyCostIncludesExtra: boolean }>(
-      'pricing/long-context.expected.json',
-    );
+    const expected = load<{
+      longCalls: number;
+      baseCost: number;
+      longExtraCost: number;
+      hourlyCostIncludesExtra: boolean;
+      hourlyCost: number;
+    }>('pricing/long-context.expected.json');
     const pricing = catalog[spec.model];
     let baseTotal = 0;
     let extraTotal = 0;
@@ -89,7 +93,8 @@ describe('shared fixtures', () => {
     expect(longCalls).toBe(expected.longCalls);
     expect(baseTotal).toBeCloseTo(expected.baseCost, 6);
     expect(extraTotal).toBeCloseTo(expected.longExtraCost, 6);
-    expect(expected.hourlyCostIncludesExtra).toBe(false);
+    expect(expected.hourlyCostIncludesExtra).toBe(true);
+    expect(expected.hourlyCost).toBeCloseTo(expected.baseCost + expected.longExtraCost, 6);
   });
 
   it('prices an unknown model at zero', () => {

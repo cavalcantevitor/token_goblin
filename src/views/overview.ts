@@ -1,5 +1,5 @@
 import { CATS, esc, fmtMetric, fmtMonth, ic, int, levelHTML, nf, pct, providerLogo, segs, tok, usd, usd2 } from '../core/format';
-import { agg, catVal } from '../core/metrics';
+import { agg, catVal, categoryCostBase } from '../core/metrics';
 import { t } from '../i18n';
 import { store } from '../state/store';
 import { animateBarSizes, captureFlipPositions, playFlipPositions, prefersReducedMotion, tweenNumber } from '../ui/motion';
@@ -33,8 +33,9 @@ export function renderOverview(): void {
   const subCost = agg(f.filter(r => r.billing === 'subscription')).cost.total;
   const promptCost = a.cost.input + a.cost.cacheHit + a.cost.cacheWrite;
   const outputCost = a.cost.reasoning + a.cost.answer;
-  const promptPct = a.cost.total ? promptCost / a.cost.total : 0;
-  const outputPct = a.cost.total ? outputCost / a.cost.total : 0;
+  const baseCostTotal = categoryCostBase(a.cost);
+  const promptPct = baseCostTotal ? promptCost / baseCostTotal : 0;
+  const outputPct = baseCostTotal ? outputCost / baseCostTotal : 0;
   const per1m = a.tokens.total ? a.cost.total / (a.tokens.total / 1e6) : 0;
   const hitRate = a.tokens.input + a.tokens.cacheHit ? a.tokens.cacheHit / (a.tokens.input + a.tokens.cacheHit) : 0;
   const noCache = a.cost.total + a.savings;
@@ -68,6 +69,7 @@ export function renderOverview(): void {
       <div class="kpi-head"><span class="kpi-label">${esc(t('overview.totalSpend'))}</span>${dCostHtml}</div>
       <div class="kpi-val kpi-val--hero" id="kpiValCost">${usd(a.cost.total, 2)}</div>
       <div class="kpi-sub kpi-sub-row"><span>${esc(t('overview.apiShort'))} ${usd(apiCost, 2)}</span><span>${esc(t('overview.subShort'))} ${usd(subCost, 2)}</span></div>
+      ${a.longExtraCost > 0 ? `<div class="kpi-sub">${esc(t('overview.longContextShare', { val: usd(a.longExtraCost, 2) }))}</div>` : ''}
     </div>
     <div class="ds-card">
       <div class="kpi-head"><span class="kpi-label">${esc(t('overview.tokensProcessed'))}</span>${dTokHtml}</div>
@@ -96,7 +98,7 @@ export function renderOverview(): void {
   tweenNumber('kpi-per1m', document.getElementById('kpiValPer1m'), per1m, v => usd2(v));
   tweenNumber('kpi-sav', document.getElementById('kpiValSav'), a.savings, v => usd(v, 2));
 
-  document.getElementById('anatCost')!.innerHTML = segs(CATS.map(c => a.cost[c.key]), a.cost.total, 0.08, t('common.cost'));
+  document.getElementById('anatCost')!.innerHTML = segs(CATS.map(c => a.cost[c.key]), categoryCostBase(a.cost), 0.08, t('common.cost'));
   document.getElementById('anatTok')!.innerHTML = segs(CATS.map(c => a.tokens[c.key]), a.tokens.total, 0.1, t('common.tokens'));
   document.getElementById('anatomy')!.dataset.focus = store.state.focus || '';
 
@@ -112,7 +114,7 @@ export function renderOverview(): void {
     .map(c => {
       const v = a.cost[c.key];
       const tokCount = a.tokens[c.key];
-      const cs = a.cost.total ? v / a.cost.total : 0;
+      const cs = categoryCostBase(a.cost) ? v / categoryCostBase(a.cost) : 0;
       const ts = a.tokens.total ? tokCount / a.tokens.total : 0;
       const barW = v > 0 ? Math.max(3, cs * 100) : 0;
       return `<button class="cat-btn ${v === 0 ? 'is-zero' : ''}" data-cat="${c.key}" aria-pressed="${store.state.focus === c.key}">

@@ -106,7 +106,7 @@ def extract_all(
             hr["reasoning"] += reas
             hr["answer"] += ans
             hr["calls"] += 1
-            hr["cost"] += base_c
+            hr["cost"] += base_c + extra
         return extra
 
     sessions_list: list[dict[str, Any]] = []

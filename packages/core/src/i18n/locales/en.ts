@@ -170,6 +170,7 @@ export const en = {
 
   // Overview tab
   'overview.totalSpend': 'Total spend',
+  'overview.longContextShare': 'Includes {val} from long context',
   'overview.apiShort': 'API',
   'overview.subShort': 'Sub.',
   'overview.tokensProcessed': 'Tokens processed',
@@ -412,6 +413,7 @@ export const en = {
   'modal.statCacheHit': 'Cache hit',
   'modal.compositionTitle': 'Breakdown (cost and tokens)',
   'modal.catBreakdownTitle': 'Breakdown by category',
+  'modal.longContextExtra': 'Long context',
   'modal.colCategory': 'Category',
   'modal.outputInReasoning': 'Output in reasoning:',
   'modal.copySummary': 'Copy summary',

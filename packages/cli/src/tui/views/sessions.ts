@@ -1,5 +1,6 @@
 import { BoxRenderable, TextRenderable, type CliRenderer, type TextChunk } from '@opentui/core';
 import { fmtDayShort, fmtHour, int, levelLabel, pct, tok, usd2 } from '@token-goblin/core/format';
+import { sessionDisplayCost } from '@token-goblin/core/metrics';
 import type { TuiState, TuiViewData } from '../state';
 import { buildStackedBar, chunk, joinLines, padLeft, padRight, styled, type TuiPalette } from '../theme';
 
@@ -112,7 +113,7 @@ export function createSessionsView(
       chunk(padRight(modLbl, 22), { fg: palette.textSecondary, bg: bgCol }),
       chunk(padLeft(int(s.calls), 6), { fg: palette.textSecondary, bg: bgCol }),
       chunk(padLeft(pct(hr), 8), { fg: low ? palette.warn : palette.ok, bg: bgCol }),
-      chunk(padLeft(usd2(s.cost), 10), { fg: palette.text, bg: bgCol, bold: isSel }),
+      chunk(padLeft(usd2(sessionDisplayCost(s)), 10), { fg: palette.text, bg: bgCol, bold: isSel }),
     ]);
   });
 
@@ -159,9 +160,9 @@ export function createSessionsView(
         fg: selected.maxPrompt > 200_000 ? palette.warn : palette.text,
       }),
       chunk(`Total tokens: ${tok(selected.tokens)}   `, { fg: palette.text }),
-      chunk(`Cost: ${usd2(selected.cost)}`, { fg: palette.accent, bold: true }),
+      chunk(`Cost: ${usd2(sessionDisplayCost(selected))}`, { fg: palette.accent, bold: true }),
       ...(selected.longExtraCost > 0
-        ? [chunk(`  (+${usd2(selected.longExtraCost)} >200k)`, { fg: palette.warn, bold: true })]
+        ? [chunk(`  (long context ${usd2(selected.longExtraCost)})`, { fg: palette.warn, bold: true })]
         : []),
     ]);
     inspLines.push(stack);
