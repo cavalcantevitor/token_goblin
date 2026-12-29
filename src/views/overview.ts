@@ -155,7 +155,10 @@ export function renderMonthly(): void {
     if (id && bar.style.height) prevHeights.set(id, bar.style.height);
   });
 
-  cols.style.gridTemplateColumns = `repeat(${Math.max(byM.length, 1)}, minmax(0, 1fr))`;
+  const phoneChart = window.innerWidth <= 767;
+  cols.style.gridTemplateColumns = `repeat(${Math.max(byM.length, 1)}, minmax(${phoneChart ? 0 : 44}px, 1fr))`;
+  const stage = document.querySelector<HTMLElement>('.month-stage');
+  if (stage) stage.style.minWidth = phoneChart && byM.length > 6 ? `${byM.length * 44}px` : '';
   cols.dataset.focus = store.state.focus || '';
 
   cols.innerHTML = byM

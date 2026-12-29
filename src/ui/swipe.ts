@@ -169,12 +169,17 @@ export function initPullToRefresh(
   let ready = false;
   let busy = false;
 
+  const pageScrollTop = () => {
+    if (isCompactLayout()) return window.scrollY || document.documentElement.scrollTop || 0;
+    return scroll.scrollTop;
+  };
+
   document.addEventListener(
     'touchstart',
     e => {
       if (busy || !isCompactLayout() || !isEnabled() || e.touches.length !== 1) return;
       if (
-        scroll.scrollTop > 2 ||
+        pageScrollTop() > 2 ||
         document.getElementById('filterSidebar')?.classList.contains('is-sheet-open') ||
         document.getElementById('drawerBackdrop')?.classList.contains('is-open')
       ) {
@@ -192,7 +197,7 @@ export function initPullToRefresh(
     e => {
       if (!pulling || e.touches.length !== 1) return;
       const dy = e.touches[0].clientY - sy;
-      if (dy <= 10 || scroll.scrollTop > 2) {
+      if (dy <= 10 || pageScrollTop() > 2) {
         pill.classList.remove('is-show');
         pill.style.transform = 'translate(-50%, -48px)';
         ready = false;
