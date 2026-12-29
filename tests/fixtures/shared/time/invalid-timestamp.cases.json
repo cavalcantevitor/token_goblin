@@ -4,12 +4,20 @@
     {
       "id": "empty",
       "input": "",
-      "invalid": true
+      "invalid": true,
+      "month": "1970-01",
+      "date": "1970-01-01",
+      "hour": null,
+      "warning": "invalid-timestamp"
     },
     {
       "id": "garbage",
       "input": "not-a-date",
-      "invalid": true
+      "invalid": true,
+      "month": "1970-01",
+      "date": "1970-01-01",
+      "hour": null,
+      "warning": "invalid-timestamp"
     },
     {
       "id": "iso-z",

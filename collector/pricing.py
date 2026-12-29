@@ -197,9 +197,13 @@ def find_ccusage_bin(home: Path = HOME) -> str | None:
     return shutil.which("ccusage")
 
 
+INVALID_TIMESTAMP_MONTH = "1970-01"
+INVALID_TIMESTAMP_DATE = "1970-01-01"
+
+
 def ts_to_month_date_hour(ts: Any) -> tuple[str, str, int | None]:
     if not ts:
-        return "2026-06", "2026-06-01", None
+        return INVALID_TIMESTAMP_MONTH, INVALID_TIMESTAMP_DATE, None
     if isinstance(ts, (int, float)):
         if ts > 1e12:
             ts = ts / 1000.0
@@ -212,7 +216,7 @@ def ts_to_month_date_hour(ts: Any) -> tuple[str, str, int | None]:
         if hour is not None and (hour < 0 or hour > 23):
             hour = None
         return m.group(1)[:7], m.group(1), hour
-    return "2026-06", "2026-06-01", None
+    return INVALID_TIMESTAMP_MONTH, INVALID_TIMESTAMP_DATE, None
 
 
 def ts_to_month_date(ts: Any) -> tuple[str, str]:

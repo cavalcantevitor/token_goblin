@@ -169,15 +169,35 @@ class TestSharedFixtures(unittest.TestCase):
         self.assertAlmostEqual(base, expected["baseCost"], places=6)
         self.assertAlmostEqual(extra, expected["extraCost"], places=6)
 
-    def test_valid_timestamps_match_shared_cases(self) -> None:
+    def test_timestamps_match_shared_cases(self) -> None:
         cases = _load("time/invalid-timestamp.cases.json")["cases"]
         for case in cases:
-            if case["invalid"]:
-                continue
             month, date, hour = ts_to_month_date_hour(case["input"])
             self.assertEqual(month, case["month"], case["id"])
             self.assertEqual(date, case["date"], case["id"])
             self.assertEqual(hour, case["hour"], case["id"])
+            if case["invalid"]:
+                self.assertEqual(case["warning"], "invalid-timestamp")
+
+    def test_invalid_claude_timestamp_emits_warning(self) -> None:
+        line = {
+            "type": "assistant",
+            "requestId": "req_bad_ts",
+            "timestamp": "not-a-date",
+            "message": {
+                "model": "claude-sonnet-4-5",
+                "usage": {"input_tokens": 10, "output_tokens": 4},
+            },
+        }
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            proj = home / ".claude" / "projects" / "-tmp-bad-ts"
+            proj.mkdir(parents=True)
+            (proj / "session.jsonl").write_text(json.dumps(line) + "\n", encoding="utf-8")
+            payload = extract_all(home=home, use_cache=False, cache_path=home / "cache.json")
+        claude = next(s for s in payload["sourcesStatus"] if s["tool"] == "Claude Code")
+        self.assertIn("invalid-timestamp", claude["warnings"])
+        self.assertEqual(payload["records"][0]["date"], "1970-01-01")
 
 
 if __name__ == "__main__":

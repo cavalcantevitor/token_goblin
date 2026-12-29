@@ -99,10 +99,16 @@ export function ctxBucket(promptTokens: number): '<50k' | '50k-150k' | '150k-200
   return '>200k';
 }
 
+export const INVALID_TIMESTAMP_MONTH = '1970-01';
+export const INVALID_TIMESTAMP_DATE = '1970-01-01';
+
+function invalidTimestamp(): { month: string; date: string; hour: number | undefined } {
+  return { month: INVALID_TIMESTAMP_MONTH, date: INVALID_TIMESTAMP_DATE, hour: undefined };
+}
+
 export function tsToMonthDateHour(ts: unknown): { month: string; date: string; hour: number | undefined } {
   if (ts == null || ts === '') {
-    const today = new Date().toISOString().slice(0, 10);
-    return { month: today.slice(0, 7), date: today, hour: undefined };
+    return invalidTimestamp();
   }
   if (typeof ts === 'number' && Number.isFinite(ts)) {
     const ms = ts > 1e12 ? ts : ts * 1000;
@@ -111,6 +117,7 @@ export function tsToMonthDateHour(ts: unknown): { month: string; date: string; h
       const iso = dt.toISOString();
       return { month: iso.slice(0, 7), date: iso.slice(0, 10), hour: dt.getUTCHours() };
     }
+    return invalidTimestamp();
   }
   const s = String(ts).trim();
   const full = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}))?/.exec(s);
@@ -129,6 +136,5 @@ export function tsToMonthDateHour(ts: unknown): { month: string; date: string; h
     const iso = dt.toISOString();
     return { month: iso.slice(0, 7), date: iso.slice(0, 10), hour: dt.getUTCHours() };
   }
-  const today = new Date().toISOString().slice(0, 10);
-  return { month: today.slice(0, 7), date: today, hour: undefined };
+  return invalidTimestamp();
 }
