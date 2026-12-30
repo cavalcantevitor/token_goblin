@@ -8,13 +8,15 @@ from typing import Any, Callable
 
 from collector.adapters._common import discover_files, emit_session, env_path, extract_usage_tokens, normalize_level
 from collector.pricing import normalize_model_id
-from collector.adapters._common import count_invalid_jsonl_file, jsonl_warnings
+from collector.adapters._common import jsonl_warnings, load_jsonl_dicts
+from collector.cache import FileParseCache
 
 
 def collect_acp(
     home: Path,
     prices: dict[str, dict[str, Any]],
     add_call: Callable[..., float],
+    cache: FileParseCache | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     roots: list[Path] = []
     custom = env_path("ACP_SESSIONS_DIR")
@@ -35,66 +37,75 @@ def collect_acp(
     invalid_jsonl = 0
 
     for fp in discover_files(roots, ("*.jsonl",)):
-        invalid_jsonl += count_invalid_jsonl_file(fp)
         sid = "acp:" + fp.stem
         title = fp.stem[:24]
         agent_name: str | None = None
         current_model = "unknown"
         calls_data: list[dict[str, Any]] = []
 
-        with fp.open(encoding="utf-8", errors="ignore") as fh:
-            for line in fh:
-                try:
-                    obj = json.loads(line)
-                except Exception:
-                    continue
-                if not isinstance(obj, dict):
-                    continue
+        cached = cache.get(fp) if cache else None
+        if isinstance(cached, dict) and isinstance(cached.get("calls"), list):
+            invalid_jsonl += int(cached.get("invalidLines") or 0)
+            if cached.get("title"):
+                title = str(cached["title"])
+            calls_data = cached["calls"]
+            if cached.get("agent"):
+                agent_name = str(cached["agent"])
+            rows = []
+        else:
+            rows, invalid = load_jsonl_dicts(fp)
+            invalid_jsonl += invalid
+            calls_data = []
 
-                method = str(obj.get("method") or "")
-                params = obj.get("params") if isinstance(obj.get("params"), dict) else {}
-                result = obj.get("result") if isinstance(obj.get("result"), dict) else {}
+        for obj in rows:
 
-                # Identify ACP provider / agent name if initialized
-                if isinstance(result.get("agentInfo"), dict) and result["agentInfo"].get("name"):
-                    agent_name = str(result["agentInfo"]["name"]).strip()
-                if obj.get("agent") and not agent_name:
-                    agent_name = str(obj["agent"]).strip()
+            method = str(obj.get("method") or "")
+            params = obj.get("params") if isinstance(obj.get("params"), dict) else {}
+            result = obj.get("result") if isinstance(obj.get("result"), dict) else {}
 
-                # Track model from session/new, session/set_model, or update metadata
-                for src_d in (params, result, obj):
-                    if isinstance(src_d, dict) and src_d.get("modelId"):
-                        current_model = normalize_model_id(str(src_d["modelId"]))
-                    elif isinstance(src_d, dict) and src_d.get("model"):
-                        current_model = normalize_model_id(str(src_d["model"]))
+            # Identify ACP provider / agent name if initialized
+            if isinstance(result.get("agentInfo"), dict) and result["agentInfo"].get("name"):
+                agent_name = str(result["agentInfo"]["name"]).strip()
+            if obj.get("agent") and not agent_name:
+                agent_name = str(obj["agent"]).strip()
 
-                # Extract usage from JSON-RPC PromptResponse.usage or session/update usage_update
-                usage: dict[str, Any] | None = None
-                if isinstance(result.get("usage"), dict):
-                    usage = result["usage"]
-                elif method == "session/update":
-                    upd = params.get("update") if isinstance(params.get("update"), dict) else params
-                    if upd.get("sessionUpdate") == "usage_update" and isinstance(upd.get("usage"), dict):
-                        usage = upd["usage"]
-                elif isinstance(obj.get("usage"), dict):
-                    usage = obj["usage"]
+            # Track model from session/new, session/set_model, or update metadata
+            for src_d in (params, result, obj):
+                if isinstance(src_d, dict) and src_d.get("modelId"):
+                    current_model = normalize_model_id(str(src_d["modelId"]))
+                elif isinstance(src_d, dict) and src_d.get("model"):
+                    current_model = normalize_model_id(str(src_d["model"]))
 
-                if not isinstance(usage, dict):
-                    continue
-                inp, cr, cw, reas, ans = extract_usage_tokens(usage)
-                if inp + cr + cw + reas + ans <= 0:
-                    continue
+            # Extract usage from JSON-RPC PromptResponse.usage or session/update usage_update
+            usage: dict[str, Any] | None = None
+            if isinstance(result.get("usage"), dict):
+                usage = result["usage"]
+            elif method == "session/update":
+                upd = params.get("update") if isinstance(params.get("update"), dict) else params
+                if upd.get("sessionUpdate") == "usage_update" and isinstance(upd.get("usage"), dict):
+                    usage = upd["usage"]
+            elif isinstance(obj.get("usage"), dict):
+                usage = obj["usage"]
 
-                calls_data.append({
-                    "model": current_model,
-                    "level": normalize_level(result.get("reasoningEffort") or params.get("reasoningEffort")),
-                    "ts": obj.get("timestamp") or params.get("timestamp") or result.get("timestamp"),
-                    "in": inp,
-                    "cr": cr,
-                    "cw": cw,
-                    "re": reas,
-                    "an": ans,
-                })
+            if not isinstance(usage, dict):
+                continue
+            inp, cr, cw, reas, ans = extract_usage_tokens(usage)
+            if inp + cr + cw + reas + ans <= 0:
+                continue
+
+            calls_data.append({
+                "model": current_model,
+                "level": normalize_level(result.get("reasoningEffort") or params.get("reasoningEffort")),
+                "ts": obj.get("timestamp") or params.get("timestamp") or result.get("timestamp"),
+                "in": inp,
+                "cr": cr,
+                "cw": cw,
+                "re": reas,
+                "an": ans,
+            })
+
+        if cache and not (isinstance(cached, dict) and isinstance(cached.get("calls"), list)):
+            cache.set(fp, {"title": title, "calls": calls_data, "invalidLines": invalid, "agent": agent_name})
 
         tool_label = f"ACP ({agent_name})" if agent_name else "ACP"
         sess, s_last, s_calls = emit_session(

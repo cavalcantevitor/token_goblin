@@ -11,6 +11,27 @@ from typing import Any, Callable
 from collector.pricing import ZERO_PRICING, call_cost, ts_to_month_date
 
 
+def load_jsonl_dicts(fp: Path) -> tuple[list[dict[str, Any]], int]:
+    """Parse JSONL once. Blank lines are ignored. Invalid JSON lines are counted, not returned."""
+    rows: list[dict[str, Any]] = []
+    invalid = 0
+    try:
+        with fp.open(encoding="utf-8", errors="ignore") as fh:
+            for line in fh:
+                if not line.strip():
+                    continue
+                try:
+                    obj = json.loads(line)
+                except Exception:
+                    invalid += 1
+                    continue
+                if isinstance(obj, dict):
+                    rows.append(obj)
+    except Exception:
+        return rows, invalid
+    return rows, invalid
+
+
 def count_invalid_jsonl_file(fp: Path) -> int:
     invalid = 0
     try:
