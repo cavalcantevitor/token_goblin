@@ -12,7 +12,8 @@ from typing import Any, Callable
 
 from collector.adapters._common import discover_files, emit_session, extract_usage_tokens, normalize_level
 from collector.pricing import normalize_model_id
-from collector.adapters._common import count_invalid_jsonl_file, jsonl_warnings
+from collector.adapters._common import jsonl_warnings, load_jsonl_dicts
+from collector.cache import FileParseCache
 
 
 def _kiro_db_candidates(home: Path) -> list[Path]:
@@ -79,6 +80,7 @@ def collect_kiro(
     home: Path,
     prices: dict[str, dict[str, Any]],
     add_call: Callable[..., float],
+    cache: FileParseCache | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     sessions_list: list[dict[str, Any]] = []
     last_date: str | None = None
@@ -139,32 +141,39 @@ def collect_kiro(
 
     # Also scan optional JSONL sessions under ~/.kiro/sessions/
     for fp in discover_files([home / ".kiro" / "sessions"], ("*.jsonl",)):
-        invalid_jsonl += count_invalid_jsonl_file(fp)
         calls_data: list[dict[str, Any]] = []
-        with fp.open(encoding="utf-8", errors="ignore") as fh:
-            for line in fh:
-                try:
-                    obj = json.loads(line)
-                except Exception:
-                    continue
-                if not isinstance(obj, dict):
-                    continue
-                usage = obj.get("usage") or obj.get("request_metadata")
-                if not isinstance(usage, dict):
-                    continue
-                inp, cr, cw, reas, ans = extract_usage_tokens(usage)
-                if inp + cr + cw + reas + ans <= 0:
-                    continue
-                calls_data.append({
-                    "model": normalize_model_id(str(obj.get("model") or obj.get("model_id") or "unknown")),
-                    "level": normalize_level(obj.get("reasoning_effort")),
-                    "ts": obj.get("timestamp"),
-                    "in": inp,
-                    "cr": cr,
-                    "cw": cw,
-                    "re": reas,
-                    "an": ans,
-                })
+        cached = cache.get(fp) if cache else None
+        if isinstance(cached, dict) and isinstance(cached.get("calls"), list):
+            invalid_jsonl += int(cached.get("invalidLines") or 0)
+            if cached.get("title"):
+                title = str(cached["title"])
+            calls_data = cached["calls"]
+            rows = []
+        else:
+            rows, invalid = load_jsonl_dicts(fp)
+            invalid_jsonl += invalid
+            calls_data = []
+
+        for obj in rows:
+            usage = obj.get("usage") or obj.get("request_metadata")
+            if not isinstance(usage, dict):
+                continue
+            inp, cr, cw, reas, ans = extract_usage_tokens(usage)
+            if inp + cr + cw + reas + ans <= 0:
+                continue
+            calls_data.append({
+                "model": normalize_model_id(str(obj.get("model") or obj.get("model_id") or "unknown")),
+                "level": normalize_level(obj.get("reasoning_effort")),
+                "ts": obj.get("timestamp"),
+                "in": inp,
+                "cr": cr,
+                "cw": cw,
+                "re": reas,
+                "an": ans,
+            })
+        if cache and not (isinstance(cached, dict) and isinstance(cached.get("calls"), list)):
+            cache.set(fp, {"title": fp.stem[:24], "calls": calls_data, "invalidLines": invalid})
+
         sess, s_last, s_calls = emit_session(
             sid="kiro:" + fp.stem,
             title=fp.stem[:24],

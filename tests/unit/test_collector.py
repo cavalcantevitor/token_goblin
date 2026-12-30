@@ -526,6 +526,53 @@ class TestCollector(unittest.TestCase):
             cached_codex = next(s for s in cached_payload["sourcesStatus"] if s["tool"] == "Codex")
             self.assertIn("invalid-jsonl:1", cached_codex["warnings"])
 
+    def test_jsonl_invalid_count_matches_single_read(self) -> None:
+        from collector.adapters._common import count_invalid_jsonl_file, load_jsonl_dicts
+
+        with tempfile.TemporaryDirectory() as td:
+            fp = Path(td) / "session.jsonl"
+            fp.write_text(
+                '\n{"type":"assistant"}\nnot-json\n\n{"ok":true}\n',
+                encoding="utf-8",
+            )
+            rows, invalid = load_jsonl_dicts(fp)
+            self.assertEqual(invalid, 1)
+            self.assertEqual(len(rows), 2)
+            self.assertEqual(count_invalid_jsonl_file(fp), invalid)
+
+    def test_pi_parse_cache_reuses_calls_and_invalid_count(self) -> None:
+        from collector.adapters.pi import collect_pi
+
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            folder = home / ".pi" / "agent" / "sessions"
+            folder.mkdir(parents=True)
+            session = folder / "chat.jsonl"
+            session.write_text(
+                "not-json\n"
+                '{"type":"message","message":{"role":"assistant","model":"gpt-5.4","timestamp":"2026-04-18T12:00:00Z","usage":{"input_tokens":10,"output_tokens":4}}}\n',
+                encoding="utf-8",
+            )
+            cache_file = home / "cache.json"
+            cache = FileParseCache(path=cache_file, enabled=True)
+            calls: list[tuple] = []
+
+            def add_call(*args):
+                calls.append(args)
+                return 0.0
+
+            sessions, status = collect_pi(home, {}, add_call, cache=cache)
+            cache.save()
+            self.assertEqual(len(sessions), 1)
+            self.assertIn("invalid-jsonl:1", status["warnings"])
+            self.assertEqual(len(calls), 1)
+
+            cache2 = FileParseCache(path=cache_file, enabled=True)
+            with patch("collector.adapters.pi.load_jsonl_dicts", side_effect=AssertionError("cache miss")):
+                sessions2, status2 = collect_pi(home, {}, add_call, cache=cache2)
+            self.assertEqual(len(sessions2), 1)
+            self.assertIn("invalid-jsonl:1", status2["warnings"])
+
 
 if __name__ == "__main__":
     unittest.main()

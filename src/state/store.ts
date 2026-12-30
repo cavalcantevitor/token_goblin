@@ -76,6 +76,10 @@ class Store {
   linkedFileAvailable = false;
   hasSavedLocalData = false;
   isDemo = false;
+  private enrichedFor: TokenGoblinPayload | null = null;
+  private filterKey = '';
+  private filterRows: EnrichedRecord[] | null = null;
+  private filterRowsIgnorePeriod: EnrichedRecord[] | null = null;
 
   state: AppState = {
     tab: 'overview',
@@ -159,7 +163,24 @@ class Store {
 
   setPayload(payload: TokenGoblinPayload, preserveSelection = false): void {
     this.payload = payload;
-    const cat = extractCatalog(payload);
+    const cat = payload === this.enrichedFor && this.raw.length
+      ? {
+          raw: this.raw,
+          allMonths: this.allMonths,
+          allYears: this.allYears,
+          allTools: this.allTools,
+          allBillings: this.allBillings,
+          anchorDate: this.anchorDate,
+          modelTotal: this.modelTotal,
+          monthTotal: this.monthTotal,
+          toolTotal: this.toolTotal,
+          allModels: this.allModels,
+        }
+      : extractCatalog(payload);
+    this.enrichedFor = payload;
+    this.filterKey = '';
+    this.filterRows = null;
+    this.filterRowsIgnorePeriod = null;
     this.raw = cat.raw;
     this.allMonths = cat.allMonths;
     this.allYears = cat.allYears;
@@ -237,8 +258,35 @@ class Store {
     }
   }
 
+  private currentFilterKey(ignorePeriod: boolean): string {
+    const s = this.state;
+    return [
+      ignorePeriod ? '1' : '0',
+      s.periodPreset || '',
+      [...s.periodMonths].sort().join(','),
+      [...s.models].sort().join(','),
+      [...s.tools].sort().join(','),
+      [...s.levels].sort().join(','),
+      [...s.billings].sort().join(','),
+    ].join('|');
+  }
+
   filteredRaw(ignorePeriod = false): EnrichedRecord[] {
-    return filterRecords(this.raw, this.state, this.periodCtx(), ignorePeriod);
+    const key = this.currentFilterKey(ignorePeriod);
+    if (ignorePeriod && this.filterRowsIgnorePeriod && this.filterKey === this.currentFilterKey(false)) {
+      return this.filterRowsIgnorePeriod;
+    }
+    if (!ignorePeriod && this.filterRows && this.filterKey === key) return this.filterRows;
+    const rows = filterRecords(this.raw, this.state, this.periodCtx(), ignorePeriod);
+    if (ignorePeriod) {
+      this.filterRowsIgnorePeriod = rows;
+      this.filterKey = this.currentFilterKey(false);
+    } else {
+      this.filterRows = rows;
+      this.filterKey = key;
+      this.filterRowsIgnorePeriod = null;
+    }
+    return rows;
   }
 
   collapsedVariants(rows = this.filteredRaw()): CollapsedRow[] {

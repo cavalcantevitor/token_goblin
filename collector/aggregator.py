@@ -189,7 +189,7 @@ def extract_all(
         ("fx", "api", collect_fx),
         ("ACP", "api", collect_acp),
     ):
-        extra_sess, extra_st = run_pair(tool, billing, collector_fn, home, prices, add_call)
+        extra_sess, extra_st = run_pair(tool, billing, collector_fn, home, prices, add_call, cache=parse_cache)
         sessions_list.extend(extra_sess)
         if extra_st["sessions"] > 0 or extra_st["calls"] > 0 or extra_st["warnings"]:
             sources_status.append(extra_st)
