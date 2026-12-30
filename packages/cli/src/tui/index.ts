@@ -31,7 +31,7 @@ export async function launchTui(opts: TuiLaunchOptions): Promise<void> {
   const controller = mountTokenGoblinTui(renderer, {
     payload,
     initialPeriod: opts.period === 'all' ? '30d' : opts.period,
-    version: '0.3.0',
+    version: '0.3.1',
     onRefresh: () =>
       loadPayload({
         inputPath: opts.inputPath,
