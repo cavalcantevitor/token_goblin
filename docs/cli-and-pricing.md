@@ -3,7 +3,7 @@
 Token Goblin exposes two complementary CLI entrypoints backed by the same Schema v2 payload:
 
 - **Bun CLI (`packages/cli`, `npm run cli` / `npm run tui`):** Interactive Terminal TUI, quick terminal `summary`, and multi-format `export` (works with local logs, `--demo`, or any `--input` file in 10 supported formats).
-- **Python Collector CLI (`python3 -m collector.cli` / `token-goblin`):** Zero-dependency Python 3.10+ local log collector with incremental file caching, `export`, `summary`, standalone HTML generation, and an optional local HTTP server (`serve`).
+- **Python Collector CLI (`python3 -m collector.cli` / `token-goblin-collector` / `token-goblin`):** Zero-dependency Python 3.10+ local log collector with incremental file caching, `export`, `summary`, standalone HTML generation, and an optional local HTTP server (`serve`). The `token-goblin-collector` alias avoids `PATH` collisions when the Bun TUI `token-goblin` binary is also installed.
 
 ---
 
@@ -63,7 +63,7 @@ python3 -m collector.cli serve
 python3 -m collector.cli serve --no-open --host 127.0.0.1 --port 4173
 ```
 
-While running locally, `GET /api/usage` serves the collected payload and clicking **Refresh** (`R`) calls `POST /api/refresh` to re-scan local logs live.
+While running locally, `GET /api/usage` serves the collected payload and clicking **Refresh** (`R`) calls `POST /api/refresh` to re-scan local logs live. For local safety, `serve` binds to loopback (`127.0.0.1`) by default (warning on non-loopback `--host`), injects an ephemeral per-run refresh token via `<meta name="tg-refresh-token">` verified alongside the local `Origin` header on `POST /api/refresh`, and sends a strict `script-src 'self'` Content-Security-Policy header.
 
 ### All Python CLI flags
 

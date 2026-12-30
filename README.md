@@ -29,8 +29,8 @@ It collects locally from Claude Code, Codex, Antigravity, Hermes, OpenCode, Pi, 
 - **5-way cost and token breakdown.** Modern coding agents spend 75–85% of their bill reading context. Separate `Input`, `Cache hit`, `Cache write`, `Reasoning`, and `Answer` across models, reasoning tiers, and `> 200k` long-context surcharges.
 - **Compare and simulate.** Plot models on a Price × Volume log scatter, measure the real cost jump across reasoning tiers (`low` to `xhigh`), compare subscription ROI against direct API spend, and reprice workloads across any two variants.
 - **Deep Hermes agent audit.** Reconcile chat vs. background/cron spend from `~/.hermes/state.db`, spot loop amplification (`API calls ÷ user turns`), scrub a 24-hour usage axis, and inspect tool payload inflation.
-- **Offline pricing and portable reports.** Ships with a bundled offline pricing catalog, overlays local `models.dev` caches or `--pricing` overrides, and exports anonymized JSON, CSV, or standalone single-file HTML reports.
-- **Fast, bilingual, and open.** Instant Dark/Light themes, runtime `EN` / `PT-BR` switching, full keyboard shortcuts (`?`), mobile touch gestures, and MIT licensed.
+- **Offline pricing and portable reports.** Ships with a bundled offline pricing catalog, overlays local `models.dev` caches or `--pricing` overrides, warns on unpriced models or malformed logs in Source Health, and exports anonymized JSON, CSV, or standalone single-file HTML reports.
+- **Fast, bilingual, and open.** Automatic system theme detection (`prefers-color-scheme`) with instant Dark/Light switching (`color-scheme: only light` opt-out against mobile force-dark), runtime `EN` / `PT-BR` parity, desktop keyboard shortcuts (`?`), adaptive tablet/phone layouts, and MIT licensed.
 
 ## Install
 
@@ -45,7 +45,7 @@ Requires **Bun** (for the OpenTUI terminal app) and **Python 3.10+** (standard l
 ```bash
 git clone https://github.com/cavalcantevitor/token_goblin.git
 cd token_goblin
-bun install
+bun install --frozen-lockfile
 
 # Launch the interactive terminal TUI
 npm run tui
@@ -57,17 +57,17 @@ bun run packages/cli/src/index.ts export --format json --out ./usage.v2.json
 
 ### Python collector & optional local web server
 
-Requires **Python 3.10+** (and **Node.js 20+** once if building the web bundle locally).
+Requires **Python 3.10+** (standard library only; add **Bun** once if building the web bundle locally).
 
 ```bash
 # Export local logs without starting a server (json, csv, sessions-csv, or html)
 python3 -m collector.cli export --format json --out ./usage.v2.json
 python3 -m collector.cli export --format csv --period 30d --anonymize
 
-# Or install the Python CLI and run the optional local web server (http://127.0.0.1:4173)
+# Or install the Python CLI (`token-goblin` / `token-goblin-collector`) and run the optional local web server (http://127.0.0.1:4173)
 pip install -e .
 bun install --frozen-lockfile && npm run build
-token-goblin serve
+token-goblin-collector serve
 ```
 
 See [CLI, export, and pricing](./docs/cli-and-pricing.md) for all flags, incremental caching, standalone HTML exports, and custom `--pricing` overrides.

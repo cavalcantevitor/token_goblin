@@ -32,7 +32,7 @@ Click **Import data** or drag and drop any supported file directly onto the wind
 
 Audits overall spend and token distribution across **Input**, **Cache hit**, **Cache write**, **Reasoning**, and **Answer** tokens.
 
-- **Top KPIs:** Total spend (split by Direct API vs. Subscription equivalent), tokens processed, effective `$/1M`, prompt vs. output ratio, and estimated cache savings.
+- **Top KPIs:** Total spend (including `> 200k` long-context surcharges, split by Direct API vs. Subscription equivalent), tokens processed, effective `$/1M`, prompt vs. output ratio, and estimated cache savings.
 - **Month-over-month change:** Isolate any month to see automatic `MoM` deltas across spend, tokens, effective `$/1M`, output share, and cache hit rate.
 - **Monthly trend:** Switch between `Cost ($)`, `$ / 1M`, and `Tokens`, toggle the dashed `$/1M` trend line, and click any month bar to isolate it.
 - **Cost by model:** Rank variants or grouped models by total spend, `$/1M`, `$/call`, `$/session`, or tokens; click any row to open its full breakdown modal.
@@ -55,7 +55,7 @@ Drills into prompt sizing, cache efficiency, subscription value, and raw data ex
 - **Context window:** Distribution of calls across `<50k`, `50k-150k`, `150k-200k`, and `>200k` prompt buckets, including long-context surcharge totals.
 - **Cache efficiency:** Prompt cache hit share vs. uncached input spend per variant.
 - **Subscriptions vs. direct API:** Compares subscription-equivalent API value against a configurable monthly subscription cost (`$/month`) to calculate return on subscription.
-- **Largest sessions & Breakdown:** Inspect top/recent sessions, browse the full breakdown table (Cost or Tokens), export filtered rows to CSV, and check local source health.
+- **Largest sessions & Breakdown:** Inspect top/recent sessions (including long-context surcharges), browse the full breakdown table (Cost or Tokens, rendered as cards on phones), export filtered rows to CSV, and check local source health (with translated warnings for unpriced models, invalid timestamps, skipped JSONL lines, Codex resets, and isolated adapter errors).
 
 ### 4. Hermes Audit
 
@@ -73,7 +73,7 @@ Shown automatically when `~/.hermes/state.db` contains sessions. Designed for au
 ## Filters, themes, and languages
 
 - **Multi-select filters:** Filter by **Models** (with search and presets like `Top 5` or `Exclude top model`), **Period** (`All`, `Today`, `7 days`, `30 days`, `90 days`, `YTD`, or specific months), **Harness**, **Reasoning**, and **Billing** (`Direct API`, `Subscription`, `Free`).
-- **Themes & Languages:** Open the **Settings** menu (or use `T` / `L`) to switch between **Dark** and **Light** themes and between **English (`EN`)** and **Brazilian Portuguese (`PT-BR`)**. You can also pass `?lang=en` or `?lang=pt` in the URL.
+- **Themes & Languages:** Automatically follows `prefers-color-scheme` until you explicitly choose **Dark** or **Light** in **Settings** (or press `T`), with `color-scheme: only light` opting Light mode out of browser forced-dark recoloring. Switch between **English (`EN`)** and **Brazilian Portuguese (`PT-BR`)** via **Settings** or `L`, or pass `?lang=en|pt` and `?theme=dark|light` in the URL.
 - **Adaptive hiding:** `Cache write` cards and columns hide automatically when zero in the active selection, and the **Hermes** tab hides when no Hermes data is present.
 
 ---
@@ -96,10 +96,8 @@ Press `?` anywhere in the dashboard to open the interactive shortcuts guide.
 | `?` | Open or close the shortcuts guide |
 | `Esc` | Close the active modal, filter menu, or search |
 
-## Mobile & touch gestures
+## Mobile, tablet & touch gestures
 
-On viewports `≤ 1100px`:
-
-- Open filters from the bottom-right floating button inside a drag-to-dismiss bottom sheet.
-- Swipe horizontally to switch between tabs or step through items inside detail modals.
-- Scrub the 24-hour usage axis and chart tooltips directly by touch.
+- **Tablets (`768–1100px`):** Filters render in a compact inline bar above the dashboard with no floating button; tables remain scrollable with sticky first columns.
+- **Phones (`≤ 767px` and short landscape `≤ 430px` height):** Open filters from the bottom-right floating button inside a drag-to-dismiss bottom sheet (with sticky header/footer in landscape), browse stacked cards for the breakdown table, model detail categories, and Hermes activities, and use portrait-only sticky tab navigation.
+- **Touch gestures (`≤ 1100px`):** Swipe horizontally to switch tabs or step through items inside detail modals, tap chart segments/context rows for touch tooltips, scrub the 24-hour Hermes usage axis, and pull-to-refresh when connected to a local server or linked file.
