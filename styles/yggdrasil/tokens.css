@@ -96,7 +96,7 @@
     /* ----------------------------------------------------------------------
        6. Light Theme Color Tokens (Default)
        ---------------------------------------------------------------------- */
-    color-scheme: light;
+    color-scheme: only light;
 
     /* 4-level surface ladder */
     --bg-page: oklch(0.972 0.004 var(--neutral-hue));

@@ -16,7 +16,7 @@ html.is-theme-switching *::after {
 
 /* Editorial Light Mode — crisp elevation, vivid non-muddy palette, tactile controls */
 html[data-theme="light"] {
-  color-scheme: light;
+  color-scheme: only light;
   --bg-page: oklch(0.954 0.005 285);
   --bg-surface: oklch(1 0 0);
   --bg-subtle: oklch(0.960 0.005 285);

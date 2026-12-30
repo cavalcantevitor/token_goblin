@@ -1,4 +1,14 @@
 import { store } from './store';
+import {
+  readSavedTheme,
+  readThemeParam,
+  resolveTheme,
+  themeChrome,
+  type ThemeName,
+} from './theme-resolve';
+
+let followSystem = false;
+let systemThemeMedia: MediaQueryList | null = null;
 
 export function syncThemeButtonLabel(): void {
   const theme = store.state.theme;
@@ -7,13 +17,23 @@ export function syncThemeButtonLabel(): void {
   });
 }
 
+function syncThemeChrome(theme: ThemeName): void {
+  const chrome = themeChrome(theme);
+  const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+  const colorMeta = document.querySelector('meta[name="theme-color"]');
+  if (schemeMeta) schemeMeta.setAttribute('content', chrome.colorScheme);
+  if (colorMeta) colorMeta.setAttribute('content', chrome.themeColor);
+}
+
 /** Instant, synchronized Dark <-> Light toggle without mid-gray transition flash. */
-export function applyTheme(theme: 'dark' | 'light', animate = false, persist = true): void {
+export function applyTheme(theme: ThemeName, animate = false, persist = true): void {
   store.state.theme = theme;
+  if (persist) followSystem = false;
   const root = document.documentElement;
 
   const commit = () => {
     root.setAttribute('data-theme', theme);
+    syncThemeChrome(theme);
     const useEl = document.getElementById('themeIconUse');
     const toLight = theme === 'dark';
     if (useEl) useEl.setAttribute('href', toLight ? '#ic-sun' : '#ic-moon');
@@ -38,24 +58,39 @@ export function applyTheme(theme: 'dark' | 'light', animate = false, persist = t
   }
 }
 
-export function initTheme(): void {
-  if (typeof location !== 'undefined') {
-    const searchTheme = new URLSearchParams(location.search).get('theme');
-    const hashTheme = location.hash.includes('?')
-      ? new URLSearchParams(location.hash.split('?')[1] || '').get('theme')
-      : null;
-    const paramTheme = searchTheme || hashTheme;
-    if (paramTheme === 'light' || paramTheme === 'dark') {
-      applyTheme(paramTheme, false, false);
-      return;
-    }
-  }
-  let saved: 'dark' | 'light' = 'dark';
+function prefersDark(): boolean {
   try {
-    const v = localStorage.getItem('token-goblin-theme') || localStorage.getItem('llm-cost-v4-theme');
-    if (v === 'light' || v === 'dark') saved = v;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
   } catch {
-    // ignore
+    return true;
   }
-  applyTheme(saved, false, false);
+}
+
+function onSystemThemeChange(): void {
+  if (!followSystem) return;
+  applyTheme(prefersDark() ? 'dark' : 'light', false, false);
+}
+
+export function initTheme(): void {
+  const paramTheme = typeof location !== 'undefined'
+    ? readThemeParam(location.search, location.hash)
+    : null;
+  let storage: Storage | null = null;
+  try {
+    storage = localStorage;
+  } catch {
+    storage = null;
+  }
+  const resolved = resolveTheme({
+    paramTheme,
+    savedTheme: readSavedTheme(storage),
+    prefersDark: prefersDark(),
+  });
+  followSystem = resolved.followSystem;
+  applyTheme(resolved.theme, false, false);
+
+  if (!systemThemeMedia && typeof window !== 'undefined' && window.matchMedia) {
+    systemThemeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+    systemThemeMedia.addEventListener('change', onSystemThemeChange);
+  }
 }
