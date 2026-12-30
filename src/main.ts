@@ -22,6 +22,7 @@ import { isLargeRecordSet, parsePayloadJson, yieldForPaint } from './core/payloa
 import { LEVEL_FILTER_KEYS, computeReasoningGroups, levelMatch, periodMatch } from './core/metrics';
 import { getLocale, initLocale, setLocale, t, toggleLocale, type Locale } from './i18n';
 import { TAB_ORDER, store } from './state/store';
+import { tableNavIds } from './views/sessions';
 import { isCompactLayout } from './ui/layout';
 import { applyTheme, initTheme, syncThemeButtonLabel } from './state/theme';
 import type { CatKey, MetricKey, MonthMetricKey, TabId, TokenGoblinPayload } from './types/payload';
@@ -676,11 +677,13 @@ async function bootstrap(): Promise<void> {
     const row = target.closest<HTMLElement>('[data-row]');
     if (row?.dataset.row && !target.closest('.ds-modal')) {
       const container = row.closest('#rankRows, #tbody, #breakdownMobCards');
-      const siblingIds = container
-        ? Array.from(container.querySelectorAll<HTMLElement>('[data-row]'))
-            .map(el => el.dataset.row!)
-            .filter(Boolean)
-        : undefined;
+      const siblingIds = container && (container.id === 'tbody' || container.id === 'breakdownMobCards')
+        ? tableNavIds()
+        : container
+          ? Array.from(container.querySelectorAll<HTMLElement>('[data-row]'))
+              .map(el => el.dataset.row!)
+              .filter(Boolean)
+          : undefined;
       openModelDetail(row.dataset.row, siblingIds);
       return;
     }

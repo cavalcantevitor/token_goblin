@@ -3,6 +3,7 @@ import { agg, levelMatch, periodMatch } from '../core/metrics';
 import { t } from '../i18n';
 import { store } from '../state/store';
 import type { CatKey, CollapsedRow } from '../types/payload';
+import { TABLE_ROW_HEIGHT, TABLE_WINDOW_THRESHOLD, windowRange } from '../ui/table-window';
 
 export function renderHealth(): void {
   const f = store.filteredRaw();
@@ -268,8 +269,47 @@ export function getTableData() {
   return { cols, activeCats, hiddenZeroCount: zeroCats.size, sorted };
 }
 
+let tableScrollBound = false;
+let lastSortedIds: string[] = [];
+let lastWindowKey = '';
+
+export function tableNavIds(): string[] {
+  return lastSortedIds;
+}
+
+function bindTableWindowScroll(): void {
+  if (tableScrollBound) return;
+  tableScrollBound = true;
+  const wrap = document.querySelector<HTMLElement>('.ds-table-wrap');
+  const cards = document.getElementById('breakdownMobCards');
+  const rerender = () => {
+    const wrapEl = document.querySelector<HTMLElement>('.ds-table-wrap');
+    const cardsEl = document.getElementById('breakdownMobCards');
+    const key = `${wrapEl?.scrollTop || 0}:${cardsEl?.scrollTop || 0}:${lastSortedIds.length}`;
+    if (key === lastWindowKey) return;
+    renderTable();
+  };
+  wrap?.addEventListener('scroll', rerender, { passive: true });
+  cards?.addEventListener('scroll', rerender, { passive: true });
+  wrap?.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const rows = Array.from(wrap.querySelectorAll<HTMLElement>('tr[data-row]'));
+    const current = (e.target as HTMLElement).closest<HTMLElement>('tr[data-row]');
+    const idx = current ? rows.indexOf(current) : -1;
+    const next = rows[idx + (e.key === 'ArrowDown' ? 1 : -1)];
+    if (!next) return;
+    e.preventDefault();
+    next.focus();
+  });
+}
+
 export function renderTable(): void {
   const { cols, activeCats, hiddenZeroCount, sorted } = getTableData();
+  lastSortedIds = sorted.map(r => r.id);
+  bindTableWindowScroll();
+  const wrapNow = document.querySelector<HTMLElement>('.ds-table-wrap');
+  const cardsNow = document.getElementById('breakdownMobCards');
+  lastWindowKey = `${wrapNow?.scrollTop || 0}:${cardsNow?.scrollTop || 0}:${lastSortedIds.length}`;
   const s = store.state.tSort;
   const u = store.state.unit;
 
@@ -290,15 +330,25 @@ export function renderTable(): void {
     )
     .join('')}</tr>`;
 
+  const wrap = document.querySelector<HTMLElement>('.ds-table-wrap');
+  const windowed = sorted.length > TABLE_WINDOW_THRESHOLD;
+  wrap?.classList.toggle('is-windowed', windowed);
+  const range = windowRange(wrap?.scrollTop || 0, wrap?.clientHeight || 480, sorted.length);
+  const visible = windowed ? sorted.slice(range.start, range.end) : sorted;
+  const topPad = windowed ? range.start * TABLE_ROW_HEIGHT : 0;
+  const botPad = windowed ? (sorted.length - range.end) * TABLE_ROW_HEIGHT : 0;
+  const table = document.getElementById('tbody')!.closest('table');
+  if (table) table.setAttribute('aria-rowcount', String(sorted.length + 1));
+
   document.getElementById('tbody')!.innerHTML = sorted.length
-    ? sorted
+    ? `${topPad ? `<tr aria-hidden="true"><td colspan="${cols.length}" style="height:${topPad}px;padding:0;border:0"></td></tr>` : ''}${visible
         .map(
-          r =>
-            `<tr class="clickable-row" data-row="${esc(r.id)}">${cols
+          (r, i) =>
+            `<tr class="clickable-row" tabindex="0" data-row="${esc(r.id)}" aria-rowindex="${(windowed ? range.start : 0) + i + 2}">${cols
               .map(c => `<td class="${c.num ? 'is-num' : ''}" ${c.bold ? 'style="font-weight:600"' : ''}>${c.fmt(r)}</td>`)
               .join('')}</tr>`,
         )
-        .join('')
+        .join('')}${botPad ? `<tr aria-hidden="true"><td colspan="${cols.length}" style="height:${botPad}px;padding:0;border:0"></td></tr>` : ''}`
     : `<tr><td colspan="${cols.length}" class="empty-msg"><div class="empty-action"><span>${esc(t('sessions.emptyRows'))}</span><button class="ds-btn ds-btn--secondary ds-btn--sm" type="button" data-clear-filters="1">${esc(t('common.resetFilters'))}</button></div></td></tr>`;
 
   const a = agg(sorted);
@@ -311,8 +361,13 @@ export function renderTable(): void {
 
   const cards = document.getElementById('breakdownMobCards');
   if (cards) {
+    cards.classList.toggle('is-windowed', windowed);
+    const cardRange = windowRange(cards.scrollTop, cards.clientHeight || 480, sorted.length, 88);
+    const cardRows = windowed ? sorted.slice(cardRange.start, cardRange.end) : sorted;
+    const cardTop = windowed ? cardRange.start * 88 : 0;
+    const cardBot = windowed ? (sorted.length - cardRange.end) * 88 : 0;
     cards.innerHTML = sorted.length
-      ? sorted
+      ? `${cardTop ? `<div aria-hidden="true" style="height:${cardTop}px"></div>` : ''}${cardRows
           .map(r => {
             const per1m = r.tokens.total ? r.cost.total / (r.tokens.total / 1e6) : 0;
             return `<button class="mob-card" data-row="${esc(r.id)}" type="button">
@@ -328,7 +383,7 @@ export function renderTable(): void {
               </div>
             </button>`;
           })
-          .join('')
+          .join('')}${cardBot ? `<div aria-hidden="true" style="height:${cardBot}px"></div>` : ''}`
       : `<div class="empty-msg">${esc(t('sessions.emptyRows'))}</div>`;
   }
 }
