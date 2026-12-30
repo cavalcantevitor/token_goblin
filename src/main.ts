@@ -18,6 +18,7 @@ import {
 } from './core/file-link';
 import { fmtMonth } from './core/format';
 import { clearSavedPayload, loadSavedPayload, saveLocalPayload } from './core/web-storage';
+import { isLargeRecordSet, parsePayloadJson, yieldForPaint } from './core/payload-load';
 import { LEVEL_FILTER_KEYS, computeReasoningGroups, levelMatch, periodMatch } from './core/metrics';
 import { getLocale, initLocale, setLocale, t, toggleLocale, type Locale } from './i18n';
 import { TAB_ORDER, store } from './state/store';
@@ -79,12 +80,21 @@ function updateFooterTimestamp(): void {
   if (el) el.textContent = t('footer.updatedAt', { ts: store.payload?.generatedAt || '' }).trim();
 }
 
-function renderCurrentTab(): void {
+function renderCurrentTab(deferHeavy = false): void {
   renderFilterMeta();
   if (store.state.tab === 'overview') {
     renderOverview();
-    renderMonthly();
-    renderRanking();
+    if (deferHeavy) {
+      void yieldForPaint().then(() => {
+        if (store.state.tab !== 'overview') return;
+        renderMonthly();
+        renderRanking();
+        syncAllSegmentedSliders();
+      });
+    } else {
+      renderMonthly();
+      renderRanking();
+    }
   } else if (store.state.tab === 'compare') {
     renderScatter();
     renderVersus();
@@ -108,7 +118,7 @@ function scrollPageToTop(smooth = false): void {
   }
 }
 
-function setTab(tab: TabId, swipeDir = 0, pushHistory = true): void {
+function setTab(tab: TabId, swipeDir = 0, pushHistory = true, deferHeavy = false): void {
   if (!TAB_ORDER.includes(tab)) return;
   const tabBtn = document.querySelector<HTMLButtonElement>(`#mainTabs [data-tab="${tab}"]`);
   if (tabBtn?.hidden) return;
@@ -141,7 +151,7 @@ function setTab(tab: TabId, swipeDir = 0, pushHistory = true): void {
   hideTip();
   scrollPageToTop(false);
   store.syncUrlHash(pushHistory);
-  renderCurrentTab();
+  renderCurrentTab(deferHeavy);
   requestAnimationFrame(() => syncTabSlider(true));
 }
 
@@ -179,7 +189,7 @@ async function loadInitialPayload(): Promise<TokenGoblinPayload> {
     const res = await fetch('/api/usage', { cache: 'no-store' });
     if (res.ok) {
       store.apiAvailable = true;
-      return (await res.json()) as TokenGoblinPayload;
+      return parsePayloadJson(await res.text());
     }
   } catch {
     // fallback to browser-saved or static JSON
@@ -195,20 +205,20 @@ async function loadInitialPayload(): Promise<TokenGoblinPayload> {
   }
   try {
     const res = await fetch('./data/usage.v2.json', { cache: 'no-store' });
-    if (res.ok) return (await res.json()) as TokenGoblinPayload;
+    if (res.ok) return parsePayloadJson(await res.text());
   } catch {
     // fallback to demo dataset
   }
   const demo = await fetch('./data/demo.v2.json', { cache: 'no-store' });
   if (!demo.ok) throw new Error(t('error.loadDemoFailed'));
   store.isDemo = true;
-  return (await demo.json()) as TokenGoblinPayload;
+  return parsePayloadJson(await demo.text());
 }
 
 async function fetchDemoPayload(): Promise<TokenGoblinPayload> {
   const demo = await fetch('./data/demo.v2.json', { cache: 'no-store' });
   if (!demo.ok) throw new Error(t('error.loadDemoFailed'));
-  return (await demo.json()) as TokenGoblinPayload;
+  return parsePayloadJson(await demo.text());
 }
 
 async function refreshLiveData(): Promise<void> {
@@ -230,7 +240,7 @@ async function refreshLiveData(): Promise<void> {
         return;
       }
       if (!res.ok) throw new Error('Refresh failed');
-      const next = (await res.json()) as TokenGoblinPayload;
+      const next = await parsePayloadJson(await res.text());
       store.setPayload(next, true);
       populateFilterOptions();
       updateFooterTimestamp();
@@ -266,10 +276,12 @@ async function bootstrap(): Promise<void> {
   initModal();
 
   const payload = await loadInitialPayload();
+  if (isLargeRecordSet(payload)) await yieldForPaint();
   store.setPayload(payload, false);
   store.restoreFromUrlHash();
   populateFilterOptions();
   updateFooterTimestamp();
+  const deferHeavy = isLargeRecordSet(payload);
 
   const applyLoadedPayload = (next: TokenGoblinPayload, isDemoMode: boolean) => {
     store.isDemo = isDemoMode;
@@ -293,7 +305,7 @@ async function bootstrap(): Promise<void> {
     const hermesBtn = document.querySelector<HTMLButtonElement>('#mainTabs [data-tab="hermes"]');
     if (hermesBtn) hermesBtn.hidden = !hasHermes;
     if (!hasHermes && store.state.tab === 'hermes') setTab('overview', 0, false);
-    else renderCurrentTab();
+    else renderCurrentTab(isLargeRecordSet(next));
   };
 
   const syncZeroServerControls = () => {
@@ -308,6 +320,7 @@ async function bootstrap(): Promise<void> {
   const importLocalUsageFile = async (file: File) => {
     try {
       const text = await file.text();
+      if (text.length >= 1_500_000) await yieldForPaint();
       const result = importUsageText(text, file.name);
       await saveLocalPayload(result.payload, file.name, result.format);
       store.hasSavedLocalData = true;
@@ -742,7 +755,7 @@ async function bootstrap(): Promise<void> {
     }
   });
 
-  setTab(store.state.tab, 0, false);
+  setTab(store.state.tab, 0, false, deferHeavy);
   requestAnimationFrame(() => {
     syncTabSlider(false);
     syncAllSegmentedSliders();
