@@ -4,7 +4,7 @@ import { runExportCommand, type ExportFormat } from './commands/export';
 import { renderSummaryText } from './commands/summary';
 import { launchTui } from './tui';
 
-const VERSION = '0.3.1';
+const VERSION = '0.3.2';
 
 function parsePeriod(raw: string | undefined): PeriodPreset {
   if (raw === 'today' || raw === '7d' || raw === '30d' || raw === '90d' || raw === 'ytd' || raw === 'all') {

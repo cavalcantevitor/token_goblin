@@ -40,7 +40,7 @@ export function mountTokenGoblinTui(
   options: MountTuiOptions,
 ): MountedTuiController {
   let payload = options.payload;
-  const version = options.version || '0.3.1';
+  const version = options.version || '0.3.2';
   const state: TuiState = createInitialTuiState(options.initialPeriod || '30d');
   let shell: BoxRenderable | null = null;
 
