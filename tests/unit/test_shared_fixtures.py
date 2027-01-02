@@ -31,6 +31,63 @@ def _sum_tokens(records: list[dict]) -> dict[str, int]:
 
 
 class TestSharedFixtures(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls._unpriced_expected = _load("pricing/unpriced-model.expected.json")
+        lines = [
+            {
+                "type": "assistant",
+                "requestId": "req_long",
+                "timestamp": "2026-04-18T16:00:00Z",
+                "message": {
+                    "model": "gpt-5.4",
+                    "usage": {
+                        "input_tokens": 50000,
+                        "cache_read_input_tokens": 230000,
+                        "cache_creation_input_tokens": 0,
+                        "output_tokens": 2000,
+                    },
+                },
+            },
+            {
+                "type": "assistant",
+                "requestId": "req_unpriced",
+                "timestamp": "2026-04-18T18:00:00Z",
+                "message": {
+                    "model": cls._unpriced_expected["model"],
+                    "usage": {"input_tokens": 1000, "output_tokens": 100},
+                },
+            },
+            {
+                "type": "assistant",
+                "requestId": "req_pickle",
+                "timestamp": "2026-04-18T19:00:00Z",
+                "message": {
+                    "model": "big-pickle",
+                    "usage": {"input_tokens": 1000, "output_tokens": 100},
+                },
+            },
+            {
+                "type": "assistant",
+                "requestId": "req_bad_ts",
+                "timestamp": "not-a-date",
+                "message": {
+                    "model": "claude-sonnet-4-5",
+                    "usage": {"input_tokens": 10, "output_tokens": 4},
+                },
+            },
+        ]
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            for idx, line in enumerate(lines):
+                proj = home / ".claude" / "projects" / f"-tmp-s{idx}"
+                proj.mkdir(parents=True)
+                (proj / f"session_{idx}.jsonl").write_text(json.dumps(line) + "\n", encoding="utf-8")
+            cls.shared_payload = extract_all(home=home, use_cache=False, cache_path=home / "cache.json")
+        cls.shared_claude_status = next(
+            s for s in cls.shared_payload["sourcesStatus"] if s["tool"] == "Claude Code"
+        )
+
     def test_claude_streaming_dedup_matches_expected(self) -> None:
         expected = _load("claude/streaming-dedup.expected.json")
         src = (FIXTURES / "claude" / "streaming-dedup.jsonl").read_text(encoding="utf-8")
@@ -152,80 +209,29 @@ class TestSharedFixtures(unittest.TestCase):
         self.assertAlmostEqual(expected["hourlyCost"], expected["baseCost"] + expected["longExtraCost"], places=6)
 
     def test_collector_hourly_cost_includes_long_context_extra(self) -> None:
-        line = {
-            "type": "assistant",
-            "requestId": "req_long",
-            "timestamp": "2026-04-18T16:00:00Z",
-            "message": {
-                "model": "gpt-5.4",
-                "usage": {
-                    "input_tokens": 50000,
-                    "cache_read_input_tokens": 230000,
-                    "cache_creation_input_tokens": 0,
-                    "output_tokens": 2000,
-                },
-            },
-        }
-        with tempfile.TemporaryDirectory() as td:
-            home = Path(td)
-            proj = home / ".claude" / "projects" / "-tmp-long"
-            proj.mkdir(parents=True)
-            (proj / "session.jsonl").write_text(json.dumps(line) + "\n", encoding="utf-8")
-            payload = extract_all(home=home, use_cache=False, cache_path=home / "cache.json")
-        self.assertEqual(len(payload["hourly"]), 1)
-        hourly_cost = payload["hourly"][0]["cost"]
-        record = payload["records"][0]
+        hourly = next(h for h in self.shared_payload["hourly"] if h["model"] == "gpt-5.4")
+        hourly_cost = hourly["cost"]
+        record = next(r for r in self.shared_payload["records"] if r["model"] == "gpt-5.4")
         self.assertGreater(record["longExtraCost"], 0)
-        session = payload["sessions"][0]
+        session = next(s for s in self.shared_payload["sessions"] if s["model"] == "gpt-5.4")
         self.assertAlmostEqual(session["cost"] + session["longExtraCost"], hourly_cost, places=5)
         self.assertLess(session["cost"], hourly_cost)
 
     def test_unpriced_model_emits_warning(self) -> None:
-        expected = _load("pricing/unpriced-model.expected.json")
-        line = {
-            "type": "assistant",
-            "requestId": "req_unpriced",
-            "timestamp": "2026-04-18T18:00:00Z",
-            "message": {
-                "model": expected["model"],
-                "usage": {"input_tokens": 1000, "output_tokens": 100},
-            },
-        }
-        with tempfile.TemporaryDirectory() as td:
-            home = Path(td)
-            proj = home / ".claude" / "projects" / "-tmp-unpriced"
-            proj.mkdir(parents=True)
-            (proj / "session.jsonl").write_text(json.dumps(line) + "\n", encoding="utf-8")
-            from collector.aggregator import extract_all
-            payload = extract_all(home=home, use_cache=False, cache_path=home / "cache.json")
-        claude = next(s for s in payload["sourcesStatus"] if s["tool"] == "Claude Code")
-        self.assertIn(expected["warning"], claude["warnings"])
-        self.assertEqual(payload["records"][0]["tokens"]["input"], 1000)
+        expected = self._unpriced_expected
+        self.assertIn(expected["warning"], self.shared_claude_status["warnings"])
+        rec = next(r for r in self.shared_payload["records"] if r["model"] == expected["model"])
+        self.assertEqual(rec["tokens"]["input"], 1000)
 
     def test_big_pickle_does_not_warn_as_unpriced(self) -> None:
-        line = {
-            "type": "assistant",
-            "requestId": "req_pickle",
-            "timestamp": "2026-04-18T18:00:00Z",
-            "message": {
-                "model": "big-pickle",
-                "usage": {"input_tokens": 1000, "output_tokens": 100},
-            },
-        }
-        with tempfile.TemporaryDirectory() as td:
-            home = Path(td)
-            proj = home / ".claude" / "projects" / "-tmp-pickle"
-            proj.mkdir(parents=True)
-            (proj / "session.jsonl").write_text(json.dumps(line) + "\n", encoding="utf-8")
-            from collector.aggregator import extract_all
-            payload = extract_all(home=home, use_cache=False, cache_path=home / "cache.json")
-        claude = next(s for s in payload["sourcesStatus"] if s["tool"] == "Claude Code")
-        self.assertFalse(any(w.startswith("unpriced-model:") for w in claude["warnings"]))
+        self.assertNotIn("unpriced-model:big-pickle", self.shared_claude_status["warnings"])
+        rec = next(r for r in self.shared_payload["records"] if r["model"] == "big-pickle")
+        self.assertEqual(rec["tokens"]["input"], 1000)
 
     def test_unpriced_model_costs_zero(self) -> None:
         catalog = _load("pricing/catalog.min.json")
         spec = _load("pricing/unpriced-model.calls.json")
-        expected = _load("pricing/unpriced-model.expected.json")
+        expected = self._unpriced_expected
         pricing = catalog.get(spec["model"], ZERO_PRICING)
         base, extra, _ = call_cost(
             pricing, spec["input"], spec["cacheHit"], spec["cacheWrite"], spec["reasoning"], spec["answer"]
@@ -244,24 +250,9 @@ class TestSharedFixtures(unittest.TestCase):
                 self.assertEqual(case["warning"], "invalid-timestamp")
 
     def test_invalid_claude_timestamp_emits_warning(self) -> None:
-        line = {
-            "type": "assistant",
-            "requestId": "req_bad_ts",
-            "timestamp": "not-a-date",
-            "message": {
-                "model": "claude-sonnet-4-5",
-                "usage": {"input_tokens": 10, "output_tokens": 4},
-            },
-        }
-        with tempfile.TemporaryDirectory() as td:
-            home = Path(td)
-            proj = home / ".claude" / "projects" / "-tmp-bad-ts"
-            proj.mkdir(parents=True)
-            (proj / "session.jsonl").write_text(json.dumps(line) + "\n", encoding="utf-8")
-            payload = extract_all(home=home, use_cache=False, cache_path=home / "cache.json")
-        claude = next(s for s in payload["sourcesStatus"] if s["tool"] == "Claude Code")
-        self.assertIn("invalid-timestamp", claude["warnings"])
-        self.assertEqual(payload["records"][0]["date"], "1970-01-01")
+        self.assertIn("invalid-timestamp", self.shared_claude_status["warnings"])
+        rec = next(r for r in self.shared_payload["records"] if r["model"] == "claude-sonnet-4-5")
+        self.assertEqual(rec["date"], "1970-01-01")
 
 
 if __name__ == "__main__":

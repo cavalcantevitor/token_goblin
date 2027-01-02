@@ -95,32 +95,16 @@ describe('core/importers', () => {
     expect(rt.payload.records[0].tokens.cacheHit).toBe(900_000);
   });
 
-  it('imports raw Claude Code JSONL with streaming chunk deduplication', () => {
+  it('detects Claude Code JSONL format and counts invalid JSONL lines in warnings', () => {
     const jsonl = [
-      JSON.stringify({
-        type: 'assistant',
-        requestId: 'req_1',
-        timestamp: '2026-04-18T14:20:00Z',
-        message: {
-          model: 'claude-sonnet-4-5-20250929',
-          usage: { input_tokens: 1000, cache_read_input_tokens: 50000, cache_creation_input_tokens: 10000, output_tokens: 10 },
-        },
-      }),
-      JSON.stringify({
-        type: 'assistant',
-        requestId: 'req_1',
-        timestamp: '2026-04-18T14:20:03Z',
-        message: {
-          model: 'claude-sonnet-4-5-20250929',
-          usage: { input_tokens: 1000, cache_read_input_tokens: 50000, cache_creation_input_tokens: 10000, output_tokens: 450 },
-        },
-      }),
+      '{"type":"assistant","requestId":"req_1","timestamp":"2026-04-18T14:20:03Z","message":{"model":"claude-sonnet-4-5-20250929","usage":{"input_tokens":10,"output_tokens":4}}}',
+      'not-json',
     ].join('\n');
     const res = importUsageText(jsonl, 'session-1.jsonl');
     expect(res.format).toBe('jsonl-claude');
     expect(res.payload.records[0].calls).toBe(1);
-    expect(res.payload.records[0].tokens.answer).toBe(450);
     expect(res.payload.hourly?.[0].hour).toBe(14);
+    expect(res.warnings).toContain('invalid-jsonl:1');
   });
 
   it('keeps the demo payload internally consistent', () => {
@@ -136,14 +120,5 @@ describe('core/importers', () => {
       .filter(record => record.model.startsWith('claude'))
       .reduce((sum, record) => sum + record.tokens.reasoning, 0);
     expect(claudeReasoning).toBe(0);
-  });
-
-  it('counts invalid JSONL lines in the import warnings', () => {
-    const jsonl = [
-      '{"type":"assistant","requestId":"req_1","timestamp":"2026-04-18T14:20:03Z","message":{"model":"claude-sonnet-4-5-20250929","usage":{"input_tokens":10,"output_tokens":4}}}',
-      'not-json',
-    ].join('\n');
-    const res = importUsageText(jsonl, 'session-1.jsonl');
-    expect(res.warnings).toContain('invalid-jsonl:1');
   });
 });

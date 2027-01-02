@@ -26,6 +26,11 @@ from collector.pricing import call_cost, ctx_bucket, load_pricing, normalize_mod
 
 
 class TestCollector(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            cls.prices = load_pricing(home=Path(td))
+
     def test_call_cost_calculation(self) -> None:
         pricing = {
             "input": 2.5,
@@ -70,33 +75,11 @@ class TestCollector(unittest.TestCase):
         self.assertEqual(enums[1535], ("gemini-4-neon", "xhigh"))
         self.assertEqual(enums[1559], ("gemini-helium", "xhigh"))
 
-    def test_common_emit_session_passes_hour(self) -> None:
-        from collector.adapters._common import emit_session
-
-        captured: list[int | None] = []
-
-        def fake_add_call(month, model, level, tool, billing, sid, inp, cr, cw, reas, ans, date_str=None, hour=None):
-            captured.append(hour)
-            return 0.0
-
-        prices = load_pricing(home=Path(tempfile.gettempdir()))
-        emit_session(
-            sid="pi:test",
-            title="Test session",
-            tool="Pi",
-            billing="api",
-            calls_data=[{"ts": "2026-12-16T14:30:00", "model": "gpt-5.4", "level": "high", "in": 100, "cr": 0, "cw": 0, "re": 0, "an": 50}],
-            prices=prices,
-            add_call=fake_add_call,
-        )
-        self.assertEqual(captured, [14])
-
     def test_offline_pricing_fallback_and_normalization(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            prices = load_pricing(home=Path(td))
-            self.assertGreater(prices["claude-sonnet-4-5"]["cache_write"], 0)
-            self.assertGreater(prices["gpt-5.5"]["input"], 0)
-            self.assertEqual(prices["big-pickle"]["input"], 0.0)
+        prices = self.prices
+        self.assertGreater(prices["claude-sonnet-4-5"]["cache_write"], 0)
+        self.assertGreater(prices["gpt-5.5"]["input"], 0)
+        self.assertEqual(prices["big-pickle"]["input"], 0.0)
         self.assertEqual(normalize_model_id("claude-sonnet-4-5-20250929"), "claude-sonnet-4-5")
         self.assertEqual(normalize_model_id("google/gemini-3.8-flash"), "gemini-3.8-flash")
 
@@ -139,7 +122,7 @@ class TestCollector(unittest.TestCase):
                 },
             ]
             (proj / "session-abc.jsonl").write_text("\n".join(json.dumps(x) for x in lines), encoding="utf-8")
-            prices = load_pricing(home=home)
+            prices = self.prices
             captured = []
 
             def add_call(*args):
@@ -162,6 +145,8 @@ class TestCollector(unittest.TestCase):
             hdir.mkdir()
             db_path = hdir / "state.db"
             con = sqlite3.connect(db_path)
+            con.execute("PRAGMA synchronous=OFF")
+            con.execute("PRAGMA journal_mode=MEMORY")
             con.executescript(
                 """
                 CREATE TABLE system_prompts (hash TEXT PRIMARY KEY, prompt TEXT NOT NULL);
@@ -204,9 +189,10 @@ class TestCollector(unittest.TestCase):
             con.commit()
             con.close()
 
-            prices = load_pricing(home=home)
+            prices = self.prices
             captured = []
             sessions_global, audit, status = collect_hermes(home, prices, lambda *a: (captured.append(a), 0.0)[1])
+            self.assertTrue(len(captured) >= 2 and all(len(a) >= 13 and isinstance(a[12], int) for a in captured))
             self.assertEqual(status["sessions"], 1)
             self.assertEqual(len(audit["sessions"]), 1)
             s = audit["sessions"][0]
@@ -219,7 +205,12 @@ class TestCollector(unittest.TestCase):
     def test_new_harness_adapters_parse_all_formats(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             home = Path(td)
-            prices = load_pricing(home=home)
+            prices = self.prices
+            hours_seen: list[int | None] = []
+
+            def rec_call(*a):
+                hours_seen.append(a[12] if len(a) > 12 else None)
+                return 0.0
 
             # 1. Pi
             pi_dir = home / ".pi" / "agent" / "sessions" / "--home-dev-app--"
@@ -234,9 +225,10 @@ class TestCollector(unittest.TestCase):
                 }) + "\n",
                 encoding="utf-8",
             )
-            pi_sess, pi_st = collect_pi(home, prices, lambda *a: 0.0)
+            pi_sess, pi_st = collect_pi(home, prices, rec_call)
             self.assertEqual(pi_st["calls"], 1)
             self.assertEqual(pi_sess[0]["tool"], "Pi")
+            self.assertEqual(hours_seen[-1], 10)
 
             # 2. GitHub Copilot
             cop_dir = home / ".copilot" / "session-state" / "sess-1"
@@ -267,6 +259,8 @@ class TestCollector(unittest.TestCase):
             kiro_dir = home / ".kiro"
             kiro_dir.mkdir()
             kcon = sqlite3.connect(kiro_dir / "data.sqlite3")
+            kcon.execute("PRAGMA synchronous=OFF")
+            kcon.execute("PRAGMA journal_mode=MEMORY")
             kcon.execute("CREATE TABLE conversations_v2 (key TEXT, conversation_id TEXT, value TEXT)")
             kcon.execute(
                 "INSERT INTO conversations_v2 VALUES (?, ?, ?)",
@@ -403,6 +397,8 @@ class TestCollector(unittest.TestCase):
             oc_dir.mkdir(parents=True)
             db = oc_dir / "opencode.db"
             con = sqlite3.connect(db)
+            con.execute("PRAGMA synchronous=OFF")
+            con.execute("PRAGMA journal_mode=MEMORY")
             con.execute("CREATE TABLE session (id TEXT, title TEXT)")
             con.execute("CREATE TABLE message (session_id TEXT, time_created INTEGER, data TEXT)")
             con.execute("INSERT INTO session VALUES ('s-oc-1', 'Refactor TUI')")
@@ -478,6 +474,8 @@ class TestCollector(unittest.TestCase):
 
                 def capture(addr, handler):
                     httpd = original(addr, handler)
+                    orig_serve = httpd.serve_forever
+                    httpd.serve_forever = lambda poll_interval=0.005: orig_serve(poll_interval=poll_interval)
                     holder["httpd"] = httpd
                     started.set()
                     return httpd
