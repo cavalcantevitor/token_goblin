@@ -23,7 +23,7 @@ from collector.exporters import (
 )
 from collector.server import run_server
 
-__version__ = "0.3.2"
+__version__ = "0.3.3"
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = PACKAGE_DIR.parent
