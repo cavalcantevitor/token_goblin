@@ -23,7 +23,17 @@ import { getLocale, initLocale, setLocale, t, toggleLocale, type Locale } from '
 import { TAB_ORDER, store } from './state/store';
 import { isCompactLayout, syncTableScrollFades } from './ui/layout';
 import { applyTheme, initTheme, syncThemeButtonLabel } from './state/theme';
-import type { CatKey, MetricKey, MonthMetricKey, TabId, TokenGoblinPayload } from './types/payload';
+import type {
+  CatKey,
+  GroupMode,
+  MetricKey,
+  MonthMetricKey,
+  TabId,
+  TemporalMetricKey,
+  TemporalMode,
+  TokenGoblinPayload,
+  TrendGranularity,
+} from './types/payload';
 import {
   closeAllPopovers,
   initFilters,
@@ -31,6 +41,7 @@ import {
   isInsideActivePopover,
   populateFilterOptions,
   renderFilterMeta,
+  renderHarnessMenu,
   renderHermesModelsMenu,
   renderPeriodMenu,
   resetFiltersWithUndo,
@@ -45,11 +56,14 @@ import {
   initModal,
   isModalOpen,
   isShortcutsModalOpen,
+  isWhatsNewModalOpen,
+  maybeOpenWhatsNew,
   navigateModal,
   openHermesSessionDetail,
   openModelDetail,
   openSessionDetail,
   openShortcutsModal,
+  openWhatsNewModal,
 } from './ui/modal';
 import { prefersReducedMotion, syncSlidingIndicator } from './ui/motion';
 import { bindSegmented, syncAllSegmentedSliders } from './ui/segmented';
@@ -59,6 +73,7 @@ import { hideTip, initTooltips, showTipForEl } from './ui/tooltip';
 import { renderScatter, renderVersus, selectReasoningTier } from './views/compare';
 import { renderHermes } from './views/hermes';
 import { renderMonthly, renderOverview, renderRanking } from './views/overview';
+import { renderTemporal } from './views/temporal';
 import { getTableData, renderHealth, renderSourcesStatus, renderTable, renderTopSessions } from './views/sessions';
 
 declare global {
@@ -86,6 +101,7 @@ function renderCurrentTab(): void {
   if (store.state.tab === 'overview') {
     renderOverview();
     renderMonthly();
+    renderTemporal();
     renderRanking();
   } else if (store.state.tab === 'compare') {
     renderScatter();
@@ -404,16 +420,36 @@ async function bootstrap(): Promise<void> {
   if (hermesTabBtn) hermesTabBtn.hidden = !hasHermes;
   if (!hasHermes && store.state.tab === 'hermes') store.state.tab = 'overview';
 
+  const syncLangSubmenu = (loc: Locale) => {
+    const curEl = document.getElementById('settingsLangCurrent');
+    if (curEl) curEl.textContent = loc === 'pt-BR' ? 'Português' : 'English';
+    document.querySelectorAll<HTMLButtonElement>('#settingsLangView [data-lang-opt]').forEach(btn => {
+      btn.setAttribute('aria-checked', String(btn.dataset.langOpt === loc));
+    });
+  };
+
+  const setSettingsSubmenu = (openLang: boolean) => {
+    const mainView = document.getElementById('settingsMainView');
+    const langView = document.getElementById('settingsLangView');
+    if (!mainView || !langView) return;
+    mainView.hidden = openLang;
+    langView.hidden = !openLang;
+    document.getElementById('settingsLangTrigger')?.setAttribute('aria-expanded', String(openLang));
+    if (!openLang) requestAnimationFrame(() => syncAllSegmentedSliders());
+  };
+
   const applyLanguageUI = (nextLocale?: Locale) => {
     if (nextLocale) setLocale(nextLocale, true);
     else toggleLocale();
     syncThemeButtonLabel();
-    syncLangCtl(getLocale());
+    syncLangSubmenu(getLocale());
     populateFilterOptions();
     updateFooterTimestamp();
     renderCurrentTab();
     if (isShortcutsModalOpen()) {
       openShortcutsModal();
+    } else if (isWhatsNewModalOpen()) {
+      openWhatsNewModal();
     } else if (isModalOpen()) {
       closeDetail();
     }
@@ -424,12 +460,30 @@ async function bootstrap(): Promise<void> {
     showToast(t('toast.langSwitched'));
   };
 
-  // Segmented controls inside Gear Settings popover
+  // Segmented controls & inline Language submenu inside Gear Settings popover
   const syncThemeCtl = bindSegmented<'dark' | 'light'>('themeSettingCtl', store.state.theme, v => {
     applyTheme(v, true);
   });
-  const syncLangCtl = bindSegmented<Locale>('langSettingCtl', getLocale(), v => {
-    if (v !== getLocale()) applyLanguageUI(v);
+  syncLangSubmenu(getLocale());
+  document.getElementById('settingsLangTrigger')?.addEventListener('click', e => {
+    e.stopPropagation();
+    setSettingsSubmenu(true);
+  });
+  document.getElementById('settingsLangBack')?.addEventListener('click', e => {
+    e.stopPropagation();
+    setSettingsSubmenu(false);
+  });
+  document.getElementById('settingsLangView')?.addEventListener('click', e => {
+    const opt = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-lang-opt]');
+    if (!opt?.dataset.langOpt) return;
+    e.stopPropagation();
+    const next = opt.dataset.langOpt as Locale;
+    if (next !== getLocale()) applyLanguageUI(next);
+    setSettingsSubmenu(false);
+  });
+  document.getElementById('settingsWhatsNewBtn')?.addEventListener('click', () => {
+    closeAllPopovers();
+    openWhatsNewModal();
   });
   document.getElementById('settingsShortcutsBtn')?.addEventListener('click', () => {
     closeAllPopovers();
@@ -442,15 +496,27 @@ async function bootstrap(): Promise<void> {
   initPullToRefresh(() => store.apiAvailable || store.linkedFileAvailable, refreshLiveData);
 
   // Segmented controls with sliding pill indicator
+  bindSegmented<TrendGranularity>('trendGranularityCtl', store.state.trendGranularity, v => {
+    store.state.trendGranularity = v;
+    renderMonthly();
+  });
   bindSegmented<MonthMetricKey>('monthMetricCtl', store.state.monthMetric, v => {
     store.state.monthMetric = v;
     renderMonthly();
+  });
+  bindSegmented<TemporalMetricKey>('temporalMetricCtl', store.state.temporalMetric, v => {
+    store.state.temporalMetric = v;
+    renderTemporal();
+  });
+  bindSegmented<TemporalMode>('temporalModeCtl', store.state.temporalMode, v => {
+    store.state.temporalMode = v;
+    renderTemporal();
   });
   bindSegmented<'abs' | 'pct'>('scaleCtl', store.state.scale, v => {
     store.state.scale = v;
     renderRanking();
   });
-  const syncGroupCtl = bindSegmented<'variant' | 'model'>('groupCtl', store.state.group, v => {
+  const syncGroupCtl = bindSegmented<GroupMode>('groupCtl', store.state.group, v => {
     store.state.group = v;
     renderCurrentTab();
   });
@@ -664,6 +730,19 @@ async function bootstrap(): Promise<void> {
       if (found) openSessionDetail(found, list);
       return;
     }
+    const harnessRow = target.closest<HTMLElement>('[data-harness-row]');
+    if (harnessRow?.dataset.harnessRow) {
+      const tool = harnessRow.dataset.harnessRow;
+      if (store.state.tools.size === 1 && store.state.tools.has(tool)) {
+        store.state.tools = new Set(store.allTools);
+      } else {
+        store.state.tools = new Set([tool]);
+      }
+      renderHarnessMenu();
+      store.syncUrlHash();
+      renderCurrentTab();
+      return;
+    }
     const row = target.closest<HTMLElement>('[data-row]');
     if (row?.dataset.row && !target.closest('.ds-modal')) {
       const container = row.closest('#rankRows, #tbody, #breakdownMobCards');
@@ -696,6 +775,7 @@ async function bootstrap(): Promise<void> {
     syncTabSlider(false);
     syncAllSegmentedSliders();
     syncTableScrollFades();
+    maybeOpenWhatsNew(store.isDemo);
   });
 }
 

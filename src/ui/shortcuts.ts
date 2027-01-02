@@ -1,7 +1,7 @@
 import { t } from '../i18n';
 import { TAB_ORDER, store } from '../state/store';
 import { applyTheme } from '../state/theme';
-import type { TabId } from '../types/payload';
+import type { GroupMode, TabId } from '../types/payload';
 import { closeAllPopovers, isAnyPopoverOpen, resetFiltersWithUndo, setBottomSheet, toggleMenu } from './filters';
 import { closeDetail, isModalOpen, isShortcutsModalOpen, navigateModal, openShortcutsModal } from './modal';
 import { showToast } from './toast';
@@ -11,7 +11,7 @@ export interface ShortcutsDeps {
   setTab: (tab: TabId, swipeDir?: number, pushHistory?: boolean) => void;
   stepPeriod: (dir: -1 | 1) => void;
   renderCurrentTab: () => void;
-  syncGroupCtl: (val: 'variant' | 'model') => void;
+  syncGroupCtl: (val: GroupMode) => void;
   syncThemeCtl: (val: 'dark' | 'light') => void;
   applyLanguageUI: () => void;
   refreshLiveData: () => void;
@@ -60,11 +60,18 @@ export function initShortcuts(deps: ShortcutsDeps): void {
       deps.stepPeriod(1);
     } else if (e.key === 'g' || e.key === 'G') {
       if (store.state.tab !== 'hermes') {
-        const next = store.state.group === 'variant' ? 'model' : 'variant';
+        const order: GroupMode[] = ['variant', 'model', 'harness'];
+        const next = order[(order.indexOf(store.state.group) + 1) % order.length];
         store.state.group = next;
         deps.syncGroupCtl(next);
         deps.renderCurrentTab();
-        showToast(next === 'model' ? t('toast.groupedByModels') : t('toast.groupedByVariants'));
+        showToast(
+          next === 'harness'
+            ? t('toast.groupedByHarness')
+            : next === 'model'
+              ? t('toast.groupedByModels')
+              : t('toast.groupedByVariants'),
+        );
       }
     } else if (e.key === '0') {
       resetFiltersWithUndo(store.state.tab === 'hermes' ? 'hermes' : 'global', deps.renderCurrentTab);

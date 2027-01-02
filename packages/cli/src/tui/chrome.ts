@@ -2,6 +2,8 @@ import { BoxRenderable, TextRenderable, type CliRenderer } from '@opentui/core';
 import { usd2 } from '@token-goblin/core/format';
 import { availableTabs, type TuiState, type TuiTab } from './state';
 import { chunk, joinLines, styled, type TuiPalette } from './theme';
+import { getLocale } from '@token-goblin/core/i18n';
+import { WHATS_NEW_RELEASE_URL, WHATS_NEW_VERSION, getWhatsNewItems } from '@token-goblin/core/whats-new';
 import type { TokenGoblinPayload } from '@token-goblin/core/types';
 
 const TAB_LABELS: Record<TuiTab, string> = {
@@ -200,6 +202,54 @@ export function createHelpOverlay(renderer: CliRenderer, palette: TuiPalette): B
   lines.push([chunk('Press ? or Esc to close', { fg: palette.muted, dim: true })]);
 
   card.add(new TextRenderable(renderer, { id: 'tg-help-body', content: joinLines(lines) }));
+  modal.add(card);
+  return modal;
+}
+
+export function createWhatsNewOverlay(
+  renderer: CliRenderer,
+  palette: TuiPalette,
+  version = WHATS_NEW_VERSION,
+): BoxRenderable {
+  const modal = new BoxRenderable(renderer, {
+    id: 'tg-whatsnew-overlay',
+    width: '100%',
+    flexGrow: 1,
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: palette.bg,
+  });
+
+  const card = new BoxRenderable(renderer, {
+    id: 'tg-whatsnew-card',
+    width: 72,
+    border: true,
+    borderStyle: 'single',
+    borderColor: palette.accent,
+    backgroundColor: palette.surface,
+    title: ` What's New — v${version} `,
+    titleColor: palette.accent,
+    padding: 1,
+    flexDirection: 'column',
+  });
+
+  const items = getWhatsNewItems(getLocale());
+  const lines = items.map(item => [
+    chunk('• ', { fg: palette.accent, bold: true }),
+    chunk(`${item.title} — `, { fg: palette.text, bold: true }),
+    chunk(item.desc, { fg: palette.muted }),
+  ]);
+  lines.push([]);
+  lines.push([chunk(`Release notes: ${WHATS_NEW_RELEASE_URL}`, { fg: palette.muted, dim: true })]);
+  lines.push([
+    chunk('[Enter / Esc]', { fg: palette.accent, bold: true }),
+    chunk(' Dismiss   ', { fg: palette.muted }),
+    chunk('[q]', { fg: palette.accent, bold: true }),
+    chunk(' Quit', { fg: palette.muted }),
+  ]);
+
+  card.add(new TextRenderable(renderer, { id: 'tg-whatsnew-body', content: joinLines(lines) }));
   modal.add(card);
   return modal;
 }

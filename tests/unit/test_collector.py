@@ -65,8 +65,31 @@ class TestCollector(unittest.TestCase):
 
     def test_antigravity_enums_load_from_json(self) -> None:
         enums = load_ag_enums()
-        self.assertGreaterEqual(len(enums), 15)
+        self.assertGreaterEqual(len(enums), 17)
         self.assertEqual(enums[1318], ("gemini-3.8-flash", "high"))
+        self.assertEqual(enums[1535], ("gemini-4-neon", "xhigh"))
+        self.assertEqual(enums[1559], ("gemini-helium", "xhigh"))
+
+    def test_common_emit_session_passes_hour(self) -> None:
+        from collector.adapters._common import emit_session
+
+        captured: list[int | None] = []
+
+        def fake_add_call(month, model, level, tool, billing, sid, inp, cr, cw, reas, ans, date_str=None, hour=None):
+            captured.append(hour)
+            return 0.0
+
+        prices = load_pricing(home=Path(tempfile.gettempdir()))
+        emit_session(
+            sid="pi:test",
+            title="Test session",
+            tool="Pi",
+            billing="api",
+            calls_data=[{"ts": "2026-12-16T14:30:00", "model": "gpt-5.4", "level": "high", "in": 100, "cr": 0, "cw": 0, "re": 0, "an": 50}],
+            prices=prices,
+            add_call=fake_add_call,
+        )
+        self.assertEqual(captured, [14])
 
     def test_offline_pricing_fallback_and_normalization(self) -> None:
         with tempfile.TemporaryDirectory() as td:

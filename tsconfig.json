@@ -15,6 +15,8 @@
       "@token-goblin/core/types": ["./packages/core/src/types/payload.ts"],
       "@token-goblin/core/format": ["./packages/core/src/format.ts"],
       "@token-goblin/core/metrics": ["./packages/core/src/metrics.ts"],
+      "@token-goblin/core/temporal": ["./packages/core/src/temporal.ts"],
+      "@token-goblin/core/whats-new": ["./packages/core/src/whats-new.ts"],
       "@token-goblin/core/analytics": ["./packages/core/src/analytics.ts"],
       "@token-goblin/core/hermes-metrics": ["./packages/core/src/hermes-metrics.ts"],
       "@token-goblin/core/i18n": ["./packages/core/src/i18n/index.ts"],

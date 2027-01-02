@@ -19,7 +19,13 @@ import {
   usd,
   usd2,
 } from '../core/format';
-import { t } from '../i18n';
+import {
+  WHATS_NEW_RELEASE_URL,
+  WHATS_NEW_STORAGE_KEY,
+  WHATS_NEW_VERSION,
+  getWhatsNewItems,
+} from '@token-goblin/core/whats-new';
+import { getLocale, t } from '../i18n';
 import { store } from '../state/store';
 import type { HermesSessionDetail, SessionItem } from '../types/payload';
 import { attachDragToDismiss } from './drag-sheet';
@@ -38,6 +44,7 @@ interface ModalNavContext {
 let navCtx: ModalNavContext | null = null;
 let lastTriggerEl: HTMLElement | null = null;
 let isShortcutsOpen = false;
+let isWhatsNewOpen = false;
 
 function setModalNav(ctx: ModalNavContext | null): void {
   navCtx = ctx;
@@ -70,6 +77,10 @@ export function isModalOpen(): boolean {
 
 export function isShortcutsModalOpen(): boolean {
   return isModalOpen() && isShortcutsOpen;
+}
+
+export function isWhatsNewModalOpen(): boolean {
+  return isModalOpen() && isWhatsNewOpen;
 }
 
 async function copyMarkdownSummary(text: string): Promise<void> {
@@ -118,6 +129,14 @@ function showModal(): void {
 export function closeDetail(): void {
   store.state.detail = null;
   isShortcutsOpen = false;
+  if (isWhatsNewOpen) {
+    isWhatsNewOpen = false;
+    try {
+      localStorage.setItem(WHATS_NEW_STORAGE_KEY, WHATS_NEW_VERSION);
+    } catch {
+      // ignore storage errors
+    }
+  }
   setModalNav(null);
   const bd = document.getElementById('drawerBackdrop');
   if (!bd) return;
@@ -484,6 +503,42 @@ export function openShortcutsModal(): void {
   foot.innerHTML = `<span class="d-foot-meta"><span>${esc(t('modal.shortcutsMobileHint'))}</span></span><button class="ds-btn ds-btn--secondary ds-btn--sm" id="dFootClose" type="button">${esc(t('common.close'))}</button>`;
   document.getElementById('dFootClose')?.addEventListener('click', closeDetail);
   showModal();
+}
+
+export function openWhatsNewModal(): void {
+  isShortcutsOpen = false;
+  isWhatsNewOpen = true;
+  store.state.detail = null;
+  setModalNav(null);
+
+  const items = getWhatsNewItems(getLocale());
+  document.getElementById('dTitle')!.innerHTML = `<span class="ds-badge ds-badge--accent" style="margin-right:8px;vertical-align:middle">v${esc(WHATS_NEW_VERSION)}</span>${esc(t('whatsNew.title'))}`;
+  document.getElementById('dSub')!.innerHTML = `<span>${esc(t('whatsNew.subtitle'))}</span>`;
+  document.getElementById('dBody')!.innerHTML = `<div class="wn-list">${items
+    .map(
+      item => `<div class="wn-item">
+        <span class="wn-dot" aria-hidden="true"></span>
+        <div class="wn-item-body"><b>${esc(item.title)}</b><span>${esc(item.desc)}</span></div>
+      </div>`,
+    )
+    .join('')}</div>`;
+
+  const foot = document.getElementById('dFoot')!;
+  foot.hidden = false;
+  foot.innerHTML = `<a class="wn-release-link" href="${esc(WHATS_NEW_RELEASE_URL)}" target="_blank" rel="noopener noreferrer">${esc(t('whatsNew.releaseNotesLink'))} ↗</a>
+    <button class="ds-btn ds-btn--primary ds-btn--sm" id="dFootClose" type="button">${esc(t('whatsNew.dismiss'))}</button>`;
+  document.getElementById('dFootClose')?.addEventListener('click', closeDetail);
+  showModal();
+}
+
+export function maybeOpenWhatsNew(isDemo: boolean): void {
+  if (isDemo) return;
+  try {
+    if (localStorage.getItem(WHATS_NEW_STORAGE_KEY) === WHATS_NEW_VERSION) return;
+  } catch {
+    return;
+  }
+  openWhatsNewModal();
 }
 
 export function initModal(): void {

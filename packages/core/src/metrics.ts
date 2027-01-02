@@ -250,7 +250,38 @@ export function collapseBy(
       pricing: pricingMap[model] || vs[0].pricing,
       level: lvls.length > 1 ? 'mixed' : lvls[0],
       tools: [...new Set(vs.map(v => v.tool))],
+      models: [...new Set(vs.map(v => v.model))],
+      billings: [...new Set(vs.map(v => v.billing))],
       note: vs.find(v => v.note)?.note || null,
+    };
+  });
+}
+
+export function collapseByHarness(
+  rows: EnrichedRecord[],
+  pricingMap: Record<string, ModelPricing>,
+): CollapsedRow[] {
+  const map = new Map<string, EnrichedRecord[]>();
+  for (const r of rows) {
+    const list = map.get(r.tool);
+    if (list) list.push(r);
+    else map.set(r.tool, [r]);
+  }
+  return [...map.entries()].map(([tool, vs]) => {
+    const a = agg(vs);
+    const models = [...new Set(vs.map(v => v.model))];
+    const billings = [...new Set(vs.map(v => v.billing))];
+    return {
+      ...a,
+      id: 'tool:' + tool,
+      model: tool,
+      provider: tool,
+      pricing: pricingMap[vs[0].model] || vs[0].pricing,
+      level: 'default',
+      tools: [tool],
+      models,
+      billings,
+      note: null,
     };
   });
 }

@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#08080b" />
   <script src="./theme-boot.js"></script>
-  <title>Token Goblin v0.3.4</title>
+  <title>Token Goblin v0.3.5</title>
   <meta name="description" content="Local token and cost analytics for coding agents." />
 </head>
 <body>
@@ -34,33 +34,54 @@
                 <svg class="ds-icon" aria-hidden="true"><use href="#ic-settings"/></svg>
               </button>
               <div class="ds-menu settings-menu" id="settingsMenu" role="dialog" aria-label="Settings" data-i18n-aria-label="topbar.settings">
-                <div class="settings-row">
-                  <span class="settings-label" data-i18n="topbar.themeLabel">Theme</span>
-                  <div class="ds-segmented ds-segmented--sm" id="themeSettingCtl" role="group" aria-label="Theme" data-i18n-aria-label="topbar.themeLabel">
-                    <button class="ds-seg-btn" data-val="dark" type="button" aria-pressed="true"><svg class="ds-icon ds-icon--xs" aria-hidden="true"><use href="#ic-moon"/></svg><span data-i18n="topbar.themeDark">Dark</span></button>
-                    <button class="ds-seg-btn" data-val="light" type="button" aria-pressed="false"><svg class="ds-icon ds-icon--xs" aria-hidden="true"><use href="#ic-sun"/></svg><span data-i18n="topbar.themeLight">Light</span></button>
+                <div class="settings-pane" id="settingsMainView">
+                  <div class="settings-row">
+                    <span class="settings-label" data-i18n="topbar.themeLabel">Theme</span>
+                    <div class="ds-segmented ds-segmented--sm" id="themeSettingCtl" role="group" aria-label="Theme" data-i18n-aria-label="topbar.themeLabel">
+                      <button class="ds-seg-btn" data-val="dark" type="button" aria-pressed="true"><svg class="ds-icon ds-icon--xs" aria-hidden="true"><use href="#ic-moon"/></svg><span data-i18n="topbar.themeDark">Dark</span></button>
+                      <button class="ds-seg-btn" data-val="light" type="button" aria-pressed="false"><svg class="ds-icon ds-icon--xs" aria-hidden="true"><use href="#ic-sun"/></svg><span data-i18n="topbar.themeLight">Light</span></button>
+                    </div>
+                  </div>
+                  <button class="settings-sub-trigger" id="settingsLangTrigger" type="button" aria-haspopup="true" aria-expanded="false">
+                    <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-globe"/></svg>
+                    <span class="settings-sub-label" data-i18n="topbar.langSettingLabel">Language</span>
+                    <span class="settings-sub-val" id="settingsLangCurrent">English</span>
+                    <svg class="ds-icon ds-icon--xs settings-sub-chev" aria-hidden="true"><use href="#ic-chev-right"/></svg>
+                  </button>
+                  <button class="settings-action" id="settingsLinkFileBtn" type="button" hidden>
+                    <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-upload"/></svg>
+                    <span data-i18n="topbar.linkFile">Link local file</span>
+                  </button>
+                  <button class="settings-action" id="settingsClearLocalBtn" type="button" hidden>
+                    <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-x"/></svg>
+                    <span data-i18n="topbar.clearLocalData">Clear saved browser data</span>
+                  </button>
+                  <button class="settings-action" id="settingsWhatsNewBtn" type="button">
+                    <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-sparkles"/></svg>
+                    <span data-i18n="whatsNew.menuLabel">What's new</span>
+                  </button>
+                  <button class="settings-action" id="settingsShortcutsBtn" type="button">
+                    <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-keyboard"/></svg>
+                    <span data-i18n="modal.shortcutsTitle">Keyboard shortcuts</span>
+                    <kbd class="kbd-key">?</kbd>
+                  </button>
+                </div>
+                <div class="settings-pane" id="settingsLangView" hidden>
+                  <button class="settings-back-btn" id="settingsLangBack" type="button">
+                    <svg class="ds-icon ds-icon--xs" aria-hidden="true"><use href="#ic-chev-left"/></svg>
+                    <span data-i18n="topbar.langSettingLabel">Language</span>
+                  </button>
+                  <div class="settings-lang-list" role="radiogroup" aria-label="Language" data-i18n-aria-label="topbar.langSettingLabel">
+                    <button class="settings-lang-opt" type="button" role="radio" data-lang-opt="en" aria-checked="true">
+                      <span class="settings-lang-check"><svg class="ds-icon ds-icon--xs" aria-hidden="true"><use href="#ic-check"/></svg></span>
+                      <span>English</span>
+                    </button>
+                    <button class="settings-lang-opt" type="button" role="radio" data-lang-opt="pt-BR" aria-checked="false">
+                      <span class="settings-lang-check"><svg class="ds-icon ds-icon--xs" aria-hidden="true"><use href="#ic-check"/></svg></span>
+                      <span>Português (Brasil)</span>
+                    </button>
                   </div>
                 </div>
-                <div class="settings-row">
-                  <span class="settings-label" data-i18n="topbar.langSettingLabel">Language</span>
-                  <div class="ds-segmented ds-segmented--sm" id="langSettingCtl" role="group" aria-label="Language" data-i18n-aria-label="topbar.langSettingLabel">
-                    <button class="ds-seg-btn" data-val="en" type="button" aria-pressed="true">EN</button>
-                    <button class="ds-seg-btn" data-val="pt-BR" type="button" aria-pressed="false">PT-BR</button>
-                  </div>
-                </div>
-                <button class="settings-action" id="settingsLinkFileBtn" type="button" hidden>
-                  <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-upload"/></svg>
-                  <span data-i18n="topbar.linkFile">Link local file</span>
-                </button>
-                <button class="settings-action" id="settingsClearLocalBtn" type="button" hidden>
-                  <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-x"/></svg>
-                  <span data-i18n="topbar.clearLocalData">Clear saved browser data</span>
-                </button>
-                <button class="settings-action" id="settingsShortcutsBtn" type="button">
-                  <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-keyboard"/></svg>
-                  <span data-i18n="modal.shortcutsTitle">Keyboard shortcuts</span>
-                  <kbd class="kbd-key">?</kbd>
-                </button>
               </div>
             </div>
           </div>
@@ -343,13 +364,17 @@
             <div class="ds-card-head">
               <div>
                 <h2 class="ds-card-title">
-                  <span data-i18n="overview.monthlyTitle">Monthly trend</span>
+                  <span id="trendTitle" data-i18n="overview.monthlyTitle">Monthly trend</span>
                   <button class="info-tip" type="button" aria-label="About Monthly trend" data-i18n-aria-label="overview.monthlyTipAria" data-tip-wide="1" data-i18n-tip="overview.monthlyTitle|overview.monthlyTipBody" data-tip="Monthly trend|Click any month to isolate it in the filters. The dashed line tracks effective cost per 1M tokens.">
                     <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-help"/></svg>
                   </button>
                 </h2>
               </div>
               <div class="ctl-row">
+                <div class="ds-segmented ds-segmented--sm" id="trendGranularityCtl" role="group" aria-label="Trend granularity" data-i18n-aria-label="overview.granularityAria">
+                  <button class="ds-seg-btn" data-val="monthly" aria-pressed="true" data-i18n="overview.granularityMonthly">Monthly</button>
+                  <button class="ds-seg-btn" data-val="daily" aria-pressed="false" data-i18n="overview.granularityDaily">Daily</button>
+                </div>
                 <button class="ds-pill" id="trendToggleBtn" type="button" aria-pressed="true" data-i18n="overview.trendLineBtn">$/1M line</button>
                 <div class="ds-segmented ds-segmented--sm" id="monthMetricCtl" role="group" aria-label="Monthly metric" data-i18n-aria-label="overview.monthMetricAria">
                   <button class="ds-seg-btn" data-val="cost" aria-pressed="true" data-i18n="overview.metricCost">Cost ($)</button>
@@ -369,10 +394,50 @@
             <div class="card-foot" id="monthFoot"></div>
           </section>
 
+          <section class="temporal-grid" id="temporalSection" hidden>
+            <div class="ds-card" id="temporalHeatmapCard">
+              <div class="ds-card-head">
+                <div>
+                  <h2 class="ds-card-title">
+                    <span data-i18n="overview.temporalActivityTitle">Activity by day &amp; hour</span>
+                    <button class="info-tip" type="button" aria-label="About Activity by day & hour" data-i18n-aria-label="overview.temporalActivityTipAria" data-tip-wide="1" data-i18n-tip="overview.temporalActivityTitle|overview.temporalActivityTipBody" data-tip="Activity by day & hour|Shows when your coding agent calls happen across the week using the local timestamps recorded in your logs.">
+                      <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-help"/></svg>
+                    </button>
+                  </h2>
+                </div>
+                <div class="ctl-row">
+                  <div class="ds-segmented ds-segmented--sm" id="temporalMetricCtl" role="group" aria-label="Temporal metric" data-i18n-aria-label="overview.temporalMetricAria">
+                    <button class="ds-seg-btn" data-val="cost" aria-pressed="true" data-i18n="common.cost">Cost</button>
+                    <button class="ds-seg-btn" data-val="calls" aria-pressed="false" data-i18n="overview.temporalCalls">Calls</button>
+                    <button class="ds-seg-btn" data-val="tokens" aria-pressed="false" data-i18n="common.tokens">Tokens</button>
+                  </div>
+                </div>
+              </div>
+              <div id="temporalHeatmapBody"></div>
+              <div class="card-foot" id="temporalHeatmapFoot"></div>
+            </div>
+
+            <div class="ds-card" id="temporalConcCard">
+              <div class="ds-card-head">
+                <div>
+                  <h2 class="ds-card-title" data-i18n="overview.temporalConcTitle">Time concentration</h2>
+                </div>
+                <div class="ctl-row">
+                  <div class="ds-segmented ds-segmented--sm" id="temporalModeCtl" role="group" aria-label="Time grouping" data-i18n-aria-label="overview.temporalModeAria">
+                    <button class="ds-seg-btn" data-val="hour" aria-pressed="true" data-i18n="overview.temporalByHour">By hour</button>
+                    <button class="ds-seg-btn" data-val="day" aria-pressed="false" data-i18n="overview.temporalByDay">By day</button>
+                  </div>
+                </div>
+              </div>
+              <div id="temporalConcBody"></div>
+              <div class="hourly-stats" id="temporalWindows"></div>
+            </div>
+          </section>
+
           <section class="ds-card">
             <div class="ds-card-head">
               <div>
-                <h2 class="ds-card-title" data-i18n="overview.costByModel">Cost by model</h2>
+                <h2 class="ds-card-title" id="rankCardTitle" data-i18n="overview.costByModel">Cost by model</h2>
                 <p class="ds-card-desc" id="rankDesc"></p>
               </div>
               <div class="ctl-row">
@@ -393,6 +458,7 @@
                 <div class="ds-segmented ds-segmented--sm" id="groupCtl" role="group" aria-label="Grouping" data-i18n-aria-label="overview.groupAria">
                   <button class="ds-seg-btn" data-val="variant" aria-pressed="true" data-i18n="overview.groupVariants">Variants</button>
                   <button class="ds-seg-btn" data-val="model" aria-pressed="false" data-i18n="overview.groupModels">Models</button>
+                  <button class="ds-seg-btn" data-val="harness" aria-pressed="false" data-i18n="sidebar.tool">Harness</button>
                 </div>
               </div>
             </div>
@@ -702,11 +768,14 @@
 
     <footer class="ds-footer">
       <div class="footer-left">
-        <span>Token Goblin v0.3.4</span>
+        <span>Token Goblin v0.3.5</span>
         <button class="footer-shortcuts-btn" id="footerShortcutsBtn" type="button" title="View keyboard shortcuts (key ?)" data-i18n-title="footer.shortcutsTitle">
           <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-keyboard"/></svg>
           <span data-i18n="footer.shortcutsBtn">Shortcuts (?)</span>
         </button>
+        <a class="footer-icon-link" id="footerGithubLink" href="https://github.com/cavalcantevitor/token_goblin" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub" data-i18n-aria-label="footer.githubAria" data-i18n-tip="footer.githubTipTitle|footer.githubTipBody" data-tip="View on GitHub|github.com/cavalcantevitor/token_goblin">
+          <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-github"/></svg>
+        </a>
       </div>
       <span class="ds-mono" id="footerUpdated"></span>
     </footer>

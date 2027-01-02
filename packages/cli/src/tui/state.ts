@@ -36,6 +36,7 @@ export interface TuiState {
   search: string;
   searchActive: boolean;
   showHelp: boolean;
+  showWhatsNew: boolean;
   statusMessage: string | null;
   selectedModelIdx: number;
   selectedDayIdx: number;
@@ -57,6 +58,7 @@ export function createInitialTuiState(initialPeriod: PeriodPreset = '30d'): TuiS
     search: '',
     searchActive: false,
     showHelp: false,
+    showWhatsNew: false,
     statusMessage: null,
     selectedModelIdx: 0,
     selectedDayIdx: 0,

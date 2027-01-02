@@ -31,6 +31,7 @@ const POPOVERS: PopoverDef[] = [
 
 const homeParents = new WeakMap<HTMLElement, HTMLElement>();
 let activePopover: PopoverDef | null = null;
+const expandedProviders = new Set<string>();
 
 export function syncScrollLock(): void {
   const sheetOpen = document.getElementById('filterSidebar')?.classList.contains('is-sheet-open') ?? false;
@@ -98,6 +99,13 @@ export function closeAllPopovers(): void {
     trigger?.setAttribute('aria-expanded', 'false');
   }
   activePopover = null;
+  const mainView = document.getElementById('settingsMainView');
+  const langView = document.getElementById('settingsLangView');
+  if (mainView && langView) {
+    mainView.hidden = false;
+    langView.hidden = true;
+    document.getElementById('settingsLangTrigger')?.setAttribute('aria-expanded', 'false');
+  }
 }
 
 export function togglePopover(menuId: string, open?: boolean): void {
@@ -237,16 +245,30 @@ export function renderPicker(): void {
     PROVIDERS.map(p => {
       const ms = store.allModels.filter(m => providerOf(m) === p && (!q || m.includes(q)));
       if (!ms.length) return '';
-      const allOn = ms.every(m => store.state.models.has(m));
-      const someOn = ms.some(m => store.state.models.has(m));
+      const selectedCount = ms.filter(m => store.state.models.has(m)).length;
+      const allOn = selectedCount === ms.length;
+      const someOn = selectedCount > 0 && !allOn;
+      const provTotal = ms.reduce((sum, m) => sum + (store.modelTotal[m] || 0), 0);
+      const isExpanded = Boolean(q) || expandedProviders.has(p);
       return `<div class="pop-group">
-        <label class="ds-check pop-row is-head"><input type="checkbox" data-prov="${p}" ${allOn ? 'checked' : ''} ${!allOn && someOn ? 'data-indet="1"' : ''}/>${providerLogo(p)}<span class="grow">${esc(providerLabel(p))}</span></label>
-        ${ms
-          .map(
-            m =>
-              `<label class="ds-check pop-row"><input type="checkbox" data-model="${esc(m)}" ${store.state.models.has(m) ? 'checked' : ''}/><span class="grow">${esc(m)}</span><span class="ds-mono" style="font-size:11px;color:var(--text-muted)">${store.modelTotal[m] ? usd(store.modelTotal[m]) : t('common.free')}</span></label>`,
-          )
-          .join('')}
+        <div class="pop-prov-head">
+          <label class="ds-check pop-prov-chk"><input type="checkbox" data-prov="${p}" ${allOn ? 'checked' : ''} ${someOn ? 'data-indet="1"' : ''} aria-label="${esc(providerLabel(p))}"/></label>
+          <button type="button" class="pop-prov-toggle" data-prov-toggle="${p}" aria-expanded="${isExpanded}">
+            ${providerLogo(p)}
+            <span class="pop-prov-name">${esc(providerLabel(p))}</span>
+            <span class="pop-prov-count">${selectedCount}/${ms.length}</span>
+            <span class="ds-mono pop-prov-cost">${provTotal ? usd(provTotal) : t('common.free')}</span>
+            <svg class="ds-icon ds-icon--xs pop-prov-chev" aria-hidden="true"><use href="#ic-chev-right"/></svg>
+          </button>
+        </div>
+        <div class="pop-prov-models" ${isExpanded ? '' : 'hidden'}>
+          ${ms
+            .map(
+              m =>
+                `<label class="ds-check pop-row"><input type="checkbox" data-model="${esc(m)}" ${store.state.models.has(m) ? 'checked' : ''}/><span class="grow">${esc(m)}</span><span class="ds-mono" style="font-size:11px;color:var(--text-muted)">${store.modelTotal[m] ? usd(store.modelTotal[m]) : t('common.free')}</span></label>`,
+            )
+            .join('')}
+        </div>
       </div>`;
     }).join('') || `<div class="empty-msg">${esc(t('sidebar.noModelFound'))}</div>`;
   list.querySelectorAll<HTMLInputElement>('[data-indet]').forEach(i => {
@@ -829,6 +851,15 @@ export function initFilters(onUpdate: () => void): void {
   // Models menu interactions
   document.getElementById('popSearch')?.addEventListener('input', e => {
     store.state.search = (e.target as HTMLInputElement).value;
+    renderPicker();
+  });
+  document.getElementById('popList')?.addEventListener('click', e => {
+    const toggleBtn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-prov-toggle]');
+    if (!toggleBtn?.dataset.provToggle) return;
+    e.stopPropagation();
+    const prov = toggleBtn.dataset.provToggle;
+    if (expandedProviders.has(prov)) expandedProviders.delete(prov);
+    else expandedProviders.add(prov);
     renderPicker();
   });
   document.getElementById('popList')?.addEventListener('change', e => {

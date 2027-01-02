@@ -2,13 +2,24 @@ import type {
   CatKey,
   CollapsedRow,
   EnrichedRecord,
+  GroupMode,
   MetricKey,
   MonthMetricKey,
   PeriodPreset,
   TabId,
+  TemporalMetricKey,
+  TemporalMode,
   TokenGoblinPayload,
+  TrendGranularity,
 } from '../types/payload';
-import { LEVEL_FILTER_KEYS, collapseBy, extractCatalog, filterRecords, type PeriodContext } from '../core/metrics';
+import {
+  LEVEL_FILTER_KEYS,
+  collapseBy,
+  collapseByHarness,
+  extractCatalog,
+  filterRecords,
+  type PeriodContext,
+} from '../core/metrics';
 import { computeHermesView, extractHermesCatalog, type HermesComputedView } from '../core/hermes-metrics';
 
 export const TAB_ORDER: TabId[] = ['overview', 'compare', 'sessions', 'hermes'];
@@ -23,10 +34,13 @@ export interface AppState {
   levels: Set<string>;
   billings: Set<string>;
   monthMetric: MonthMetricKey;
+  trendGranularity: TrendGranularity;
   showTrendLine: boolean;
+  temporalMetric: TemporalMetricKey;
+  temporalMode: TemporalMode;
   metric: MetricKey;
   scale: 'abs' | 'pct';
-  group: 'variant' | 'model';
+  group: GroupMode;
   focus: CatKey | null;
   detail: string | null;
   rankShowAll: boolean;
@@ -87,7 +101,10 @@ class Store {
     levels: new Set(LEVEL_FILTER_KEYS),
     billings: new Set(),
     monthMetric: 'cost',
+    trendGranularity: 'monthly',
     showTrendLine: true,
+    temporalMetric: 'cost',
+    temporalMode: 'hour',
     metric: 'cost',
     scale: 'abs',
     group: 'variant',
@@ -249,8 +266,14 @@ class Store {
     return collapseBy(rows, r => r.model, 'mod:', this.payload.pricing);
   }
 
+  collapsedHarnesses(rows = this.filteredRaw()): CollapsedRow[] {
+    return collapseByHarness(rows, this.payload.pricing);
+  }
+
   viewRows(): CollapsedRow[] {
-    return this.state.group === 'model' ? this.collapsedModels() : this.collapsedVariants();
+    if (this.state.group === 'model') return this.collapsedModels();
+    if (this.state.group === 'harness') return this.collapsedHarnesses();
+    return this.collapsedVariants();
   }
 
   findRow(id: string): CollapsedRow | null {

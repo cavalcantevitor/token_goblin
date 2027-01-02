@@ -1,5 +1,6 @@
 import { CATS, esc, fmtMetric, fmtMonth, ic, int, levelHTML, nf, pct, providerLogo, segs, tok, usd, usd2 } from '../core/format';
 import { agg, catVal, categoryCostBase } from '../core/metrics';
+import { computeDailyTrendSeries, computeMonthlyPace, type DailyTrendPoint } from '../core/temporal';
 import { t } from '../i18n';
 import { store } from '../state/store';
 import { animateBarSizes, captureFlipPositions, playFlipPositions, prefersReducedMotion, tweenNumber } from '../ui/motion';
@@ -9,7 +10,23 @@ let monthScrollBound = false;
 let catHoverBound = false;
 let monthScrubBound = false;
 let latestByM: { month: string; a: ReturnType<typeof agg>; per1m: number }[] = [];
+let latestDaily: DailyTrendPoint[] = [];
 let defaultMonthFootHtml = '';
+
+function localTodayYmd(): string {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function billingLabel(b: string): string {
+  if (b === 'api') return t('sidebar.billingApi');
+  if (b === 'subscription') return t('sidebar.billingSub');
+  if (b === 'free') return t('sidebar.billingFree');
+  return b;
+}
 
 function deltaPill(delta: number, mode: 'cost' | 'neutral', prevMonthLabel: string): string {
   const up = delta > 0.005;
@@ -70,11 +87,14 @@ export function renderOverview(): void {
     }
   }
 
+  const pace = computeMonthlyPace(a.cost.total, selectedSingleMonth, store.state.periodPreset, localTodayYmd());
+
   document.getElementById('kpiRow')!.innerHTML = `
     <div class="ds-card">
       <div class="kpi-head"><span class="kpi-label">${esc(t('overview.totalSpend'))}</span>${dCostHtml}</div>
       <div class="kpi-val kpi-val--hero" id="kpiValCost">${usd(a.cost.total, 2)}</div>
       <div class="kpi-sub kpi-sub-row"><span>${esc(t('overview.apiShort'))} ${usd(apiCost, 2)}</span><span>${esc(t('overview.subShort'))} ${usd(subCost, 2)}</span></div>
+      ${pace ? `<div class="kpi-sub">${esc(t('overview.paceLine', { val: usd(pace.projected, 0), day: pace.elapsedDays, total: pace.daysInMonth }))}</div>` : ''}
       ${a.longExtraCost > 0 ? `<div class="kpi-sub">${esc(t('overview.longContextShare', { val: usd(a.longExtraCost, 2) }))}</div>` : ''}
     </div>
     <div class="ds-card">
@@ -158,16 +178,128 @@ function updateMonthScrollFade(): void {
 }
 
 export function renderMonthly(): void {
+  const titleEl = document.getElementById('trendTitle');
+  const cols = document.getElementById('monthCols')!;
+  const svg = document.getElementById('monthTrendSvg')!;
+  const trendBtn = document.getElementById('trendToggleBtn')!;
+  const m = store.state.monthMetric;
+
+  if (store.state.trendGranularity === 'daily') {
+    const singleMonth = store.singleSelectedMonth();
+    const daily = computeDailyTrendSeries(store.filteredRaw(false), {
+      singleMonth,
+      periodPreset: store.state.periodPreset,
+      anchorDate: store.anchorDate,
+      nowDate: localTodayYmd(),
+    });
+    latestDaily = daily.points;
+    latestByM = [];
+
+    if (titleEl) {
+      const rangeLbl =
+        daily.windowKind === 'month' && daily.targetMonth
+          ? fmtMonth(daily.targetMonth)
+          : daily.windowKind === 'today'
+            ? t('sidebar.periodToday')
+            : daily.windowKind === '7d'
+              ? t('sidebar.periodLast7d')
+              : t('sidebar.periodLast30d');
+      titleEl.textContent = t('overview.dailyTitle', { range: rangeLbl });
+    }
+
+    const valOf = (x: DailyTrendPoint) => (m === 'cost' ? x.a.cost.total : m === 'per1m' ? x.per1m : x.a.tokens.total);
+    const max = Math.max(...daily.points.map(valOf), 1e-9);
+    const minColW = daily.points.length > 14 ? 26 : 38;
+    cols.style.gridTemplateColumns = `repeat(${Math.max(daily.points.length, 1)}, minmax(${minColW}px, 1fr))`;
+    const stage = document.querySelector<HTMLElement>('.month-stage');
+    if (stage) stage.style.minWidth = daily.points.length > 12 ? `${daily.points.length * minColW}px` : '';
+    cols.dataset.focus = store.state.focus || '';
+
+    cols.innerHTML = daily.points
+      .map((x, idx) => {
+        const v = valOf(x);
+        const hPct = Math.max(v > 0 ? 4 : 0, (v / max) * 100);
+        let inner = '';
+        if (m === 'cost' || m === 'tokens') {
+          const src = m === 'cost' ? x.a.cost : x.a.tokens;
+          const tot = src.total || 1;
+          inner = CATS.map(c => (src[c.key] > 0 ? `<div class="s c-${c.key}" style="flex:${((src[c.key] / tot) * 100).toFixed(2)}"></div>` : '')).join('');
+        } else {
+          inner = `<div class="s" style="flex:1;background:var(--accent-solid)"></div>`;
+        }
+        const lblVal = m === 'cost' ? usd(v, v >= 10 ? 0 : 2) : m === 'per1m' ? usd2(v) : tok(v);
+        const showLbl = daily.points.length <= 14 || idx === 0 || idx === daily.points.length - 1 || x.dayNum % 3 === 1;
+        const dayLbl = daily.windowKind === 'month' ? String(x.dayNum) : x.date.slice(5);
+        const tipStr = `${x.date}|${usd(x.a.cost.total, 2)} — ${usd2(x.per1m)}/1M — ${tok(x.a.tokens.total)} tok`;
+        return `<div class="mcol mcol--daily${x.isFuture ? ' mcol--future' : ''}" data-day-col="${x.date}" data-tip="${esc(tipStr)}">
+          <span class="mval">${v > 0 && daily.points.length <= 14 ? lblVal : ''}</span>
+          <div class="mbar-wrap">${x.isFuture ? '<div class="mbar mbar--future"></div>' : `<div class="mbar" style="height:${hPct.toFixed(1)}%">${inner}</div>`}</div>
+          <span class="mlbl">${showLbl ? esc(dayLbl) : ''}</span>
+        </div>`;
+      })
+      .join('');
+
+    if (!monthScrollBound) {
+      monthScrollBound = true;
+      document.getElementById('monthScroll')?.addEventListener('scroll', updateMonthScrollFade, { passive: true });
+      window.addEventListener('resize', updateMonthScrollFade, { passive: true });
+    }
+    requestAnimationFrame(updateMonthScrollFade);
+
+    trendBtn.hidden = m === 'per1m';
+    trendBtn.setAttribute('aria-pressed', String(store.state.showTrendLine));
+    if (store.state.showTrendLine && m !== 'per1m' && daily.points.length >= 1) {
+      const maxPer = Math.max(...daily.points.map(x => x.per1m), 1e-6);
+      const W = 1000;
+      const H = 132;
+      const pts = daily.points
+        .map((x, i) => {
+          if (x.per1m <= 0) return null;
+          const px = ((i + 0.5) / daily.points.length) * W;
+          const py = H - 10 - (x.per1m / maxPer) * (H - 22);
+          return { px, py };
+        })
+        .filter((p): p is { px: number; py: number } => p !== null);
+      if (pts.length >= 1) {
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        svg.setAttribute('preserveAspectRatio', 'none');
+        const line =
+          pts.length >= 2
+            ? `<path d="M${pts.map(p => `${p.px.toFixed(1)} ${p.py.toFixed(1)}`).join(' L')}" fill="none" stroke="var(--accent)" stroke-width="1.75" stroke-dasharray="5 4" opacity="0.82" vector-effect="non-scaling-stroke"/>`
+            : '';
+        const marks = pts
+          .map(p => `<rect x="${(p.px - 3).toFixed(1)}" y="${(p.py - 3).toFixed(1)}" width="6" height="6" fill="var(--accent)" stroke="var(--bg-surface)" stroke-width="1.1" vector-effect="non-scaling-stroke"/>`)
+          .join('');
+        svg.innerHTML = line + marks;
+      } else {
+        svg.innerHTML = '';
+      }
+    } else {
+      svg.innerHTML = '';
+    }
+
+    const leftParts: string[] = [];
+    if (daily.peakDay) {
+      leftParts.push(t('overview.dailyPeak', { date: daily.peakDay.date, val: usd(daily.peakDay.a.cost.total, 2) }));
+    }
+    leftParts.push(t('overview.dailyAvg', { val: usd(daily.dailyAvgCost, 2) }));
+    const rightDaily = daily.remainingDays > 0 ? t('overview.dailyRemaining', { count: daily.remainingDays }) : '';
+    defaultMonthFootHtml = `<span class="meta-row">${leftParts.map(p => `<span>${esc(p)}</span>`).join('')}</span><span>${esc(rightDaily)}</span>`;
+    document.getElementById('monthFoot')!.innerHTML = defaultMonthFootHtml;
+    return;
+  }
+
+  if (titleEl) titleEl.textContent = t('overview.monthlyTitle');
+  latestDaily = [];
+
   const rowsAllMonths = store.filteredRaw(true);
   const byM = store.allMonths.map(month => {
     const a = agg(rowsAllMonths.filter(r => r.month === month));
     return { month, a, per1m: a.tokens.total ? a.cost.total / (a.tokens.total / 1e6) : 0 };
   });
 
-  const m = store.state.monthMetric;
   const valOf = (x: (typeof byM)[number]) => (m === 'cost' ? x.a.cost.total : m === 'per1m' ? x.per1m : x.a.tokens.total);
   const max = Math.max(...byM.map(valOf), 1e-9);
-  const cols = document.getElementById('monthCols')!;
 
   // Capture previous bar heights for smooth morph between Cost / $/1M / Tokens
   const prevHeights = new Map<string, string>();
@@ -221,8 +353,6 @@ export function renderMonthly(): void {
   requestAnimationFrame(updateMonthScrollFade);
 
   // Straight dashed $/1M trend line with square marks on all active points (including isolated points)
-  const svg = document.getElementById('monthTrendSvg')!;
-  const trendBtn = document.getElementById('trendToggleBtn')!;
   trendBtn.hidden = m === 'per1m';
   trendBtn.setAttribute('aria-pressed', String(store.state.showTrendLine));
 
@@ -301,12 +431,17 @@ export function renderMonthly(): void {
       (idx, el) => {
         cols.querySelectorAll('.mcol.is-scrub').forEach(x => x.classList.remove('is-scrub'));
         el.classList.add('is-scrub');
+        const foot = document.getElementById('monthFoot');
+        if (!foot) return;
+        if (store.state.trendGranularity === 'daily') {
+          const dItem = latestDaily[idx];
+          if (!dItem) return;
+          foot.innerHTML = `<span class="scrub-readout is-live"><b>${esc(dItem.date)}</b> ${usd(dItem.a.cost.total, 2)} — ${usd2(dItem.per1m)}/1M — ${tok(dItem.a.tokens.total)} tok</span><span></span>`;
+          return;
+        }
         const item = latestByM[idx];
         if (!item) return;
-        const foot = document.getElementById('monthFoot');
-        if (foot) {
-          foot.innerHTML = `<span class="scrub-readout is-live"><b>${fmtMonth(item.month)}</b> ${usd(item.a.cost.total, 2)} — ${usd2(item.per1m)}/1M — ${tok(item.a.tokens.total)} tok</span><span>${esc(rightLbl)}</span>`;
-        }
+        foot.innerHTML = `<span class="scrub-readout is-live"><b>${fmtMonth(item.month)}</b> ${usd(item.a.cost.total, 2)} — ${usd2(item.per1m)}/1M — ${tok(item.a.tokens.total)} tok</span><span>${esc(rightLbl)}</span>`;
       },
       () => {
         cols.querySelectorAll('.mcol.is-scrub').forEach(x => x.classList.remove('is-scrub'));
@@ -318,6 +453,10 @@ export function renderMonthly(): void {
 }
 
 export function renderRanking(): void {
+  const isHarness = store.state.group === 'harness';
+  const rankTitle = document.getElementById('rankCardTitle');
+  if (rankTitle) rankTitle.textContent = isHarness ? t('overview.costByHarness') : t('overview.costByModel');
+
   const all = store.viewRows();
   const baseRows = store.state.metric === 'tokens' ? all : all.filter(r => r.cost.total > 0);
   const hidden = all.length - baseRows.length;
@@ -395,6 +534,20 @@ export function renderRanking(): void {
             const tipStr = `${r.model} — ${c.label}|${fmtMetric(v, store.state.metric)} (${pct(share, 1)}) — ${tok(r.tokens[c.key])} tok`;
             return `<div class="s c-${c.key}" style="flex:0 0 ${(share * 100).toFixed(3)}%" data-tip="${esc(tipStr)}">${lbl}</div>`;
           }).join('');
+          if (isHarness) {
+            const billText = (r.billings || []).map(billingLabel).join(' / ');
+            const modelCnt = r.models?.length || 0;
+            const metaParts = [billText, `${int(modelCnt)} ${t('common.models')}`, `${int(r.sessions)} ${t('common.sessions')}`].filter(Boolean);
+            const isIsolated = store.state.tools.size === 1 && store.state.tools.has(r.model);
+            return `<button class="rrow ${isIsolated ? 'is-active' : ''}" data-harness-row="${esc(r.model)}">
+              <div class="rgrid rgrid--cue">
+                <div class="rname"><span class="m"><span>${esc(r.model)}</span></span><span class="meta"><span>${esc(metaParts.join(' — '))}</span>${lowCacheBadge}</span></div>
+                <div class="rtrack"><div class="rfill" style="width:${w.toFixed(3)}%">${barSegs}</div></div>
+                <div class="rval"><div class="v">${valMain}</div><div class="d">${esc(sub)}</div></div>
+                <span class="row-cue" aria-hidden="true">${ic('chev-right')}</span>
+              </div>
+            </button>`;
+          }
           return `<button class="rrow ${store.state.detail === r.id ? 'is-active' : ''}" data-row="${esc(r.id)}">
             <div class="rgrid rgrid--cue">
               <div class="rname"><span class="m">${providerLogo(r.provider)}<span>${esc(r.model)}</span></span><span class="meta">${levelHTML(r.level)}<span>${esc(r.tools.join(' + '))}</span>${lowCacheBadge}</span></div>
@@ -411,7 +564,12 @@ export function renderRanking(): void {
     playFlipPositions(box, 'data-row', prevPositions);
   }
 
-  const unitWord = store.state.group === 'model' ? t('common.models') : t('common.variants');
+  const unitWord =
+    store.state.group === 'harness'
+      ? t('overview.harnesses')
+      : store.state.group === 'model'
+        ? t('common.models')
+        : t('common.variants');
   const showAllControl =
     items.length > 10
       ? `<button class="ds-btn ds-btn--secondary ds-btn--sm" data-rank-toggle="1" type="button">${esc(store.state.rankShowAll ? t('common.showTop10') : t('common.showAllCount', { count: items.length }))}</button>`

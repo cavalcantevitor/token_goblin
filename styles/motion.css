@@ -186,6 +186,29 @@ html[data-theme="light"] .ctx-stat { background: oklch(0.964 0.004 285); }
   padding: 2px 6px; border-radius: var(--radius-xs); cursor: pointer;
 }
 .footer-shortcuts-btn:hover { color: var(--text-primary); background: var(--surface-hover); }
+.footer-icon-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: var(--radius-xs);
+  color: var(--text-muted); text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.footer-icon-link:hover { color: var(--text-primary); background: var(--surface-hover); }
+
+/* What's New Modal List */
+.wn-list { display: flex; flex-direction: column; gap: var(--space-3); }
+.wn-item { display: flex; align-items: flex-start; gap: 10px; }
+.wn-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+  margin-top: 7px; flex-shrink: 0;
+}
+.wn-item-body { display: flex; flex-direction: column; gap: 2px; font-size: var(--text-sm); line-height: 1.45; }
+.wn-item-body b { color: var(--text-primary); font-weight: 600; }
+.wn-item-body span { color: var(--text-secondary); font-size: var(--text-xs); }
+.wn-release-link {
+  font-size: var(--text-xs); color: var(--text-secondary); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.wn-release-link:hover { color: var(--accent); }
 
 /* Toast Undo Button */
 .ds-toast-undo {

@@ -36,6 +36,29 @@ export function showTouchTip(title: string, detail: string): void {
   }
 }
 
+export function showRichTip(
+  html: string,
+  cx?: number,
+  cy?: number,
+  touchTitle?: string,
+  touchBody?: string,
+): void {
+  if (isTouchOnly() && cx == null && cy == null) {
+    showTouchTip(touchTitle || '', touchBody || '');
+    return;
+  }
+  const tip = document.getElementById('tip');
+  if (!tip) return;
+  tip.classList.add('is-wide');
+  tip.innerHTML = html;
+  tip.classList.add('is-show');
+  tip.setAttribute('aria-hidden', 'false');
+  tip.setAttribute('aria-label', touchTitle || t('modal.tipAria'));
+  if (cx != null && cy != null) {
+    positionTip(tip, cx + 14, cy + 14);
+  }
+}
+
 export function showTipForEl(el: HTMLElement, cx?: number, cy?: number): void {
   const raw = el.dataset.tip;
   if (!raw) return;
@@ -122,7 +145,9 @@ export function attachScrubber(
 export function initTooltips(): void {
   document.addEventListener('mousemove', e => {
     if (isTouchOnly()) return;
-    const el = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-tip]');
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('[data-rich-tip]')) return;
+    const el = target?.closest<HTMLElement>('[data-tip]');
     if (!el) {
       hideTip();
       return;

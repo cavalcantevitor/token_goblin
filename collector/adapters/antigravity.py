@@ -13,7 +13,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Callable
 
-from collector.pricing import find_ccusage_bin, ts_to_month_date
+from collector.pricing import find_ccusage_bin, ts_to_month_date_hour
 
 ENUMS_PATH = Path(__file__).resolve().parent / "enums.json"
 
@@ -79,8 +79,8 @@ def collect_antigravity(
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     ag_enum = load_ag_enums()
     sessions_list: list[dict[str, Any]] = []
-    ag_dates: dict[str, tuple[str, str]] = {}
-    ag_flash_lite: list[tuple[str, str, str, dict[str, Any]]] = []
+    ag_dates: dict[str, tuple[str, str, int | None]] = {}
+    ag_flash_lite: list[tuple[str, str, str, int | None, dict[str, Any]]] = []
 
     cc_bin = find_ccusage_bin(home)
     if cc_bin:
@@ -92,11 +92,11 @@ def collect_antigravity(
             )
             ag_cc = json.loads(out)
             for s in ag_cc.get("sessions", []):
-                m_str, d_str = ts_to_month_date(s.get("firstActivity") or s.get("lastActivity"))
-                ag_dates[s["sessionId"]] = (m_str, d_str)
+                m_str, d_str, h_val = ts_to_month_date_hour(s.get("firstActivity") or s.get("lastActivity"))
+                ag_dates[s["sessionId"]] = (m_str, d_str, h_val)
                 for b in s.get("modelBreakdowns", []):
                     if b.get("modelName") == "gemini-3.1-flash-lite":
-                        ag_flash_lite.append((s["sessionId"], m_str, d_str, b))
+                        ag_flash_lite.append((s["sessionId"], m_str, d_str, h_val, b))
         except Exception:
             pass
 
@@ -174,7 +174,7 @@ def collect_antigravity(
     total_calls = 0
 
     for sid, (_, mtime, per) in ag_best.items():
-        month, date_str = ag_dates[sid] if sid in ag_dates else ts_to_month_date(mtime)
+        month, date_str, hour_val = ag_dates[sid] if sid in ag_dates else ts_to_month_date_hour(mtime)
         if not last_date or date_str > last_date:
             last_date = date_str
         full_sid = "ag:" + sid
@@ -188,7 +188,7 @@ def collect_antigravity(
                 continue
             model, lvl = ag_enum[en]
             for inp, _, cw, cr, think, resp in reqs:
-                extra = add_call(month, model, lvl, "Antigravity", "subscription", full_sid, inp, cr, cw, think, resp, date_str)
+                extra = add_call(month, model, lvl, "Antigravity", "subscription", full_sid, inp, cr, cw, think, resp, date_str, hour_val)
                 total_calls += 1
                 sa = sess_acc[(model, lvl)]
                 sa["in"] += inp
@@ -225,6 +225,7 @@ def collect_antigravity(
                 "title": ag_titles.get(sid) or f"Sessão {sid[:8]}",
                 "date": date_str,
                 "month": month,
+                **({"hour": hour_val} if hour_val is not None else {}),
                 "tool": "Antigravity",
                 "billing": "subscription",
                 "model": dom[0][0],
@@ -241,13 +242,13 @@ def collect_antigravity(
             })
 
     # Flash-lite fallback from ccusage antigravity
-    for sid, m_str, d_str, b in ag_flash_lite:
+    for sid, m_str, d_str, h_val, b in ag_flash_lite:
         inp = int(b.get("inputTokens", 0))
         cr = int(b.get("cacheReadTokens", 0))
         cw = int(b.get("cacheCreationTokens", 0))
         out_t = int(b.get("outputTokens", 0))
         if inp + cr + cw + out_t > 0:
-            add_call(m_str, "gemini-3.1-flash-lite", "none", "Antigravity", "subscription", "ag-fl:" + sid, inp, cr, cw, 0, out_t, d_str)
+            add_call(m_str, "gemini-3.1-flash-lite", "none", "Antigravity", "subscription", "ag-fl:" + sid, inp, cr, cw, 0, out_t, d_str, h_val)
             total_calls += 1
 
     warnings = [

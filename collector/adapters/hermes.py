@@ -12,7 +12,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
 
-from collector.pricing import ts_to_month_date
+from collector.pricing import ts_to_month_date, ts_to_month_date_hour
 
 
 def _is_tool_error(content: str | None) -> bool:
@@ -237,7 +237,7 @@ def collect_hermes(
         for r in smu_rows:
             sid = r["session_id"]
             s_info = sess_map.get(sid) or {}
-            month, date_str = ts_to_month_date(s_info.get("started_at") or r["first_seen"])
+            month, date_str, hour_val = ts_to_month_date_hour(s_info.get("started_at") or r["first_seen"])
             if not last_date or date_str > last_date:
                 last_date = date_str
             model = _normalize_hermes_model(r["model"])
@@ -249,10 +249,10 @@ def collect_hermes(
             ans = max(0, out_t - reas)
             calls = max(1, int(r["api_call_count"] or 1))
             if inp + cr + cw + out_t > 0:
-                add_call(month, model, "default", "Hermes", "api", "hermes:" + sid, inp, cr, cw, reas, ans, date_str)
+                add_call(month, model, "default", "Hermes", "api", "hermes:" + sid, inp, cr, cw, reas, ans, date_str, hour_val)
                 if calls > 1:
                     for _ in range(calls - 1):
-                        add_call(month, model, "default", "Hermes", "api", "hermes:" + sid, 0, 0, 0, 0, 0, date_str)
+                        add_call(month, model, "default", "Hermes", "api", "hermes:" + sid, 0, 0, 0, 0, 0, date_str, hour_val)
                 total_overview_calls += calls
 
             actual_c = float(r["actual_cost_usd"] or 0.0)

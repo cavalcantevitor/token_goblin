@@ -3,6 +3,10 @@ export type PriceKey = 'input' | 'cache_read' | 'cache_write' | 'output';
 export type TabId = 'overview' | 'compare' | 'sessions' | 'hermes';
 export type MetricKey = 'cost' | 'per1m' | 'perCall' | 'perSess' | 'tokens';
 export type MonthMetricKey = 'cost' | 'per1m' | 'tokens';
+export type TrendGranularity = 'monthly' | 'daily';
+export type GroupMode = 'variant' | 'model' | 'harness';
+export type TemporalMetricKey = 'cost' | 'calls' | 'tokens';
+export type TemporalMode = 'hour' | 'day';
 export type PeriodPreset = 'all' | 'today' | '7d' | '30d' | '90d' | 'ytd';
 
 export interface ModelPricing {
@@ -77,6 +81,8 @@ export interface CollapsedRow {
   longCalls: number;
   longExtraCost: number;
   ctxBuckets: Record<string, number>;
+  models?: string[];
+  billings?: string[];
 }
 
 export interface SessionItem {

@@ -1,8 +1,12 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { BoxRenderable, type CliRenderer, type KeyEvent } from '@opentui/core';
 import { toggleLocale } from '@token-goblin/core/i18n';
+import { WHATS_NEW_VERSION } from '@token-goblin/core/whats-new';
 import type { PeriodPreset, TokenGoblinPayload } from '@token-goblin/core/types';
 import { runExportCommand } from '../commands/export';
-import { createFooterBar, createHeaderBar, createHelpOverlay } from './chrome';
+import { createFooterBar, createHeaderBar, createHelpOverlay, createWhatsNewOverlay } from './chrome';
 import {
   MODEL_SORT_CYCLE,
   PERIOD_CYCLE,
@@ -23,9 +27,41 @@ export interface MountTuiOptions {
   payload: TokenGoblinPayload;
   initialPeriod?: PeriodPreset;
   version?: string;
+  skipWhatsNew?: boolean;
   onRefresh?: () => TokenGoblinPayload;
   onExport?: (format: 'json' | 'csv', period: PeriodPreset, toolFilter: string | null) => string;
   onQuit?: () => void;
+}
+
+function tuiStateFilePath(): string {
+  return path.join(os.homedir(), '.cache', 'token-goblin', 'state.json');
+}
+
+function shouldShowTuiWhatsNew(): boolean {
+  try {
+    const raw = fs.readFileSync(tuiStateFilePath(), 'utf8');
+    const parsed = JSON.parse(raw) as { lastSeenVersion?: string };
+    return parsed.lastSeenVersion !== WHATS_NEW_VERSION;
+  } catch {
+    return true;
+  }
+}
+
+function markTuiWhatsNewSeen(): void {
+  try {
+    const fp = tuiStateFilePath();
+    fs.mkdirSync(path.dirname(fp), { recursive: true });
+    let existing: Record<string, unknown> = {};
+    try {
+      existing = JSON.parse(fs.readFileSync(fp, 'utf8')) as Record<string, unknown>;
+    } catch {
+      // fresh state file
+    }
+    existing.lastSeenVersion = WHATS_NEW_VERSION;
+    fs.writeFileSync(fp, JSON.stringify(existing, null, 2), 'utf8');
+  } catch {
+    // ignore cache write failure
+  }
 }
 
 export interface MountedTuiController {
@@ -40,8 +76,12 @@ export function mountTokenGoblinTui(
   options: MountTuiOptions,
 ): MountedTuiController {
   let payload = options.payload;
-  const version = options.version || '0.3.2';
+  const version = options.version || WHATS_NEW_VERSION;
   const state: TuiState = createInitialTuiState(options.initialPeriod || '30d');
+  const isInteractiveTty = (process as { stdout?: { isTTY?: boolean } }).stdout?.isTTY !== false;
+  if (!options.skipWhatsNew && isInteractiveTty && shouldShowTuiWhatsNew()) {
+    state.showWhatsNew = true;
+  }
   let shell: BoxRenderable | null = null;
 
   const rerender = () => {
@@ -74,7 +114,9 @@ export function mountTokenGoblinTui(
 
     shell.add(createHeaderBar(renderer, payload, state, data.totals.cost.total, palette, version));
 
-    if (state.showHelp) {
+    if (state.showWhatsNew) {
+      shell.add(createWhatsNewOverlay(renderer, palette, WHATS_NEW_VERSION));
+    } else if (state.showHelp) {
       shell.add(createHelpOverlay(renderer, palette));
     } else if (state.tab === 'overview') {
       shell.add(createOverviewView(renderer, data, state, palette, termW));
@@ -138,6 +180,19 @@ export function mountTokenGoblinTui(
         state.selectedModelIdx = 0;
         state.selectedSessionIdx = 0;
         rerender();
+      }
+      return;
+    }
+
+    // What's New overlay active
+    if (state.showWhatsNew) {
+      if (isEsc || ev.name === 'return' || ev.name === 'enter' || ev.sequence === ' ') {
+        state.showWhatsNew = false;
+        markTuiWhatsNewSeen();
+        rerender();
+      } else if (ev.name === 'q') {
+        markTuiWhatsNewSeen();
+        options.onQuit?.();
       }
       return;
     }

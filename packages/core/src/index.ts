@@ -3,6 +3,8 @@ export * from './i18n';
 export * from './format';
 export * from './pricing';
 export * from './metrics';
+export * from './temporal';
+export * from './whats-new';
 export * from './hermes-metrics';
 export * from './analytics';
 export * from './importers';

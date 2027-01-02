@@ -1,6 +1,6 @@
 {
   "name": "@token-goblin/core",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "private": true,
   "type": "module",
   "exports": {
@@ -8,6 +8,8 @@
     "./types": "./src/types/payload.ts",
     "./format": "./src/format.ts",
     "./metrics": "./src/metrics.ts",
+    "./temporal": "./src/temporal.ts",
+    "./whats-new": "./src/whats-new.ts",
     "./analytics": "./src/analytics.ts",
     "./hermes-metrics": "./src/hermes-metrics.ts",
     "./i18n": "./src/i18n/index.ts",

@@ -27,6 +27,8 @@ export default defineConfig({
       { find: '@token-goblin/core/types', replacement: path.join(coreSrc, 'types/payload.ts') },
       { find: '@token-goblin/core/format', replacement: path.join(coreSrc, 'format.ts') },
       { find: '@token-goblin/core/metrics', replacement: path.join(coreSrc, 'metrics.ts') },
+      { find: '@token-goblin/core/temporal', replacement: path.join(coreSrc, 'temporal.ts') },
+      { find: '@token-goblin/core/whats-new', replacement: path.join(coreSrc, 'whats-new.ts') },
       { find: '@token-goblin/core/analytics', replacement: path.join(coreSrc, 'analytics.ts') },
       { find: '@token-goblin/core/hermes-metrics', replacement: path.join(coreSrc, 'hermes-metrics.ts') },
       { find: '@token-goblin/core/i18n/en', replacement: path.join(coreSrc, 'i18n/locales/en.ts') },

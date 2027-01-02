@@ -8,7 +8,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Callable
 
-from collector.pricing import ZERO_PRICING, call_cost, ts_to_month_date
+from collector.pricing import ZERO_PRICING, call_cost, ts_to_month_date_hour
 
 
 def count_invalid_jsonl_file(fp: Path) -> int:
@@ -186,7 +186,7 @@ def emit_session(
         inp, cr, cw, reas, ans = rec["in"], rec["cr"], rec["cw"], rec["re"], rec["an"]
         if inp + cr + cw + reas + ans <= 0:
             continue
-        month, date_str = ts_to_month_date(rec.get("ts"))
+        month, date_str, hour_val = ts_to_month_date_hour(rec.get("ts"))
         if not sess_date or date_str > sess_date:
             sess_date = date_str
             sess_month = month
@@ -197,10 +197,10 @@ def emit_session(
         level = rec.get("level") or "default"
         n_calls = max(1, int(rec.get("calls") or 1))
 
-        extra = add_call(month, model, level, tool, billing, sid, inp, cr, cw, reas, ans, date_str)
+        extra = add_call(month, model, level, tool, billing, sid, inp, cr, cw, reas, ans, date_str, hour_val)
         if n_calls > 1:
             for _ in range(n_calls - 1):
-                add_call(month, model, level, tool, billing, sid, 0, 0, 0, 0, 0, date_str)
+                add_call(month, model, level, tool, billing, sid, 0, 0, 0, 0, 0, date_str, hour_val)
         total_calls += n_calls
 
         sa = sess_acc[(model, level)]
