@@ -3,8 +3,13 @@ import { agg, catVal, categoryCostBase } from '../core/metrics';
 import { t } from '../i18n';
 import { store } from '../state/store';
 import { animateBarSizes, captureFlipPositions, playFlipPositions, prefersReducedMotion, tweenNumber } from '../ui/motion';
+import { attachScrubber } from '../ui/tooltip';
 
 let monthScrollBound = false;
+let catHoverBound = false;
+let monthScrubBound = false;
+let latestByM: { month: string; a: ReturnType<typeof agg>; per1m: number }[] = [];
+let defaultMonthFootHtml = '';
 
 function deltaPill(delta: number, mode: 'cost' | 'neutral', prevMonthLabel: string): string {
   const up = delta > 0.005;
@@ -126,6 +131,22 @@ export function renderOverview(): void {
       </button>`;
     })
     .join('');
+
+  if (!catHoverBound && window.matchMedia?.('(hover: hover)').matches) {
+    catHoverBound = true;
+    const setPreview = (cat: string) => {
+      if (store.state.focus) return;
+      const anat = document.getElementById('anatomy');
+      const mcols = document.getElementById('monthCols');
+      if (anat) anat.dataset.focus = cat;
+      if (mcols) mcols.dataset.focus = cat;
+    };
+    catGrid.addEventListener('pointerover', e => {
+      const btn = (e.target as HTMLElement | null)?.closest<HTMLElement>('.cat-btn[data-cat]');
+      if (btn?.dataset.cat) setPreview(btn.dataset.cat);
+    });
+    catGrid.addEventListener('pointerleave', () => setPreview(''));
+  }
 }
 
 function updateMonthScrollFade(): void {
@@ -267,7 +288,33 @@ export function renderMonthly(): void {
       : store.state.showTrendLine && m !== 'per1m'
         ? t('overview.dashedLinePer1m')
         : '';
-  document.getElementById('monthFoot')!.innerHTML = `<span>${note}</span><span>${esc(rightLbl)}</span>`;
+  latestByM = byM;
+  defaultMonthFootHtml = `<span>${note}</span><span>${esc(rightLbl)}</span>`;
+  const monthFootEl = document.getElementById('monthFoot')!;
+  monthFootEl.innerHTML = defaultMonthFootHtml;
+
+  if (!monthScrubBound) {
+    monthScrubBound = true;
+    attachScrubber(
+      cols,
+      '.mcol',
+      (idx, el) => {
+        cols.querySelectorAll('.mcol.is-scrub').forEach(x => x.classList.remove('is-scrub'));
+        el.classList.add('is-scrub');
+        const item = latestByM[idx];
+        if (!item) return;
+        const foot = document.getElementById('monthFoot');
+        if (foot) {
+          foot.innerHTML = `<span class="scrub-readout is-live"><b>${fmtMonth(item.month)}</b> ${usd(item.a.cost.total, 2)} — ${usd2(item.per1m)}/1M — ${tok(item.a.tokens.total)} tok</span><span>${esc(rightLbl)}</span>`;
+        }
+      },
+      () => {
+        cols.querySelectorAll('.mcol.is-scrub').forEach(x => x.classList.remove('is-scrub'));
+        const foot = document.getElementById('monthFoot');
+        if (foot) foot.innerHTML = defaultMonthFootHtml;
+      },
+    );
+  }
 }
 
 export function renderRanking(): void {

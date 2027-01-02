@@ -16,6 +16,7 @@ import {
 } from '../core/format';
 import { t } from '../i18n';
 import { store } from '../state/store';
+import { syncTableScrollFades } from '../ui/layout';
 import { attachScrubber } from '../ui/tooltip';
 
 const HOUR_TICKS = new Set([0, 3, 6, 9, 12, 15, 18, 21, 23]);
@@ -102,16 +103,19 @@ export function renderHermes(): void {
     ? models
         .map(m => {
           const isIso = isolatedModel === m.model;
+          const chatPct = m.totalCost > 0 ? (m.chatCost / m.totalCost) * 100 : 100;
+          const bgPct = Math.max(0, 100 - chatPct);
           return `<button class="mob-card ${isIso ? 'is-active' : ''}" data-hermes-model="${esc(m.model)}" type="button">
             <div class="mob-card-top">
               <span class="mob-card-title model-cell">${providerLogo(m.provider)}<span>${esc(m.model)}</span></span>
               <span class="mob-card-cost">${usd(m.totalCost, 2)}</span>
             </div>
+            <div class="hmodel-split hmodel-split--mob"><div class="hmodel-split-chat" style="width:${chatPct.toFixed(1)}%"></div><div class="hmodel-split-bg" style="width:${bgPct.toFixed(1)}%"></div></div>
             <div class="mob-card-meta">
               <span class="ds-mono">${int(m.sessions)} ${esc(t('common.sessionsShort'))}</span>
               ${renderAmpCell(m.amplification)}
               <span class="ds-mono">cache ${pct(m.cacheHitRate, 1)}</span>
-              ${m.toolCalls ? `<span class="ds-mono">${esc(t('hermes.colToolErr'))} ${pct(m.toolErrorRate, 1)}</span>` : ''}
+              ${m.toolCalls ? `<span class="ds-mono">${esc(t('hermes.colToolErr'))} ${renderErrCell(m.toolErrorRate, m.toolCalls)}</span>` : ''}
             </div>
           </button>`;
         })
@@ -234,7 +238,7 @@ export function renderHermes(): void {
       activeHours.length
         ? `<div class="hourly-chart-wrap">
             <div class="hourly-guides" aria-hidden="true">
-              <div class="hourly-guide"><span>${usd(maxHrCost, 2)}</span></div>
+              <div class="hourly-guide"></div>
               <div class="hourly-guide"><span>${usd(maxHrCost / 2, 2)}</span></div>
             </div>
             ${quietBandHtml}
@@ -431,12 +435,13 @@ export function renderHermes(): void {
               : '';
           const tipStr = `${x.tool}|${t('hermes.toolTip', { total: tok(x.estTokens), avg: tok(x.estAvgTokens), errors: int(x.errorCount), rate: pct(x.errorRate, 1) })}`;
           return `<div class="rgrid" style="padding:7px 0;border-top:1px solid var(--border-subtle)" data-tip="${esc(tipStr)}">
-            <div class="rname"><span class="m ds-mono">${esc(x.tool)}</span><span class="meta"><span>${int(x.calls)} ${esc(t('common.callsShort'))}</span><span>${esc(t('hermes.peakChars', { val: tok(x.maxChars) }))}</span>${errBadge}</span></div>
+            <div class="rname"><span class="m ds-mono">${esc(x.tool)}</span><span class="meta"><span>${int(x.calls)} ${esc(t('common.callsShort'))}</span><span>${esc(t('hermes.peakChars', { val: tok(Math.round(x.maxChars / 4)) }))}</span>${errBadge}</span></div>
             <div class="rtrack"><div class="rfill" style="width:${w.toFixed(2)}%"><div class="s ${store.state.hermesToolSort === 'err' ? 'c-answer' : 'c-input'}" style="flex:1"></div></div></div>
-            <div class="rval"><div class="v">${store.state.hermesToolSort === 'err' ? pct(x.errorRate, 1) : '~' + tok(store.state.hermesToolSort === 'avg' ? x.estAvgTokens : x.estTokens) + ' tok'}</div><div class="d">${store.state.hermesToolSort === 'err' ? esc(t('hermes.errorsOf', { errors: int(x.errorCount), calls: int(x.calls) })) : tok(store.state.hermesToolSort === 'avg' ? x.avgChars : x.totalChars) + ' chars'}</div></div>
+            <div class="rval"><div class="v">${store.state.hermesToolSort === 'err' ? pct(x.errorRate, 1) : '~' + tok(store.state.hermesToolSort === 'avg' ? x.estAvgTokens : x.estTokens) + ' tok'}</div><div class="d">${store.state.hermesToolSort === 'err' ? esc(t('hermes.errorsOf', { errors: int(x.errorCount), calls: int(x.calls) })) : esc(t('hermes.avgTokPerCall', { val: tok(x.estAvgTokens) }))}</div></div>
           </div>`;
         })
         .join('') +
       `<div class="card-foot"><span>${esc(t('hermes.showingTools', { shown: visTools.length, total: allTools.length }))}</span><span>${esc(t('hermes.estTokensPerChar'))}</span></div>`
     : `<div class="empty-msg">${emptyHermes}</div>`;
+  requestAnimationFrame(syncTableScrollFades);
 }

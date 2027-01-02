@@ -65,34 +65,63 @@ export function renderScatter(): void {
     g += `<text x="${m.l + 8}" y="${m.t + 14}" font-size="12" fill="var(--text-muted)">${esc(t('compare.quadLowHigh'))}</text>`;
   }
 
-  // Collision-free labels capped at Top 5 by cost (with generous bubble clearance)
+  // Collision-free labels capped at Top 5 by cost (with leader-line fallback for Top 3)
   const sorted = [...pts].sort((a, b) => b.cost.total - a.cost.total);
   const placed: { x0: number; y0: number; x1: number; y1: number }[] = [];
-  const labelPos = new Map<string, { x: number; y: number; anchor: string }>();
+  const labelPos = new Map<string, { x: number; y: number; anchor: string; lx?: number; ly?: number; tx?: number; ty?: number }>();
   const labelText = (r: CollapsedRow) => `${r.model}${r.level !== 'mixed' && store.state.group === 'variant' ? ' (' + levelLabel(r.level) + ')' : ''}`;
   const bubbles = sorted.map(r => ({ x: X(r.tokens.total), y: Y(per(r)), rad: R(r.cost.total) + 4 }));
 
-  sorted.forEach(r => {
+  const tryPlace = (
+    cands: { x: number; y: number; anchor: string; bx: number; by: number; lx?: number; ly?: number; tx?: number; ty?: number }[],
+    w: number,
+    h: number,
+    checkBubbles: boolean,
+  ) => {
+    for (const c of cands) {
+      const b = { x0: c.bx, y0: c.by, x1: c.bx + w, y1: c.by + h };
+      if (b.x0 < m.l || b.x1 > W - 6 || b.y0 < m.t + 18 || b.y1 > H - m.b) continue;
+      if (placed.some(p => !(b.x1 < p.x0 || b.x0 > p.x1 || b.y1 < p.y0 || b.y0 > p.y1))) continue;
+      if (checkBubbles && bubbles.some(o => o.x + o.rad > b.x0 && o.x - o.rad < b.x1 && o.y + o.rad > b.y0 && o.y - o.rad < b.y1)) continue;
+      placed.push(b);
+      return c;
+    }
+    return null;
+  };
+
+  sorted.forEach((r, rankIdx) => {
     if (placed.length >= 5) return;
     const x = X(r.tokens.total);
     const y = Y(per(r));
     const rad = R(r.cost.total);
     const w = labelText(r).length * 6.9 + 10;
     const h = 18;
-    const cands = [
-      { x, y: y - rad - 10, anchor: 'middle', bx: x - w / 2, by: y - rad - 24 },
-      { x: x - rad - 10, y: y + 4, anchor: 'end', bx: x - rad - 12 - w, by: y - 10 },
-      { x: x + rad + 10, y: y + 4, anchor: 'start', bx: x + rad + 8, by: y - 10 },
-      { x, y: y + rad + 20, anchor: 'middle', bx: x - w / 2, by: y + rad + 6 },
-    ];
-    for (const c of cands) {
-      const b = { x0: c.bx, y0: c.by, x1: c.bx + w, y1: c.by + h };
-      if (b.x0 < m.l || b.x1 > W - 6 || b.y0 < m.t + 18 || b.y1 > H - m.b) continue;
-      if (placed.some(p => !(b.x1 < p.x0 || b.x0 > p.x1 || b.y1 < p.y0 || b.y0 > p.y1))) continue;
-      if (bubbles.some(o => o.x + o.rad > b.x0 && o.x - o.rad < b.x1 && o.y + o.rad > b.y0 && o.y - o.rad < b.y1)) continue;
-      placed.push(b);
-      labelPos.set(r.id, c);
-      break;
+    const direct = tryPlace(
+      [
+        { x, y: y - rad - 10, anchor: 'middle', bx: x - w / 2, by: y - rad - 24 },
+        { x: x - rad - 10, y: y + 4, anchor: 'end', bx: x - rad - 12 - w, by: y - 10 },
+        { x: x + rad + 10, y: y + 4, anchor: 'start', bx: x + rad + 8, by: y - 10 },
+        { x, y: y + rad + 20, anchor: 'middle', bx: x - w / 2, by: y + rad + 6 },
+      ],
+      w,
+      h,
+      true,
+    );
+    if (direct) {
+      labelPos.set(r.id, direct);
+      return;
+    }
+    // Leader-line fallback so Top-3 highest-spend bubbles are never left unlabeled
+    if (rankIdx < 3) {
+      const dist = rad + 36;
+      const leaderCands = [
+        { x: x - dist, y: y - dist * 0.65, anchor: 'end', bx: x - dist - w, by: y - dist * 0.65 - 13, lx: x - rad * 0.7, ly: y - rad * 0.7, tx: x - dist + 3, ty: y - dist * 0.65 - 3 },
+        { x, y: y - dist - 6, anchor: 'middle', bx: x - w / 2, by: y - dist - 20, lx: x, ly: y - rad, tx: x, ty: y - dist - 1 },
+        { x: x - dist - 10, y: y + 4, anchor: 'end', bx: x - dist - 12 - w, by: y - 10, lx: x - rad, ly: y, tx: x - dist - 7, ty: y },
+        { x: x + dist, y: y - dist * 0.65, anchor: 'start', bx: x + dist, by: y - dist * 0.65 - 13, lx: x + rad * 0.7, ly: y - rad * 0.7, tx: x + dist - 3, ty: y - dist * 0.65 - 3 },
+      ];
+      const fallback = tryPlace(leaderCands, w, h, true) || tryPlace(leaderCands, w, h, false);
+      if (fallback) labelPos.set(r.id, fallback);
     }
   });
 
@@ -114,6 +143,9 @@ export function renderScatter(): void {
   sorted.forEach(r => {
     const c = labelPos.get(r.id);
     if (c) {
+      if (c.lx != null && c.ly != null && c.tx != null && c.ty != null) {
+        g += `<line x1="${c.lx.toFixed(1)}" y1="${c.ly.toFixed(1)}" x2="${c.tx.toFixed(1)}" y2="${c.ty.toFixed(1)}" stroke="var(--border-strong)" stroke-width="1" pointer-events="none" />`;
+      }
       g += `<text x="${c.x}" y="${c.y}" text-anchor="${c.anchor}" font-size="11.5" fill="var(--text-primary)" pointer-events="none" style="paint-order:stroke;stroke:var(--bg-surface);stroke-width:4px;stroke-linejoin:round">${esc(labelText(r))}</text>`;
     }
   });

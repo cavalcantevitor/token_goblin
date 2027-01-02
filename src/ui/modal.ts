@@ -216,7 +216,7 @@ export function openModelDetail(id: string, navIds?: string[]): void {
   foot.innerHTML = `<span class="d-foot-meta"><span>${esc(t('modal.outputInReasoning'))} <b class="ds-mono">${outTok ? pct(r.tokens.reasoning / outTok, 1) : '0%'}</b></span></span>
     <div class="modal-foot-actions">
       <button class="ds-btn ds-btn--secondary ds-btn--sm" id="dCopyBtn" type="button">${ic('copy')} ${esc(t('modal.copySummary'))}</button>
-      ${canCompare ? `<button class="ds-btn ds-btn--primary ds-btn--sm" data-compare="${esc(id)}" type="button">${esc(t('modal.compareVariant'))} ${ic('arrow-right')}</button>` : ''}
+      ${canCompare ? `<button class="ds-btn ds-btn--primary ds-btn--sm" data-compare="${esc(id)}" type="button">${esc(t('modal.compareVariant'))}</button>` : ''}
     </div>`;
   document.getElementById('dCopyBtn')?.addEventListener('click', () => copyMarkdownSummary(summaryMd));
   showModal();

@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#08080b" />
   <script src="./theme-boot.js"></script>
-  <title>Token Goblin v0.3.3</title>
+  <title>Token Goblin v0.3.4</title>
   <meta name="description" content="Local token and cost analytics for coding agents." />
 </head>
 <body>
@@ -460,23 +460,25 @@
                 </h2>
               </div>
             </div>
-            <div class="ds-table-wrap desktop-table-only">
-              <table class="ds-table">
-                <thead>
-                  <tr>
-                    <th data-i18n="sessions.colDate">Date</th>
-                    <th data-i18n="sessions.colSession">Session</th>
-                    <th data-i18n="sessions.colTool">Harness</th>
-                    <th data-i18n="sessions.colModel">Model</th>
-                    <th class="is-num" data-i18n="sessions.colCalls">Calls</th>
-                    <th class="is-num" data-i18n="sessions.colPeakPrompt">Peak prompt</th>
-                    <th class="is-num" data-i18n="sessions.colCachePct">Cache %</th>
-                    <th class="is-num" data-i18n="sessions.colCost">Cost</th>
-                    <th class="col-cue" aria-hidden="true"></th>
-                  </tr>
-                </thead>
-                <tbody id="sessBody"></tbody>
-              </table>
+            <div class="table-scroll-shell desktop-table-only">
+              <div class="ds-table-wrap">
+                <table class="ds-table ds-table--sticky-compact">
+                  <thead>
+                    <tr>
+                      <th data-i18n="sessions.colDate">Date</th>
+                      <th data-i18n="sessions.colSession">Session</th>
+                      <th data-i18n="sessions.colTool">Harness</th>
+                      <th data-i18n="sessions.colModel">Model</th>
+                      <th class="is-num" data-i18n="sessions.colCalls">Calls</th>
+                      <th class="is-num" data-i18n="sessions.colPeakPrompt">Peak prompt</th>
+                      <th class="is-num" data-i18n="sessions.colCachePct">Cache %</th>
+                      <th class="is-num" data-i18n="sessions.colCost">Cost</th>
+                      <th class="col-cue" aria-hidden="true"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="sessBody"></tbody>
+                </table>
+              </div>
             </div>
             <div class="mob-cards" id="sessMobCards"></div>
           </section>
@@ -487,7 +489,7 @@
                 <h2 class="ds-card-title" data-i18n="sessions.breakdownTitle">Breakdown</h2>
               </div>
               <div class="ctl-row">
-                <button class="ds-btn ds-btn--ghost ds-btn--sm" id="zeroColsBtn" type="button" hidden></button>
+                <button class="ds-btn ds-btn--ghost ds-btn--sm desktop-only-ctl" id="zeroColsBtn" type="button" hidden></button>
                 <div class="ds-segmented ds-segmented--sm" id="unitCtl" role="group" aria-label="Unit" data-i18n-aria-label="sessions.unitAria">
                   <button class="ds-seg-btn" data-val="cost" aria-pressed="true" data-i18n="common.cost">Cost</button>
                   <button class="ds-seg-btn" data-val="tokens" aria-pressed="false" data-i18n="common.tokens">Tokens</button>
@@ -498,14 +500,17 @@
                 </button>
               </div>
             </div>
-            <div class="ds-table-wrap desktop-table-only">
-              <table class="ds-table ds-table--sticky">
-                <thead id="thead"></thead>
-                <tbody id="tbody"></tbody>
-                <tfoot id="tfoot"></tfoot>
-              </table>
+            <div class="table-scroll-shell desktop-table-only">
+              <div class="ds-table-wrap">
+                <table class="ds-table ds-table--sticky">
+                  <thead id="thead"></thead>
+                  <tbody id="tbody"></tbody>
+                  <tfoot id="tfoot"></tfoot>
+                </table>
+              </div>
             </div>
             <div class="mob-cards" id="breakdownMobCards"></div>
+            <div class="card-foot" id="breakdownMobFoot" hidden></div>
           </section>
 
           <details class="ds-details">
@@ -549,26 +554,28 @@
                 </span>
               </div>
             </div>
-            <div class="ds-table-wrap desktop-table-only">
-              <table class="ds-table">
-                <thead>
-                  <tr>
-                    <th data-i18n="sessions.colModel">Model</th>
-                    <th class="is-num" data-i18n="hermes.colSessions">Sessions</th>
-                    <th class="is-num" data-i18n="hermes.colTurns">Turns</th>
-                    <th class="is-num" data-i18n="hermes.colAmp">Amp.</th>
-                    <th class="is-num" data-i18n="hermes.colToolsPerTurn">Tools / turn</th>
-                    <th class="is-num" data-i18n="hermes.colToolErr">Tool err</th>
-                    <th class="is-num" data-i18n="sessions.colCachePct">Cache %</th>
-                    <th class="is-num" data-i18n="hermes.colPerTurn">$ / turn</th>
-                    <th class="is-num" data-i18n="common.currencyPer1mSpaced">$ / 1M</th>
-                    <th class="hmodel-bar-cell" data-i18n="hermes.colSplit">Split</th>
-                    <th class="is-num" data-i18n="common.total">Total</th>
-                    <th class="col-cue" aria-hidden="true"></th>
-                  </tr>
-                </thead>
-                <tbody id="hermesModelsBody"></tbody>
-              </table>
+            <div class="table-scroll-shell desktop-table-only">
+              <div class="ds-table-wrap">
+                <table class="ds-table ds-table--sticky-compact">
+                  <thead>
+                    <tr>
+                      <th data-i18n="sessions.colModel">Model</th>
+                      <th class="is-num" data-i18n="hermes.colSessions">Sessions</th>
+                      <th class="is-num" data-i18n="hermes.colTurns">Turns</th>
+                      <th class="is-num" data-i18n="hermes.colAmp">Amp.</th>
+                      <th class="is-num" data-i18n="hermes.colToolsPerTurn">Tools / turn</th>
+                      <th class="is-num" data-i18n="hermes.colToolErr">Tool err</th>
+                      <th class="is-num" data-i18n="sessions.colCachePct">Cache %</th>
+                      <th class="is-num" data-i18n="hermes.colPerTurn">$ / turn</th>
+                      <th class="is-num" data-i18n="common.currencyPer1mSpaced">$ / 1M</th>
+                      <th class="hmodel-bar-cell" data-i18n="hermes.colSplit">Split</th>
+                      <th class="is-num" data-i18n="common.total">Total</th>
+                      <th class="col-cue" aria-hidden="true"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="hermesModelsBody"></tbody>
+                </table>
+              </div>
             </div>
             <div class="mob-cards" id="hermesModelsMobCards"></div>
           </section>
@@ -640,25 +647,27 @@
                 <button class="ds-btn ds-btn--secondary ds-btn--sm" id="hermesShowAllBtn" type="button" hidden></button>
               </div>
             </div>
-            <div class="ds-table-wrap desktop-table-only">
-              <table class="ds-table">
-                <thead>
-                  <tr>
-                    <th data-i18n="sessions.colDate">Date</th>
-                    <th data-i18n="sessions.colSession">Session</th>
-                    <th data-i18n="sessions.colModel">Model</th>
-                    <th data-i18n="hermes.colOrigin">Source</th>
-                    <th class="is-num" data-i18n="hermes.colDuration">Duration</th>
-                    <th class="is-num" data-i18n="hermes.colTurns">Turns</th>
-                    <th class="is-num" data-i18n="hermes.colAmp">Amp.</th>
-                    <th class="is-num" data-i18n="sessions.colCachePct">Cache %</th>
-                    <th class="is-num" data-i18n="hermes.colPerTurn">$ / turn</th>
-                    <th class="is-num" data-i18n="common.total">Total</th>
-                    <th class="col-cue" aria-hidden="true"></th>
-                  </tr>
-                </thead>
-                <tbody id="hermesSessBody"></tbody>
-              </table>
+            <div class="table-scroll-shell desktop-table-only">
+              <div class="ds-table-wrap">
+                <table class="ds-table ds-table--sticky-compact">
+                  <thead>
+                    <tr>
+                      <th data-i18n="sessions.colDate">Date</th>
+                      <th data-i18n="sessions.colSession">Session</th>
+                      <th data-i18n="sessions.colModel">Model</th>
+                      <th data-i18n="hermes.colOrigin">Source</th>
+                      <th class="is-num" data-i18n="hermes.colDuration">Duration</th>
+                      <th class="is-num" data-i18n="hermes.colTurns">Turns</th>
+                      <th class="is-num" data-i18n="hermes.colAmp">Amp.</th>
+                      <th class="is-num" data-i18n="sessions.colCachePct">Cache %</th>
+                      <th class="is-num" data-i18n="hermes.colPerTurn">$ / turn</th>
+                      <th class="is-num" data-i18n="common.total">Total</th>
+                      <th class="col-cue" aria-hidden="true"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="hermesSessBody"></tbody>
+                </table>
+              </div>
             </div>
             <div class="mob-cards" id="hermesSessMobCards"></div>
           </section>
@@ -693,7 +702,7 @@
 
     <footer class="ds-footer">
       <div class="footer-left">
-        <span>Token Goblin v0.3.3</span>
+        <span>Token Goblin v0.3.4</span>
         <button class="footer-shortcuts-btn" id="footerShortcutsBtn" type="button" title="View keyboard shortcuts (key ?)" data-i18n-title="footer.shortcutsTitle">
           <svg class="ds-icon ds-icon--sm" aria-hidden="true"><use href="#ic-keyboard"/></svg>
           <span data-i18n="footer.shortcutsBtn">Shortcuts (?)</span>

@@ -2,7 +2,10 @@ import { esc } from '../core/format';
 import { t } from '../i18n';
 import { isCompactLayout } from './layout';
 
-const isMobileLayout = () => isCompactLayout();
+const isTouchOnly = () =>
+  typeof window !== 'undefined' && window.matchMedia
+    ? !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    : isCompactLayout();
 
 export function hideTip(): void {
   const tip = document.getElementById('tip');
@@ -38,7 +41,7 @@ export function showTipForEl(el: HTMLElement, cx?: number, cy?: number): void {
   if (!raw) return;
   const [title, detail] = raw.split('|');
 
-  if (isMobileLayout()) {
+  if (isTouchOnly() && cx == null && cy == null) {
     showTouchTip(title || '', detail || '');
     return;
   }
@@ -118,7 +121,7 @@ export function attachScrubber(
 
 export function initTooltips(): void {
   document.addEventListener('mousemove', e => {
-    if (isMobileLayout()) return;
+    if (isTouchOnly()) return;
     const el = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-tip]');
     if (!el) {
       hideTip();
@@ -128,7 +131,7 @@ export function initTooltips(): void {
   });
 
   document.addEventListener('click', e => {
-    if (!isMobileLayout()) return;
+    if (!isTouchOnly()) return;
     const target = e.target as HTMLElement | null;
     const tipEl = target?.closest<HTMLElement>('.anatomy .s[data-tip], .ctx-row[data-tip]');
     if (tipEl) {
@@ -139,7 +142,7 @@ export function initTooltips(): void {
 
   document.addEventListener('focusin', e => {
     const el = (e.target as HTMLElement | null)?.closest<HTMLElement>('.info-tip[data-tip]');
-    if (el && !isMobileLayout()) showTipForEl(el);
+    if (el && !isTouchOnly()) showTipForEl(el);
   });
 
   document.addEventListener('focusout', e => {

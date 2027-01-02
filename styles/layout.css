@@ -121,7 +121,6 @@
 .ds-workspace {
   padding: 0 !important; margin: 0 !important; max-width: none !important;
   display: flex; flex-direction: column; gap: var(--space-5); min-width: 0;
-  animation: ds-panel-in var(--dur-base) var(--ease-out);
 }
 .ds-workspace.anim-left { animation: ds-slide-left var(--dur-base) var(--ease-out); }
 .ds-workspace.anim-right { animation: ds-slide-right var(--dur-base) var(--ease-out); }
@@ -135,6 +134,7 @@
   html[data-theme="dark"] { height: 100%; overflow: hidden !important; }
   html[data-theme="light"] body,
   html[data-theme="dark"] body { height: 100%; min-height: 0; overflow: hidden !important; display: flex; flex-direction: column; }
+  .page-scroll { scrollbar-gutter: stable; }
 }
 .page-scroll { flex: 1; min-height: 0; width: 100%; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; }
 .app-shell {
@@ -324,9 +324,13 @@ th.is-num .th-with-tip { justify-content: flex-end; }
     border: 1px solid var(--border-strong); border-bottom: 0;
     padding: var(--space-2-5) var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
     z-index: var(--z-modal); overflow-y: auto; box-shadow: var(--shadow-lg), var(--edge-highlight);
-    transform: translateY(104%); transition: transform var(--dur-slow) var(--ease-out);
+    transform: translateY(104%); visibility: hidden; pointer-events: none;
+    transition: transform var(--dur-slow) var(--ease-out), visibility 0s linear var(--dur-slow);
   }
-  .filter-sidebar.is-sheet-open { transform: translateY(0); }
+  .filter-sidebar.is-sheet-open {
+    transform: translateY(0); visibility: visible; pointer-events: auto;
+    transition: transform var(--dur-slow) var(--ease-out), visibility 0s;
+  }
   .filter-sidebar.is-dragging { transition: none !important; }
   .sheet-handle-wrap { display: flex; justify-content: center; padding: 4px 0 var(--space-2); touch-action: none; cursor: grab; }
   .sheet-handle { width: 38px; height: 4px; border-radius: var(--radius-full); background: var(--border-strong); }
@@ -365,7 +369,7 @@ th.is-num .th-with-tip { justify-content: flex-end; }
   .filter-field--full, .sidebar-reset, .sidebar-hint { flex-basis: 100%; }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .ds-topbar-row { padding: var(--space-2) var(--space-4); }
   .ds-tabs { padding-inline: var(--space-4); }
   .main-scroll { padding: var(--space-4) var(--space-4) var(--space-5); }
@@ -426,10 +430,16 @@ th.is-num .th-with-tip { justify-content: flex-end; }
   .ds-segmented,
   .ds-segmented--sm { height: auto; min-height: 44px; }
   .ds-pill,
-  .pop-pills .ds-pill { min-height: 44px; height: auto; }
+  .pop-pills .ds-pill { min-height: 36px; height: auto; }
   .filter-trigger,
   .filter-field .ds-select { min-height: 44px; }
-  .filter-chip-x { min-width: 44px; min-height: 44px; width: 44px; height: 44px; }
+  .filter-chip { height: 32px; padding: 0 6px 0 11px; }
+  .filter-chip-x { position: relative; min-width: 20px; min-height: 20px; width: 20px; height: 20px; }
+  .filter-chip-x::after { content: ""; position: absolute; inset: -12px; }
+  #sheetDoneMob { min-height: 44px; height: 44px; }
+  .rmodel-pill { min-height: 40px; padding: 6px 12px; }
+  .ds-modal-foot .ds-btn--sm,
+  .sidebar-reset { min-height: 40px; height: auto; padding: 0 var(--space-3); }
   .info-tip { position: relative; width: 22px; height: 22px; padding: 0; }
   .info-tip::after { content: ""; position: absolute; inset: -11px; }
   .info-tip .ds-icon { width: 17px; height: 17px; }

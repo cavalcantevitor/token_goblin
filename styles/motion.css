@@ -98,6 +98,11 @@ html[data-theme="light"] .seg-slider {
   transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
 .filter-chip:hover { border-color: var(--border-strong); }
+.filter-chip.is-removing {
+  opacity: 0; transform: scale(0.92);
+  transition: opacity 120ms var(--ease-motion), transform 120ms var(--ease-motion);
+  pointer-events: none;
+}
 .filter-chip-k { color: var(--text-muted); }
 .filter-chip-v { font-weight: 600; }
 .filter-chip-x {
@@ -146,9 +151,11 @@ html[data-theme="light"] .seg-slider {
 }
 .scrub-readout.is-live { color: var(--accent); font-weight: 600; }
 
-/* Revamped Context Window Card (balanced with Cache Efficiency) */
-#ctxCard { display: flex; flex-direction: column; }
-.ctx-bars-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+/* Revamped Context Window & Cache Efficiency Cards (balanced 2-col height) */
+#ctxCard,
+#cacheCard { display: flex; flex-direction: column; }
+.ctx-bars-wrap,
+.cache-rows-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
 .ctx-stats {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2);
   margin-top: var(--space-3);

@@ -21,7 +21,7 @@ import { clearSavedPayload, loadSavedPayload, saveLocalPayload } from './core/we
 import { LEVEL_FILTER_KEYS, computeReasoningGroups, levelMatch, periodMatch } from './core/metrics';
 import { getLocale, initLocale, setLocale, t, toggleLocale, type Locale } from './i18n';
 import { TAB_ORDER, store } from './state/store';
-import { isCompactLayout } from './ui/layout';
+import { isCompactLayout, syncTableScrollFades } from './ui/layout';
 import { applyTheme, initTheme, syncThemeButtonLabel } from './state/theme';
 import type { CatKey, MetricKey, MonthMetricKey, TabId, TokenGoblinPayload } from './types/payload';
 import {
@@ -35,8 +35,10 @@ import {
   renderPeriodMenu,
   resetFiltersWithUndo,
   setBottomSheet,
+  syncFilterSheetInert,
   toggleMenu,
 } from './ui/filters';
+import { initShortcuts } from './ui/shortcuts';
 import { mountSprite } from './ui/icons';
 import {
   closeDetail,
@@ -226,7 +228,7 @@ async function refreshLiveData(): Promise<void> {
         headers: refreshToken ? { 'X-Token-Goblin-Refresh': refreshToken } : undefined,
       });
       if (res.status === 403) {
-        showToast(t('toast.refreshForbidden'));
+        showToast(t('toast.refreshForbidden'), { variant: 'error' });
         return;
       }
       if (!res.ok) throw new Error('Refresh failed');
@@ -249,7 +251,7 @@ async function refreshLiveData(): Promise<void> {
       showToast(t('toast.linkedFileRefreshed', { count: linked.result.recordCount }));
     }
   } catch {
-    showToast(t('toast.refreshUnavailable'));
+    showToast(t('toast.refreshUnavailable'), { variant: 'warn' });
   } finally {
     if (btn) {
       btn.classList.remove('is-spinning');
@@ -322,7 +324,7 @@ async function bootstrap(): Promise<void> {
             }),
       );
     } catch {
-      showToast(t('toast.jsonInvalid'));
+      showToast(t('toast.jsonInvalid'), { variant: 'error' });
     }
   };
 
@@ -350,7 +352,7 @@ async function bootstrap(): Promise<void> {
   document.getElementById('settingsLinkFileBtn')?.addEventListener('click', async () => {
     closeAllPopovers();
     if (!isFileLinkSupported()) {
-      showToast(t('toast.linkedFileUnsupported'));
+      showToast(t('toast.linkedFileUnsupported'), { variant: 'warn' });
       return;
     }
     try {
@@ -363,7 +365,7 @@ async function bootstrap(): Promise<void> {
       syncZeroServerControls();
       showToast(t('toast.linkedFileSaved'));
     } catch {
-      showToast(t('toast.jsonInvalid'));
+      showToast(t('toast.jsonInvalid'), { variant: 'error' });
     }
   });
 
@@ -379,7 +381,7 @@ async function bootstrap(): Promise<void> {
       syncZeroServerControls();
       showToast(t('toast.localDataCleared'));
     } catch {
-      showToast(t('error.loadDemoFailed'));
+      showToast(t('error.loadDemoFailed'), { variant: 'error' });
     }
   });
 
@@ -481,6 +483,8 @@ async function bootstrap(): Promise<void> {
   window.addEventListener('resize', () => {
     syncTabSlider(false);
     syncAllSegmentedSliders();
+    syncTableScrollFades();
+    syncFilterSheetInert();
   });
 
   document.getElementById('trendToggleBtn')?.addEventListener('click', () => {
@@ -677,75 +681,21 @@ async function bootstrap(): Promise<void> {
     if (!target.closest('[data-tip], .info-tip, #touchTipSheet')) hideTip();
   });
 
-  // Keyboard shortcuts
-  document.addEventListener('keydown', e => {
-    const tag = (e.target as HTMLElement)?.tagName;
-    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-    if (e.key === 'Escape') {
-      if (isModalOpen()) closeDetail();
-      else if (isAnyPopoverOpen()) closeAllPopovers();
-      else if (document.getElementById('filterSidebar')?.classList.contains('is-sheet-open')) setBottomSheet(false);
-      else hideTip();
-      return;
-    }
-    if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
-
-    if (isModalOpen()) {
-      if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        navigateModal(-1);
-        return;
-      }
-      if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        navigateModal(1);
-        return;
-      }
-      if (e.key === '?' && isShortcutsModalOpen()) {
-        e.preventDefault();
-        closeDetail();
-        return;
-      }
-      return;
-    }
-
-    if (e.key === '?') {
-      e.preventDefault();
-      openShortcutsModal();
-    } else if (e.key >= '1' && e.key <= '4') {
-      setTab(TAB_ORDER[Number(e.key) - 1], 0, true);
-    } else if (e.key === '[') {
-      stepPeriod(-1);
-    } else if (e.key === ']') {
-      stepPeriod(1);
-    } else if (e.key === 'g' || e.key === 'G') {
-      if (store.state.tab !== 'hermes') {
-        const next = store.state.group === 'variant' ? 'model' : 'variant';
-        store.state.group = next;
-        syncGroupCtl(next);
-        renderCurrentTab();
-        showToast(next === 'model' ? t('toast.groupedByModels') : t('toast.groupedByVariants'));
-      }
-    } else if (e.key === '0') {
-      resetFiltersWithUndo(store.state.tab === 'hermes' ? 'hermes' : 'global', renderCurrentTab);
-    } else if (e.key === 't' || e.key === 'T') {
-      const nextTheme = store.state.theme === 'dark' ? 'light' : 'dark';
-      applyTheme(nextTheme, true);
-      syncThemeCtl(nextTheme);
-    } else if (e.key === 'l' || e.key === 'L') {
-      applyLanguageUI();
-    } else if (e.key === '/' && store.state.tab !== 'hermes') {
-      e.preventDefault();
-      toggleMenu(true);
-    } else if ((e.key === 'r' || e.key === 'R') && (store.apiAvailable || store.linkedFileAvailable)) {
-      refreshLiveData();
-    }
+  initShortcuts({
+    setTab,
+    stepPeriod,
+    renderCurrentTab,
+    syncGroupCtl,
+    syncThemeCtl,
+    applyLanguageUI,
+    refreshLiveData,
   });
 
   setTab(store.state.tab, 0, false);
   requestAnimationFrame(() => {
     syncTabSlider(false);
     syncAllSegmentedSliders();
+    syncTableScrollFades();
   });
 }
 

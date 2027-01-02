@@ -3,6 +3,9 @@ import { agg, levelMatch, periodMatch, resolveCtxBuckets } from '../core/metrics
 import { t } from '../i18n';
 import { store } from '../state/store';
 import type { CatKey, CollapsedRow } from '../types/payload';
+import { syncTableScrollFades } from '../ui/layout';
+
+let breakdownMobShowAll = false;
 
 export function renderHealth(): void {
   const f = store.filteredRaw();
@@ -60,6 +63,9 @@ export function renderHealth(): void {
     .slice(0, 6);
 
   const cacheTip = infoTipBtn(t('sessions.cacheTipTitle'), t('sessions.cacheTipBody'), t('sessions.cacheTipAria'));
+  const totalPromptTok = a.tokens.input + a.tokens.cacheHit;
+  const weightedHit = totalPromptTok > 0 ? a.tokens.cacheHit / totalPromptTok : 0;
+  const lowestCache = vars.length ? vars.reduce((min, x) => (x.hr < min.hr ? x : min), vars[0]) : null;
 
   document.getElementById('cacheCard')!.innerHTML = `
     <div class="ds-card-head" style="margin-bottom:12px">
@@ -67,20 +73,39 @@ export function renderHealth(): void {
         <h2 class="ds-card-title">${esc(t('sessions.cacheTitle'))} ${cacheTip}</h2>
       </div>
     </div>
-    ${
-      vars.length
-        ? vars
-            .map(
-              ({ r, hr, missCost }) => `
-            <div class="cache-row">
-              <span class="cache-name" title="${esc(r.model)} (${esc(levelLabel(r.level))})"><span>${esc(r.model)}</span><span class="cache-lvl">${esc(levelLabel(r.level))}</span></span>
-              <div class="ds-meter"><div class="ds-meter-fill ds-meter-fill--ok" style="width:${(hr * 100).toFixed(1)}%"></div></div>
-              <span class="cache-stat"><b>${pct(hr)} cache</b><span style="color:var(--text-muted)">${esc(t('sessions.cacheNew', { val: usd(missCost, 2) }))}</span></span>
-            </div>`,
-            )
-            .join('')
-        : `<div class="empty-msg">${esc(t('sessions.notEnoughData'))}</div>`
-    }`;
+    <div class="cache-rows-wrap">
+      ${
+        vars.length
+          ? vars
+              .map(
+                ({ r, hr, missCost }) => `
+              <div class="cache-row">
+                <span class="cache-name" title="${esc(r.model)} (${esc(levelLabel(r.level))})"><span>${esc(r.model)}</span><span class="cache-lvl">${esc(levelLabel(r.level))}</span></span>
+                <div class="ds-meter"><div class="ds-meter-fill ds-meter-fill--ok" style="width:${(hr * 100).toFixed(1)}%"></div></div>
+                <span class="cache-stat"><b>${pct(hr)} cache</b><span style="color:var(--text-muted)">${esc(t('sessions.cacheNew', { val: usd(missCost, 2) }))}</span></span>
+              </div>`,
+              )
+              .join('')
+          : `<div class="empty-msg">${esc(t('sessions.notEnoughData'))}</div>`
+      }
+    </div>
+    <div class="ctx-stats">
+      <div class="ctx-stat">
+        <div class="ctx-stat-k">${esc(t('sessions.cacheWeightedHit'))}</div>
+        <div class="ctx-stat-v">${totalPromptTok > 0 ? pct(weightedHit, 1) : '—'}</div>
+        <div class="ctx-stat-s">${esc(t('sessions.cacheOfPrompt'))}</div>
+      </div>
+      <div class="ctx-stat">
+        <div class="ctx-stat-k">${esc(t('sessions.cacheSavedTotal'))}</div>
+        <div class="ctx-stat-v">${usd(a.savings, 2)}</div>
+        <div class="ctx-stat-s">${tok(a.tokens.cacheHit)} tok</div>
+      </div>
+      <div class="ctx-stat">
+        <div class="ctx-stat-k">${esc(t('sessions.cacheLowestModel'))}</div>
+        <div class="ctx-stat-v">${lowestCache ? pct(lowestCache.hr, 1) : '—'}</div>
+        <div class="ctx-stat-s">${lowestCache ? esc(lowestCache.r.model) : '—'}</div>
+      </div>
+    </div>`;
 
   // ROI Card: Subscriptions vs Direct API
   const subRows = f.filter(r => r.billing === 'subscription');
@@ -304,9 +329,11 @@ export function renderTable(): void {
     : '';
 
   const cards = document.getElementById('breakdownMobCards');
+  const mobFoot = document.getElementById('breakdownMobFoot');
   if (cards) {
-    cards.innerHTML = sorted.length
-      ? sorted
+    const visMob = breakdownMobShowAll ? sorted : sorted.slice(0, 10);
+    cards.innerHTML = visMob.length
+      ? visMob
           .map(r => {
             const per1m = r.tokens.total ? r.cost.total / (r.tokens.total / 1e6) : 0;
             return `<button class="mob-card" data-row="${esc(r.id)}" type="button">
@@ -324,7 +351,21 @@ export function renderTable(): void {
           })
           .join('')
       : `<div class="empty-msg">${esc(t('sessions.emptyRows'))}</div>`;
+
+    if (mobFoot) {
+      const hasToggle = sorted.length > 10;
+      mobFoot.hidden = !hasToggle;
+      mobFoot.classList.toggle('mob-cards', hasToggle);
+      if (hasToggle) {
+        mobFoot.innerHTML = `<span>${esc(t('overview.showingCount', { shown: visMob.length, total: sorted.length, unit: store.state.group === 'model' ? t('common.models') : t('common.variants') }))}</span><button class="ds-btn ds-btn--secondary ds-btn--sm" id="breakdownMobToggle" type="button">${esc(breakdownMobShowAll ? t('common.showTop10') : t('common.showAllCount', { count: sorted.length }))}</button>`;
+        document.getElementById('breakdownMobToggle')?.addEventListener('click', () => {
+          breakdownMobShowAll = !breakdownMobShowAll;
+          renderTable();
+        });
+      }
+    }
   }
+  requestAnimationFrame(syncTableScrollFades);
 }
 
 function labelWarning(warning: string): string {

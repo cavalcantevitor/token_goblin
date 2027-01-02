@@ -150,6 +150,14 @@ export function isInsideActivePopover(target: HTMLElement | null): boolean {
   );
 }
 
+export function syncFilterSheetInert(): void {
+  const sb = document.getElementById('filterSidebar');
+  if (!sb) return;
+  const hiddenSheet = isPhoneLayout() && !sb.classList.contains('is-sheet-open');
+  sb.toggleAttribute('inert', hiddenSheet);
+  sb.setAttribute('aria-hidden', String(hiddenSheet));
+}
+
 export function setBottomSheet(open: boolean): void {
   const sb = document.getElementById('filterSidebar');
   const bd = document.getElementById('sidebarBackdrop');
@@ -160,6 +168,7 @@ export function setBottomSheet(open: boolean): void {
   bd.setAttribute('aria-hidden', String(!open));
   document.getElementById('mobileFilterBtn')?.setAttribute('aria-expanded', String(open));
   if (!open) closeAllPopovers();
+  syncFilterSheetInert();
   syncFabVisibility();
   if (open && !wasOpen) {
     document.getElementById('sheetCloseMob')?.focus({ preventScroll: true });
@@ -1021,41 +1030,51 @@ export function initFilters(onUpdate: () => void): void {
     const rem = target?.closest<HTMLElement>('[data-remove-chip]');
     if (rem) {
       const key = rem.dataset.removeChip;
-      if (key === 'models') {
-        store.state.models = new Set(store.allModels);
-        renderPicker();
-      } else if (key === 'period') {
-        store.state.periodPreset = 'all';
-        store.state.periodMonths = new Set(store.allMonths);
-        renderPeriodMenu();
-      } else if (key === 'harness') {
-        store.state.tools = new Set(store.allTools);
-        renderHarnessMenu();
-      } else if (key === 'level') {
-        store.state.levels = new Set(LEVEL_FILTER_KEYS);
-        renderLevelMenu();
-      } else if (key === 'billing') {
-        store.state.billings = new Set(store.allBillings);
-        renderBillingMenu();
-      } else if (key === 'hermesModels') {
-        store.state.hermesModels = new Set(store.hermesAllModels);
-        renderHermesModelsMenu();
-      } else if (key === 'hermesPeriod') {
-        store.state.hermesPeriodPreset = 'all';
-        store.state.hermesPeriodMonths = new Set(store.hermesAllMonths);
-        renderHermesPeriodMenu();
-      } else if (key === 'hermesSources') {
-        store.state.hermesSources = new Set(store.hermesAllSources);
-        renderHermesSourceMenu();
-      } else if (key === 'hermesTasks') {
-        store.state.hermesTasks = new Set(store.hermesAllTasks);
-        renderHermesTaskMenu();
-      } else if (key === 'hermesMinAmp') store.state.hermesMinAmp = 0;
-      trigger();
+      const chipEl = rem.closest<HTMLElement>('.filter-chip');
+      const applyRemoval = () => {
+        if (key === 'models') {
+          store.state.models = new Set(store.allModels);
+          renderPicker();
+        } else if (key === 'period') {
+          store.state.periodPreset = 'all';
+          store.state.periodMonths = new Set(store.allMonths);
+          renderPeriodMenu();
+        } else if (key === 'harness') {
+          store.state.tools = new Set(store.allTools);
+          renderHarnessMenu();
+        } else if (key === 'level') {
+          store.state.levels = new Set(LEVEL_FILTER_KEYS);
+          renderLevelMenu();
+        } else if (key === 'billing') {
+          store.state.billings = new Set(store.allBillings);
+          renderBillingMenu();
+        } else if (key === 'hermesModels') {
+          store.state.hermesModels = new Set(store.hermesAllModels);
+          renderHermesModelsMenu();
+        } else if (key === 'hermesPeriod') {
+          store.state.hermesPeriodPreset = 'all';
+          store.state.hermesPeriodMonths = new Set(store.hermesAllMonths);
+          renderHermesPeriodMenu();
+        } else if (key === 'hermesSources') {
+          store.state.hermesSources = new Set(store.hermesAllSources);
+          renderHermesSourceMenu();
+        } else if (key === 'hermesTasks') {
+          store.state.hermesTasks = new Set(store.hermesAllTasks);
+          renderHermesTaskMenu();
+        } else if (key === 'hermesMinAmp') store.state.hermesMinAmp = 0;
+        trigger();
+      };
+      if (chipEl && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        chipEl.classList.add('is-removing');
+        window.setTimeout(applyRemoval, 120);
+      } else {
+        applyRemoval();
+      }
       return;
     }
     if (target?.closest('[data-clear-filters]')) {
       resetFiltersWithUndo(store.state.tab === 'hermes' ? 'hermes' : 'global', onUpdate);
     }
   });
+  syncFilterSheetInert();
 }

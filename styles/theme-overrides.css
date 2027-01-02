@@ -5,7 +5,6 @@
 :root {
   --topbar-h: 52px;
   --sidebar-w: 240px;
-  --container-max: 1440px;
 }
 
 html.is-theme-switching *,
@@ -95,7 +94,6 @@ html[data-theme="light"] .cat-btn,
 html[data-theme="light"] .roi-box,
 html[data-theme="light"] .roi-input-row,
 html[data-theme="light"] .vs-col,
-html[data-theme="light"] .mix-result,
 html[data-theme="light"] .src-item,
 html[data-theme="light"] .hourly-stat,
 html[data-theme="light"] .mob-card {

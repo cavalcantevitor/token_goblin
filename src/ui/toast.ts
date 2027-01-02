@@ -1,6 +1,9 @@
 import { esc, ic } from '../core/format';
 
+export type ToastVariant = 'ok' | 'warn' | 'error';
+
 export interface ToastOptions {
+  variant?: ToastVariant;
   actionLabel?: string;
   onAction?: () => void;
   durationMs?: number;
@@ -12,9 +15,14 @@ export function showToast(msg: string, options?: ToastOptions): void {
   // Keep feedback crisp: replace existing transient toasts when stepping rapidly
   stack.innerHTML = '';
 
+  const variant = options?.variant ?? 'ok';
+  const variantClass = variant === 'error' ? 'ds-toast--crit' : variant === 'warn' ? 'ds-toast--warn' : 'ds-toast--ok';
+  const iconName = variant === 'error' ? 'x' : variant === 'warn' ? 'help' : 'check';
+
   const t = document.createElement('div');
-  t.className = 'ds-toast ds-toast--ok';
-  t.innerHTML = `${ic('check')}<span>${esc(msg)}</span>${
+  t.className = `ds-toast ${variantClass}`;
+  t.setAttribute('role', variant === 'error' ? 'alert' : 'status');
+  t.innerHTML = `<span class="ds-toast-icon">${ic(iconName)}</span><span>${esc(msg)}</span>${
     options?.actionLabel
       ? `<button class="ds-toast-undo" type="button">${esc(options.actionLabel)}</button>`
       : ''
