@@ -28,6 +28,7 @@ export interface MountTuiOptions {
   initialPeriod?: PeriodPreset;
   version?: string;
   skipWhatsNew?: boolean;
+  forceWhatsNew?: boolean;
   onRefresh?: () => TokenGoblinPayload;
   onExport?: (format: 'json' | 'csv', period: PeriodPreset, toolFilter: string | null) => string;
   onQuit?: () => void;
@@ -78,8 +79,8 @@ export function mountTokenGoblinTui(
   let payload = options.payload;
   const version = options.version || WHATS_NEW_VERSION;
   const state: TuiState = createInitialTuiState(options.initialPeriod || '30d');
-  const isInteractiveTty = (process as { stdout?: { isTTY?: boolean } }).stdout?.isTTY !== false;
-  if (!options.skipWhatsNew && isInteractiveTty && shouldShowTuiWhatsNew()) {
+  const isInteractiveTty = (process as { stdout?: { isTTY?: boolean } }).stdout?.isTTY === true;
+  if (options.forceWhatsNew || (!options.skipWhatsNew && isInteractiveTty && shouldShowTuiWhatsNew())) {
     state.showWhatsNew = true;
   }
   let shell: BoxRenderable | null = null;

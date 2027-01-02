@@ -13,6 +13,7 @@ describe('OpenTUI Token Goblin dashboard', () => {
     const controller = mountTokenGoblinTui(setup.renderer, {
       payload,
       initialPeriod: '30d',
+      skipWhatsNew: true,
       onExport: fmt => {
         exportedFmt = fmt;
         return `/tmp/mock.${fmt}`;
@@ -108,6 +109,30 @@ describe('OpenTUI Token Goblin dashboard', () => {
 
       setup.mockInput.pressKey('q');
       expect(quitCalled).toBe(true);
+    } finally {
+      controller.unmount();
+      await setup.dispose();
+    }
+  });
+
+  it("renders What's New overlay and dismisses it with Enter", async () => {
+    const { payload } = loadPayload({ demo: true });
+    const setup = await createTestRenderer({ width: 140, height: 40, kittyKeyboard: true });
+    const controller = mountTokenGoblinTui(setup.renderer, {
+      payload,
+      initialPeriod: '30d',
+      forceWhatsNew: true,
+    });
+
+    try {
+      await setup.renderOnce();
+      expect(controller.getState().showWhatsNew).toBe(true);
+      expect(setup.captureCharFrame()).toContain("What's New");
+
+      setup.mockInput.pressEnter();
+      await setup.renderOnce();
+      expect(controller.getState().showWhatsNew).toBe(false);
+      expect(setup.captureCharFrame()).toContain('Token & Cost Breakdown');
     } finally {
       controller.unmount();
       await setup.dispose();
