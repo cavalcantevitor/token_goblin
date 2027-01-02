@@ -56,7 +56,15 @@ def extract_all(
         lambda: {
             "input": 0, "cacheHit": 0, "cacheWrite": 0, "reasoning": 0, "answer": 0,
             "calls": 0, "sessions": set(), "longCalls": 0, "longExtraCost": 0.0,
-            "ctxBuckets": {"<50k": 0, "50k-150k": 0, "150k-200k": 0, ">200k": 0},
+            "ctxBuckets": {
+                "<50k": 0,
+                "50k-150k": 0,
+                "150k-200k": 0,
+                "200k-300k": 0,
+                "300k-500k": 0,
+                "500k-1M": 0,
+                ">1M": 0,
+            },
         }
     )
     hourly_rows: dict[tuple[str, int, str, str, str, str], dict[str, Any]] = defaultdict(

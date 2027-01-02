@@ -1,5 +1,5 @@
 import { CATS, LEVELS, esc, ic, infoTipBtn, int, levelHTML, levelLabel, nf, pct, tok, usd, usd2 } from '../core/format';
-import { agg, levelMatch, periodMatch } from '../core/metrics';
+import { agg, levelMatch, periodMatch, resolveCtxBuckets } from '../core/metrics';
 import { t } from '../i18n';
 import { store } from '../state/store';
 import type { CatKey, CollapsedRow } from '../types/payload';
@@ -7,16 +7,10 @@ import type { CatKey, CollapsedRow } from '../types/payload';
 export function renderHealth(): void {
   const f = store.filteredRaw();
   const a = agg(f);
-  const buckets = [
-    { k: '<50k', l: '< 50k', warn: false },
-    { k: '50k-150k', l: '50k–150k', warn: false },
-    { k: '150k-200k', l: '150k–200k', warn: false },
-    { k: '>200k', l: '> 200k', warn: true },
-  ];
+  const { buckets, over200 } = resolveCtxBuckets(a.ctxBuckets);
   const totB = buckets.reduce((s, b) => s + (a.ctxBuckets[b.k] || 0), 0);
   const safeTot = totB || 1;
   const maxB = Math.max(...buckets.map(b => a.ctxBuckets[b.k] || 0), 1);
-  const over200 = a.ctxBuckets['>200k'] || 0;
   const domBucket = buckets.reduce((best, b) => ((a.ctxBuckets[b.k] || 0) > (a.ctxBuckets[best.k] || 0) ? b : best), buckets[0]);
   const domCount = a.ctxBuckets[domBucket.k] || 0;
   const ctxTip = infoTipBtn(t('sessions.ctxTitle'), t('sessions.ctxTipBody'), t('sessions.ctxTipAria'));

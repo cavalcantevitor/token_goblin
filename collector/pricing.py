@@ -187,7 +187,13 @@ def ctx_bucket(prompt_tokens: int) -> str:
         return "50k-150k"
     if prompt_tokens < 200_000:
         return "150k-200k"
-    return ">200k"
+    if prompt_tokens < 300_000:
+        return "200k-300k"
+    if prompt_tokens < 500_000:
+        return "300k-500k"
+    if prompt_tokens < 1_000_000:
+        return "500k-1M"
+    return ">1M"
 
 
 def find_ccusage_bin(home: Path = HOME) -> str | None:

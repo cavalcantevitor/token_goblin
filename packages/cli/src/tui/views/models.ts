@@ -1,5 +1,6 @@
 import { BoxRenderable, TextRenderable, type CliRenderer, type TextChunk } from '@opentui/core';
 import { CATS, int, levelLabel, pct, tok, usd, usd2 } from '@token-goblin/core/format';
+import { resolveCtxBuckets } from '@token-goblin/core/metrics';
 import type { TuiState, TuiViewData } from '../state';
 import {
   buildHorizontalBar,
@@ -186,21 +187,16 @@ export function createModelsView(
 
     inspLines.push([]);
     inspLines.push([chunk('Context Window Buckets', { fg: palette.text, bold: true })]);
-    const buckets = [
-      { k: '<50k', label: '< 50k', warn: false },
-      { k: '50k-150k', label: '50k–150k', warn: false },
-      { k: '150k-200k', label: '150k–200k', warn: false },
-      { k: '>200k', label: '> 200k', warn: true },
-    ];
+    const { buckets } = resolveCtxBuckets(selected.ctxBuckets);
     const maxB = Math.max(...buckets.map(b => selected.ctxBuckets[b.k] || 0), 1);
+    let shownExtra = false;
     for (const b of buckets) {
       const count = selected.ctxBuckets[b.k] || 0;
-      const suffix =
-        b.warn && selected.longExtraCost > 0
-          ? ` (+${usd2(selected.longExtraCost)})`
-          : '';
+      const showSuffix = b.warn && count > 0 && selected.longExtraCost > 0 && !shownExtra;
+      if (showSuffix) shownExtra = true;
+      const suffix = showSuffix ? ` (+${usd2(selected.longExtraCost)})` : '';
       inspLines.push([
-        chunk(padRight(b.label, 12), { fg: b.warn && count > 0 ? palette.warn : palette.textSecondary }),
+        chunk(padRight(b.l, 12), { fg: b.warn && count > 0 ? palette.warn : palette.textSecondary }),
         ...buildHorizontalBar(count / maxB, barW, b.warn ? palette.warn : palette.cats.input, palette.border),
         chunk(` ${padLeft(int(count), 5)} calls`, { fg: palette.textSecondary }),
         ...(suffix ? [chunk(suffix, { fg: palette.warn, bold: true })] : []),

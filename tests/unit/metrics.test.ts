@@ -8,7 +8,9 @@ import {
   enrichRecords,
   filterRecords,
   repriceTokens,
+  resolveCtxBuckets,
 } from '../../src/core/metrics';
+import { ctxBucket } from '../../packages/core/src/pricing';
 import type { ModelPricing, UsageRecord } from '../../src/types/payload';
 
 const PRICING_GPT: ModelPricing = {
@@ -236,5 +238,55 @@ describe('core/metrics', () => {
     expect(matrix[0].top.level).toBe('high');
     expect(matrix[0].topPerCall).toBeGreaterThan(matrix[0].basePerCall);
     expect(matrix[0].deltaPct).toBeGreaterThan(0);
+  });
+
+  it('classifies prompt sizes into granular >200k context buckets and resolves adaptive/legacy views', () => {
+    expect(ctxBucket(49_999)).toBe('<50k');
+    expect(ctxBucket(149_999)).toBe('50k-150k');
+    expect(ctxBucket(199_999)).toBe('150k-200k');
+    expect(ctxBucket(250_000)).toBe('200k-300k');
+    expect(ctxBucket(450_000)).toBe('300k-500k');
+    expect(ctxBucket(850_000)).toBe('500k-1M');
+    expect(ctxBucket(1_050_000)).toBe('>1M');
+
+    const withoutOver1M = resolveCtxBuckets({
+      '<50k': 10,
+      '50k-150k': 20,
+      '150k-200k': 5,
+      '200k-300k': 12,
+      '300k-500k': 4,
+      '500k-1M': 2,
+      '>1M': 0,
+    });
+    expect(withoutOver1M.buckets.map(b => b.k)).toEqual([
+      '<50k',
+      '50k-150k',
+      '150k-200k',
+      '200k-300k',
+      '300k-500k',
+      '500k-1M',
+    ]);
+    expect(withoutOver1M.over200).toBe(18);
+
+    const withOver1M = resolveCtxBuckets({
+      '<50k': 10,
+      '50k-150k': 20,
+      '150k-200k': 5,
+      '200k-300k': 12,
+      '300k-500k': 4,
+      '500k-1M': 2,
+      '>1M': 3,
+    });
+    expect(withOver1M.buckets.map(b => b.k)).toContain('>1M');
+    expect(withOver1M.over200).toBe(21);
+
+    const legacy = resolveCtxBuckets({
+      '<50k': 10,
+      '50k-150k': 20,
+      '150k-200k': 5,
+      '>200k': 9,
+    });
+    expect(legacy.buckets.map(b => b.k)).toEqual(['<50k', '50k-150k', '150k-200k', '>200k']);
+    expect(legacy.over200).toBe(9);
   });
 });

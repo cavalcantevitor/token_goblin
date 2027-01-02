@@ -28,7 +28,15 @@ export function normalizeTokenGoblinPayload(raw: TokenGoblinPayload): ImportResu
       sessions: Number(r.sessions) || 0,
       longCalls: Number(r.longCalls) || 0,
       longExtraCost: Number(r.longExtraCost) || 0,
-      ctxBuckets: r.ctxBuckets || { '<50k': 0, '50k-150k': 0, '150k-200k': 0, '>200k': 0 },
+      ctxBuckets: r.ctxBuckets || {
+        '<50k': 0,
+        '50k-150k': 0,
+        '150k-200k': 0,
+        '200k-300k': 0,
+        '300k-500k': 0,
+        '500k-1M': 0,
+        '>1M': 0,
+      },
       tokens: {
         input: Number(r.tokens?.input) || 0,
         cacheHit: Number(r.tokens?.cacheHit) || 0,

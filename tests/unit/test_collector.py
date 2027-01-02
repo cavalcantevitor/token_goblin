@@ -48,7 +48,10 @@ class TestCollector(unittest.TestCase):
         self.assertEqual(ctx_bucket(500), "<50k")
         self.assertEqual(ctx_bucket(80_000), "50k-150k")
         self.assertEqual(ctx_bucket(175_000), "150k-200k")
-        self.assertEqual(ctx_bucket(250_000), ">200k")
+        self.assertEqual(ctx_bucket(250_000), "200k-300k")
+        self.assertEqual(ctx_bucket(420_000), "300k-500k")
+        self.assertEqual(ctx_bucket(750_000), "500k-1M")
+        self.assertEqual(ctx_bucket(1_200_000), ">1M")
 
     def test_hermes_tool_error_parser_avoids_false_positives(self) -> None:
         self.assertFalse(_is_tool_error('{"output": "ok", "error": null, "exit_code": 0}'))

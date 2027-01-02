@@ -97,7 +97,7 @@ export function parseTokscalePayload(raw: Record<string, unknown>): ImportResult
           sessions: 1,
           longCalls: 0,
           longExtraCost: 0,
-          ctxBuckets: { '<50k': calls, '50k-150k': 0, '150k-200k': 0, '>200k': 0 },
+          ctxBuckets: { '<50k': calls, '50k-150k': 0, '150k-200k': 0, '200k-300k': 0, '300k-500k': 0, '500k-1M': 0, '>1M': 0 },
           tokens: { input: inp, cacheHit: cr, cacheWrite: cw, reasoning: reas, answer: ans },
           pricing: p,
         });

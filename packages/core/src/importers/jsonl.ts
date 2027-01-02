@@ -203,7 +203,15 @@ export function tryParseJsonlSession(text: string, filename = 'session.jsonl'): 
       }
       existing.ctxBuckets[bucket] = (existing.ctxBuckets[bucket] || 0) + 1;
     } else {
-      const ctxBuckets: Record<string, number> = { '<50k': 0, '50k-150k': 0, '150k-200k': 0, '>200k': 0 };
+      const ctxBuckets: Record<string, number> = {
+        '<50k': 0,
+        '50k-150k': 0,
+        '150k-200k': 0,
+        '200k-300k': 0,
+        '300k-500k': 0,
+        '500k-1M': 0,
+        '>1M': 0,
+      };
       ctxBuckets[bucket] = 1;
       recordMap.set(key, {
         date,

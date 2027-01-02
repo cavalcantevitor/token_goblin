@@ -134,6 +134,65 @@ export function sessionDisplayCost(session: { cost: number; longExtraCost?: numb
   return session.cost + (session.longExtraCost || 0);
 }
 
+export interface CtxBucketDef {
+  k: string;
+  l: string;
+  warn: boolean;
+}
+
+export const CTX_BUCKET_DEFS: CtxBucketDef[] = [
+  { k: '<50k', l: '< 50k', warn: false },
+  { k: '50k-150k', l: '50k–150k', warn: false },
+  { k: '150k-200k', l: '150k–200k', warn: false },
+  { k: '200k-300k', l: '200k–300k', warn: true },
+  { k: '300k-500k', l: '300k–500k', warn: true },
+  { k: '500k-1M', l: '500k–1M', warn: true },
+  { k: '>1M', l: '> 1M', warn: true },
+];
+
+export function emptyCtxBuckets(): Record<string, number> {
+  return {
+    '<50k': 0,
+    '50k-150k': 0,
+    '150k-200k': 0,
+    '200k-300k': 0,
+    '300k-500k': 0,
+    '500k-1M': 0,
+    '>1M': 0,
+  };
+}
+
+export function resolveCtxBuckets(ctxBuckets: Record<string, number>): {
+  buckets: CtxBucketDef[];
+  over200: number;
+} {
+  const newOver200 =
+    (ctxBuckets['200k-300k'] || 0) +
+    (ctxBuckets['300k-500k'] || 0) +
+    (ctxBuckets['500k-1M'] || 0) +
+    (ctxBuckets['>1M'] || 0);
+  const legacyOver200 = ctxBuckets['>200k'] || 0;
+  const over200 = newOver200 + legacyOver200;
+
+  if (legacyOver200 > 0 && newOver200 === 0) {
+    return {
+      buckets: [
+        { k: '<50k', l: '< 50k', warn: false },
+        { k: '50k-150k', l: '50k–150k', warn: false },
+        { k: '150k-200k', l: '150k–200k', warn: false },
+        { k: '>200k', l: '> 200k', warn: true },
+      ],
+      over200,
+    };
+  }
+
+  const buckets = CTX_BUCKET_DEFS.filter(b => b.k !== '>1M' || (ctxBuckets['>1M'] || 0) > 0);
+  if (legacyOver200 > 0) {
+    buckets.push({ k: '>200k', l: '> 200k', warn: true });
+  }
+  return { buckets, over200 };
+}
+
 export function agg(rows: (EnrichedRecord | CollapsedRow)[]): AggResult {
   const a: AggResult = {
     tokens: { input: 0, cacheHit: 0, cacheWrite: 0, reasoning: 0, answer: 0, total: 0 },
@@ -143,7 +202,7 @@ export function agg(rows: (EnrichedRecord | CollapsedRow)[]): AggResult {
     savings: 0,
     longCalls: 0,
     longExtraCost: 0,
-    ctxBuckets: { '<50k': 0, '50k-150k': 0, '150k-200k': 0, '>200k': 0 },
+    ctxBuckets: { ...emptyCtxBuckets(), '>200k': 0 },
   };
   for (const r of rows) {
     for (const c of CATS) {
@@ -158,8 +217,8 @@ export function agg(rows: (EnrichedRecord | CollapsedRow)[]): AggResult {
     a.longCalls += r.longCalls || 0;
     a.longExtraCost += r.longExtraCost || 0;
     if (r.ctxBuckets) {
-      for (const k of Object.keys(a.ctxBuckets)) {
-        a.ctxBuckets[k] += r.ctxBuckets[k] || 0;
+      for (const [k, v] of Object.entries(r.ctxBuckets)) {
+        a.ctxBuckets[k] = (a.ctxBuckets[k] || 0) + (v || 0);
       }
     }
   }

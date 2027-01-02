@@ -99,11 +99,23 @@ export function callCost(
   return { base, extra: 0, isLong: false };
 }
 
-export function ctxBucket(promptTokens: number): '<50k' | '50k-150k' | '150k-200k' | '>200k' {
+export type CtxBucketKey =
+  | '<50k'
+  | '50k-150k'
+  | '150k-200k'
+  | '200k-300k'
+  | '300k-500k'
+  | '500k-1M'
+  | '>1M';
+
+export function ctxBucket(promptTokens: number): CtxBucketKey {
   if (promptTokens < 50_000) return '<50k';
   if (promptTokens < 150_000) return '50k-150k';
   if (promptTokens < 200_000) return '150k-200k';
-  return '>200k';
+  if (promptTokens < 300_000) return '200k-300k';
+  if (promptTokens < 500_000) return '300k-500k';
+  if (promptTokens < 1_000_000) return '500k-1M';
+  return '>1M';
 }
 
 export const INVALID_TIMESTAMP_MONTH = '1970-01';
